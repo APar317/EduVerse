@@ -286,7 +286,7 @@ const app = {
         stored.push(newUser);
         localStorage.setItem('eduverse_demo_students', JSON.stringify(stored));
 
-        this.showAuthNotice(Account created! Welcome, ., 'success');
+        this.showAuthNotice('Account created! Welcome, ' + fullName + '.', 'success');
         this.studentName = fullName;
         this.studentEmail = email;
         this.activeClass = classGrade;
@@ -302,7 +302,7 @@ const app = {
       } else {
         const match = allUsers.find(u => u.email.toLowerCase() === email.toLowerCase() || u.name.toLowerCase() === email.toLowerCase());
         if (!match) {
-          this.showAuthNotice(Account '' not found. Please verify details or click 'Create Account' first., 'error');
+          this.showAuthNotice('Account ' + email + ' not found. Please verify details or click Create Account first.', 'error');
           if (passInput) {
             passInput.classList.add('input-error-shake');
             setTimeout(() => passInput.classList.remove('input-error-shake'), 600);
@@ -319,7 +319,7 @@ const app = {
           return;
         }
 
-        this.showAuthNotice(Welcome back, !, 'success');
+        this.showAuthNotice('Welcome back, ' + match.name + '!', 'success');
         this.studentName = match.name;
         this.studentEmail = match.email;
         this.activeClass = match.grade || classGrade;
@@ -755,6 +755,8 @@ const app = {
 
 window.app = app;
 
-window.addEventListener('DOMContentLoaded', () => {
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', () => { app.init(); });
+} else {
   app.init();
-});
+}
