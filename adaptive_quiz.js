@@ -436,10 +436,10 @@ const adaptiveQuiz = {
   async refreshTelemetry() {
     const studentName = this.getStudentName();
     const stNameEl = document.getElementById('telemetryStudentName');
-    if (stNameEl) stNameEl.textContent = Active Student: ;
+    if (stNameEl) stNameEl.textContent = 'Active Student: ' + studentName;
 
     try {
-      const res = await fetch(/api/student//analytics);
+      const res = await fetch('/api/student/' + encodeURIComponent(studentName) + '/analytics');
       if (res.ok) {
         const data = await res.json();
         const elAtt = document.getElementById('dbTotalAttempted');
@@ -448,8 +448,8 @@ const adaptiveQuiz = {
         const elLvl = document.getElementById('dbCurrentLevel');
 
         if (elAtt) elAtt.textContent = data.total_attempted;
-        if (elAcc) elAcc.textContent = ${data.accuracy_percent}%;
-        if (elSpd) elSpd.textContent = ${data.avg_speed_seconds}s;
+        if (elAcc) elAcc.textContent = data.accuracy_percent + '%';
+        if (elSpd) elSpd.textContent = data.avg_speed_seconds + 's';
         if (elLvl) elLvl.textContent = data.current_tier_label;
         return;
       }
@@ -468,8 +468,8 @@ const adaptiveQuiz = {
     const elLvl = document.getElementById('dbCurrentLevel');
 
     if (elAtt) elAtt.textContent = totalAtt;
-    if (elAcc) elAcc.textContent = ${acc}%;
-    if (elSpd) elSpd.textContent = ${avgSpd}s;
+    if (elAcc) elAcc.textContent = acc + '%';
+    if (elSpd) elSpd.textContent = avgSpd + 's';
     if (elLvl) elLvl.textContent = tierLabels[this.currentTier] || 'Level 1';
   },
 
