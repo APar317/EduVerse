@@ -385,6 +385,7 @@ const app = {
   // STEP 1: CLASS LEVEL (Drawing 1: Left: Class 6 | Right: Subjects)
   // =========================================================================
   goToSubjects() {
+    this.closeMobileSidebar();
     this.activeSubject = null;
     this.activeChapter = null;
     this.activeModule = null;
@@ -471,6 +472,7 @@ const app = {
   // STEP 3: CHAPTER LEVEL (Drawing 3: Left: Class 6 + Maths + Ch 6 | Right: 3 Options)
   // =========================================================================
   openChapter(chName) {
+    this.closeMobileSidebar();
     this.activeChapter = chName;
     this.activeModule = 'modules';
 
@@ -488,6 +490,7 @@ const app = {
   // =========================================================================
   openModule(moduleName) {
     this.activeModule = moduleName;
+    this.closeMobileSidebar();
     this.hideAllScreens();
 
     if (moduleName === 'video') {
@@ -499,7 +502,10 @@ const app = {
       if (scr) scr.classList.remove('hidden');
       this.updateBreadcrumb(`Class ${this.activeClass} / Mathematics / Perimeter & Area / Animation (Virtual Lab)`);
       setTimeout(() => {
-        if (window.mathLab) mathLab.calculate();
+        if (window.mathLab) {
+          mathLab.adjustCanvasSize();
+          mathLab.calculate();
+        }
       }, 50);
     } else if (moduleName === 'quizzes') {
       const scr = document.getElementById('screenModuleQuiz');
@@ -737,6 +743,15 @@ const app = {
       document.body.classList.remove('light-theme');
       if (themeIcon) themeIcon.textContent = '☀️';
       if (themeText) themeText.textContent = 'Light';
+    }
+  },
+
+  closeMobileSidebar() {
+    const s = document.getElementById('appSidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    if (s && s.classList.contains('mobile-open')) {
+      s.classList.remove('mobile-open');
+      if (backdrop) backdrop.classList.remove('active');
     }
   },
 
