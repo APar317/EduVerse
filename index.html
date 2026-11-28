@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduVerse — CBSE Class 6: Perimeter and Area (Virtual Math Lab)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=14.0">
+</head>
+<body class="dark-theme">
+
+  <div class="app-layout" id="appLayout">
+    
+    <!-- ============================================================== -->
+    <!-- LEFT SIDEBAR: PROGRESSIVE SELECTION TREE (PW-App Reference)    -->
+    <!-- ============================================================== -->
+    <aside class="app-sidebar" id="appSidebar">
+      <!-- 1. Brand & Header -->
+      <div class="sidebar-header">
+        <div class="sidebar-brand" onclick="app.goToSubjects()">
+          <div class="brand-logo-badge">⚡</div>
+          <div class="brand-titles">
+            <span class="brand-title-main">EduVerse</span>
+            <span class="brand-subtitle">INTELLIGENT LEARNING SUITE</span>
+          </div>
+        </div>
+        <button class="sidebar-mobile-close" onclick="app.toggleSidebar()" title="Close Navigation">&times;</button>
+      </div>
+
+      <!-- 2. Student Welcome Card -->
+      <div class="sidebar-user-card">
+        <div class="user-avatar-circle">🎓</div>
+        <div class="user-info-col">
+          <span class="user-welcome-hint">Active Student</span>
+          <strong class="user-fullname" id="sidebarUserName">Student</strong>
+          <span class="user-grade-badge">CBSE Mathematics</span>
+        </div>
+      </div>
+
+      <!-- 3. Dynamic Progressive Tree -->
+      <div class="sidebar-scrollable-body" id="sidebarProgressiveTree">
+        <!-- Rendered dynamically by app.renderLeftSidebar() -->
+      </div>
+
+      <!-- 4. Sidebar Footer Status & Switch Student -->
+      <div class="sidebar-footer">
+        <div class="db-sync-status">
+          <span class="status-pulse-dot"></span>
+          <span>Live Cloud Sync</span>
+        </div>
+        <button class="sidebar-logout-btn" onclick="app.logout()" title="Logout / Switch Student">
+          <span>🚪 Logout</span>
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="app.toggleSidebar()"></div>
+
+    <!-- ============================================================== -->
+    <!-- MAIN WORKSPACE & CONTENT (RIGHT SIDE)                          -->
+    <!-- ============================================================== -->
+    <div class="app-main-content">
+      
+      <!-- Top Navigation Bar -->
+      <header class="navbar">
+        <div class="nav-left-group">
+          <button class="mobile-sidebar-toggle" onclick="app.toggleSidebar()" title="Toggle Left Navigation">
+            <span>☰</span>
+          </button>
+          <div class="nav-breadcrumb" id="breadcrumbNav">
+            Class 6 / Mathematics / Chapter 6: Perimeter and Area
+          </div>
+        </div>
+        
+        <div class="nav-actions">
+          <button class="theme-toggle-btn" id="themeToggleBtn" onclick="app.toggleTheme()" title="Switch Light / Dark Theme">
+            <span class="theme-icon" id="themeIcon">☀️</span>
+            <span class="theme-text" id="themeText">Light</span>
+          </button>
+          <button class="nav-pill-btn active" onclick="app.showLabDirectly()">
+            🔬 Virtual Math Lab
+          </button>
+          <div class="nav-user" id="navUserBadge">
+            <span id="userNameDisplay">Aarav</span>
+          </div>
+          <button class="nav-logout-btn" onclick="app.logout()" title="Logout / Switch Student">
+            <span>🚪 Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable App Container -->
+      <main class="app-workspace-body">
+
+        <!-- ============================================================== -->
+        <!-- SCREEN 1: DEDICATED STUDENT SIGN IN & REGISTRATION PORTAL      -->
+        <!-- ============================================================== -->
+        <section class="view-screen hidden" id="screenLogin">
+          <div class="login-wrapper">
+            <div class="login-card-elevated">
+              <div class="login-brand-header">
+                <div class="brand-badge-circle">⚡</div>
+                <div>
+                  <h2 class="login-brand-title">EduVerse</h2>
+                  <span class="login-brand-tag">INTELLIGENT STEM & MATHEMATICS SUITE</span>
+                </div>
+              </div>
+
+              <!-- Auth Mode Switcher Tabs: Sign In vs Create Account -->
+              <div class="auth-mode-tab-bar">
+                <button type="button" class="auth-tab-btn active" id="tabAuthLogin" onclick="app.setAuthMode('login')">
+                  <span>Sign In</span>
+                </button>
+                <button type="button" class="auth-tab-btn" id="tabAuthRegister" onclick="app.setAuthMode('register')">
+                  <span>Create Account</span>
+                </button>
+              </div>
+
+              <div class="login-welcome-text">
+                <h1 class="login-heading" id="authHeading">Welcome to EduVerse</h1>
+                <p class="login-subheading" id="authSubheading">Sign in with your email or username to access interactive laboratory simulations and real-time assessments.</p>
+              </div>
+
+              <!-- Auth Error/Success Notice Banner -->
+              <div class="auth-notice-banner hidden" id="authNoticeBanner"></div>
+
+              <form onsubmit="app.handleAuthSubmit(event)" class="login-form-modern" id="authForm" autocomplete="off">
+                <!-- 1. Student Full Name (Only in Register Mode) -->
+                <div class="form-group-modern" id="groupStudentName" style="display: none;">
+                  <label for="loginStudentName">Student Full Name <span class="req-star">*</span></label>
+                  <div class="input-icon-wrap">
+                    <span class="field-icon">👤</span>
+                    <input type="text" id="loginStudentName" placeholder="e.g. Apar Saran" autocomplete="off">
+                  </div>
+                </div>
+
+                <!-- 2. Email Address (Used for Login & Registration) -->
+                <div class="form-group-modern" id="groupStudentEmail">
+                  <label for="loginStudentEmail" id="labelStudentEmail">Email Address or Username <span class="req-star">*</span></label>
+                  <div class="input-icon-wrap">
+                    <span class="field-icon">📧</span>
+                    <input type="text" id="loginStudentEmail" placeholder="Enter your email or username" required autocomplete="off">
+                  </div>
+                </div>
+
+                <!-- 3. Password -->
+                <div class="form-group-modern" id="groupStudentPassword">
+                  <label for="loginStudentPassword" id="labelStudentPassword">Password <span class="req-star">*</span></label>
+                  <div class="input-icon-wrap">
+                    <span class="field-icon">🔒</span>
+                    <input type="password" id="loginStudentPassword" placeholder="Enter your password" required autocomplete="current-password">
+                  </div>
+                </div>
+
+                <!-- 4. Select Grade / Class (Class 6 to 10) -->
+                <div class="form-group-modern" id="groupStudentClass">
+                  <div class="form-label-row">
+                    <label>Select Your Class <span class="req-star">*</span></label>
+                    <span class="label-hint">Active Curriculum: <strong>Class 6 Mathematics</strong></span>
+                  </div>
+                  <div class="login-grade-grid">
+                    <div class="grade-radio-card active" id="loginCard_6" onclick="app.setLoginGrade(6)">
+                      <span class="gr-num">6</span>
+                      <span class="gr-title">Class 6</span>
+                      <span class="gr-sub">Mathematics</span>
+                    </div>
+                    <div class="grade-radio-card" id="loginCard_7" onclick="app.setLoginGrade(7)">
+                      <span class="gr-num">7</span>
+                      <span class="gr-title">Class 7</span>
+                      <span class="gr-sub">Mathematics</span>
+                    </div>
+                    <div class="grade-radio-card" id="loginCard_8" onclick="app.setLoginGrade(8)">
+                      <span class="gr-num">8</span>
+                      <span class="gr-title">Class 8</span>
+                      <span class="gr-sub">Mensuration</span>
+                    </div>
+                    <div class="grade-radio-card" id="loginCard_9" onclick="app.setLoginGrade(9)">
+                      <span class="gr-num">9</span>
+                      <span class="gr-title">Class 9</span>
+                      <span class="gr-sub">Geometry</span>
+                    </div>
+                    <div class="grade-radio-card" id="loginCard_10" onclick="app.setLoginGrade(10)">
+                      <span class="gr-num">10</span>
+                      <span class="gr-title">Class 10</span>
+                      <span class="gr-sub">Circle Areas</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Action Submit Button -->
+                <button type="submit" class="btn-login-submit" id="btnAuthSubmit">
+                  <span>Sign In & Enter Learning Lab &rarr;</span>
+                </button>
+
+                <!-- Auth Switch Footer Link -->
+                <div class="auth-switch-link-row">
+                  <span id="authSwitchPrompt">First time visiting EduVerse?</span>
+                  <button type="button" class="btn-switch-auth" id="btnSwitchAuth" onclick="app.toggleAuthMode()">
+                    Create an Account &rarr;
+                  </button>
+                </div>
+              </form>
+
+              <!-- Features Footer Strip -->
+              <div class="login-features-strip">
+                <div class="f-pill">
+                  <span class="f-dot"></span>
+                  <span>Interactive Geometry Lab</span>
+                </div>
+                <div class="f-pill">
+                  <span class="f-dot"></span>
+                  <span>HD Concept Micro-Lectures</span>
+                </div>
+                <div class="f-pill">
+                  <span class="f-dot"></span>
+                  <span>Adaptive Assessment Engine</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SCREEN 1: SUBJECT SELECTION (Drawing 1: Class 6 Selected)       -->
+        <!-- ============================================================== -->
+        <section class="view-screen hidden" id="screenSubjectSelect">
+          <div class="view-screen-header">
+            <span class="view-tag-badge">CLASS 6 CBSE • GANITA PRAKASH</span>
+            <h1 class="view-main-heading">Class 6 Subjects</h1>
+            <p class="view-sub-heading">Select a subject below to explore its chapters and interactive laboratories.</p>
+          </div>
+
+          <div class="grid-subjects-modern">
+            <!-- 1. Mathematics -->
+            <div class="card-subject-modern active-maths" onclick="app.selectSubject('Maths')">
+              <div class="subj-card-icon">📐</div>
+              <div class="subj-card-body">
+                <span class="subj-status-badge">1 Interactive Lab Ready</span>
+                <h2 class="subj-card-title">Mathematics</h2>
+                <p class="subj-card-desc">NCERT Ganita Prakash. Explore Chapter 6: Perimeter and Area with visual unit-grid models, dynamic formula simulations, and 20s speed quizzes.</p>
+                <div class="subj-card-footer">
+                  <span class="btn-subj-link">Select Subject &rarr;</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Science -->
+            <div class="card-subject-modern" onclick="app.selectSubject('Science')">
+              <div class="subj-card-icon">🔬</div>
+              <div class="subj-card-body">
+                <span class="subj-status-badge badge-soon">Coming Soon</span>
+                <h2 class="subj-card-title">Science</h2>
+                <p class="subj-card-desc">NCERT Curiosity. Interactive physical science, chemistry reactions, and biological observation laboratories.</p>
+                <div class="subj-card-footer">
+                  <span class="btn-subj-link">View Status &rarr;</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SCREEN 2: CHAPTER SELECTION (Drawing 2: Class 6 + Maths)        -->
+        <!-- ============================================================== -->
+        <section class="view-screen hidden" id="screenChapterSelect">
+          <div class="view-screen-header">
+            <button class="btn-back-nav" onclick="app.goToSubjects()">&larr; Back to Subjects</button>
+            <span class="view-tag-badge">CLASS 6 • MATHEMATICS</span>
+            <h1 class="view-main-heading" id="chapterSelectHeaderTitle">Class 6 • Mathematics Chapters</h1>
+            <p class="view-sub-heading">Select a chapter below to access video micro-lessons, interactive geometry simulations, and adaptive post-tests.</p>
+          </div>
+
+          <div class="chapters-clean-container" id="chapterSelectContainer">
+            <!-- Rendered dynamically (ONLY Chapter 6: Perimeter and Area, NO fake chapters!) -->
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SCREEN 3: CHAPTER 3-OPTION MODULES (Drawing 3: Concept, Anim, Quiz) -->
+        <!-- ============================================================== -->
+        <section class="view-screen hidden" id="screenChapterModules">
+          <div class="view-screen-header">
+            <button class="btn-back-nav" onclick="app.selectSubject('Maths')">&larr; Back to Chapters</button>
+            <span class="view-tag-badge">NCERT CHAPTER 6 • GANITA PRAKASH</span>
+            <h1 class="view-main-heading">Chapter 6: Perimeter and Area</h1>
+            <p class="view-sub-heading">Choose a learning module below to begin:</p>
+          </div>
+
+          <div class="grid-modules-three">
+            <!-- Option 1: Concept Video -->
+            <div class="card-module-option" onclick="app.openModule('video')">
+              <div class="mod-icon-badge mod-video-bg">▶️</div>
+              <span class="mod-num-tag">OPTION 1</span>
+              <h2 class="mod-title">Concept Video</h2>
+              <p class="mod-desc">Watch visual video lectures on boundary length and tile surface area before launching the simulation.</p>
+              <div class="mod-btn-action">
+                <span>Open Video Lectures &rarr;</span>
+              </div>
+            </div>
+
+            <!-- Option 2: Animation (Simulation) -->
+            <div class="card-module-option active-glow" onclick="app.openModule('animation')">
+              <div class="mod-icon-badge mod-sim-bg">🔬</div>
+              <span class="mod-num-tag">OPTION 2 • LIVE LAB</span>
+              <h2 class="mod-title">Animation (Simulation)</h2>
+              <p class="mod-desc">Hands-on Virtual Math Lab! Input any dimensions, watch dynamic unit-grid scaling, and step-by-step formula derivations.</p>
+              <div class="mod-btn-action">
+                <span>Launch Interactive Lab &rarr;</span>
+              </div>
+            </div>
+
+            <!-- Option 3: Adaptive Quizzes -->
+            <div class="card-module-option" onclick="app.openModule('quizzes')">
+              <div class="mod-icon-badge mod-quiz-bg">📝</div>
+              <span class="mod-num-tag">MODULE 3 • ADAPTIVE ASSESSMENT</span>
+              <h2 class="mod-title">Adaptive Quizzes</h2>
+              <p class="mod-desc">20 smart questions with real-time adaptation, speed-accuracy scoring, and step-by-step visual solutions.</p>
+              <div class="mod-btn-action">
+                <span>Start Adaptive Quiz &rarr;</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SCREEN 4A: CONCEPT VIDEOS (CONCEPTS 1 TO 6 INLINE ACCORDIONS)  -->
+        <!-- ============================================================== -->
+        <section class="view-screen hidden" id="screenModuleVideo">
+          <div class="view-screen-header">
+            <button class="btn-back-nav" onclick="app.openChapter('Chapter 6: Perimeter and Area')">&larr; Back to Chapter Options</button>
+            <span class="view-tag-badge">MODULE 1 • NCERT CONCEPT VIDEO</span>
+            <h1 class="view-main-heading">Perimeter & Area Micro-Lesson (Concept 1)</h1>
+            <p class="view-sub-heading">Click on Concept 1 below to expand the video player directly inside the card:</p>
+          </div>
+
+          <!-- Vertical list: Concept 1 Card -->
+          <div class="concept-accordion-list">
+            
+            <!-- CONCEPT 1 -->
+            <div class="concept-accordion-card" id="conceptCard_1">
+              <div class="concept-card-header" onclick="app.toggleConceptAccordion(1)">
+                <div class="cbar-left">
+                  <div class="cbar-play-icon" id="playIcon_1">▶</div>
+                  <div class="cbar-info">
+                    <div class="cbar-meta-tags">
+                      <span class="cbar-badge">CONCEPT 1</span>
+                      <span class="cbar-status-tag ready">🟢 Video 1 Ready (30 sec)</span>
+                    </div>
+                    <h3 class="cbar-title">Concept 1: Understanding The Perimeter</h3>
+                    <p class="cbar-sub">Visual introduction to boundary fencing, walking along outer edges, and linear measurements (cm, m).</p>
+                  </div>
+                </div>
+                <div class="cbar-right">
+                  <span class="cbar-duration">⏱️ 30 sec (8.8 MB)</span>
+                  <span class="cbar-chevron" id="chevronIcon_1">▼</span>
+                </div>
+              </div>
+
+              <!-- Inline Video Player Body (INSIDE the card) -->
+              <div class="concept-card-inline-body hidden" id="conceptBody_1">
+                <div class="inline-body-inner">
+                  <div class="inline-video-topbar">
+                    <div class="v-playing-badge">
+                      <span class="v-pulse-dot"></span>
+                      <span>Now Playing: Video 1 — Understanding The Perimeter</span>
+                    </div>
+                    <label for="videoFile_1" class="btn-import-mini" title="Import another local MP4 video file">
+                      <span>📁 Import / Replace MP4</span>
+                      <input type="file" id="videoFile_1" accept="video/mp4,video/webm" style="display:none;" onchange="app.loadLocalVideo(1, event)">
+                    </label>
+                  </div>
+
+                  <div class="video-canvas-box">
+                    <video id="conceptVideoPlayer_1" controls playsinline preload="metadata" class="eduverse-video-element">
+                      <source src="videos/Video1-Understanding The Perimeter.mp4" type="video/mp4">
+                      Your browser does not support HTML5 video playback.
+                    </video>
+                  </div>
+
+                  <div class="concept-details-grid">
+                    <div class="concept-takeaway-card">
+                      <h4>💡 Key Takeaway & Formula:</h4>
+                      <p><strong>Perimeter</strong> is the total linear distance walked along the continuous outer boundary of a closed planar shape.</p>
+                      <div class="formula-chip-row">
+                        <span class="formula-chip">Rectangle: <code>P = 2 × (Length + Breadth)</code></span>
+                        <span class="formula-chip">Square: <code>P = 4 × Side</code></span>
+                      </div>
+                    </div>
+                    <div class="concept-quick-actions">
+                      <button class="btn-goto-lab" onclick="app.openModule('animation')">
+                        <span>🔬 Launch Lab Simulation &rarr;</span>
+                      </button>
+                      <button class="btn-goto-quiz" onclick="app.openModule('quizzes')">
+                        <span>📝 Take Adaptive Quiz &rarr;</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div> <!-- /concept-accordion-list -->
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SCREEN 4B: ANIMATION (Virtual Math Lab Simulation)             -->
+        <!-- ============================================================== -->
+        <section class="view-screen hidden" id="screenModuleAnimation">
+          <div class="view-screen-header">
+            <button class="btn-back-nav" onclick="app.openChapter('Chapter 6: Perimeter and Area')">&larr; Back to Chapter Options</button>
+            <span class="view-tag-badge">MODULE 2 • INTERACTIVE ANIMATION & SIMULATION</span>
+          </div>
+
+      <!-- ============================================================ -->
+      <!-- PART 2: THE COMPLETE CBSE CLASS 6 VIRTUAL MATH LABORATORY    -->
+      <!-- ============================================================ -->
+      <div class="hub-tab-panel active" id="panelPart2">
+        <div class="math-lab-wrapper">
+
+          <!-- 1. MAIN DASHBOARD: TWO INTERACTIVE OPTIONS (AREA vs PERIMETER) -->
+          <div class="lab-main-dashboard">
+            <div class="dashboard-header-text">
+              <span class="tag-badge">NCERT GANITA PRAKASH • CHAPTER 6</span>
+              <h2 class="dashboard-main-heading">Perimeter and Area Virtual Laboratory</h2>
+              <p class="dashboard-sub-heading">Choose a concept to explore, select a shape, and input your dimensions to see step-by-step visual calculations.</p>
+            </div>
+
+            <!-- Two Main Interactive Options -->
+            <div class="mode-selection-bar">
+              <button class="mode-toggle-btn active" id="btnModeArea" onclick="mathLab.setMode('area')">
+                <span class="mode-icon">🟩</span>
+                <div class="mode-text-wrap">
+                  <span class="mode-title">1. Explore Area (क्षेत्रफल)</span>
+                  <span class="mode-sub">Count unit squares & inner flat region</span>
+                </div>
+              </button>
+
+              <button class="mode-toggle-btn" id="btnModePerimeter" onclick="mathLab.setMode('perimeter')">
+                <span class="mode-icon">📏</span>
+                <div class="mode-text-wrap">
+                  <span class="mode-title">2. Explore Perimeter (परिमाप)</span>
+                  <span class="mode-sub">Trace total outer boundary length</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Three Shape Choices -->
+            <div class="shape-selection-row">
+              <span class="shape-choice-label">Select Shape to Simulate:</span>
+              <div class="shape-tabs-group">
+                <button class="shape-btn active" id="btnShape_rectangle" onclick="mathLab.setShape('rectangle')">
+                  <span class="s-icon">▭</span> Rectangle (आयत)
+                </button>
+                <button class="shape-btn" id="btnShape_square" onclick="mathLab.setShape('square')">
+                  <span class="s-icon">□</span> Square (वर्ग)
+                </button>
+                <button class="shape-btn" id="btnShape_triangle" onclick="mathLab.setShape('triangle')">
+                  <span class="s-icon">△</span> Triangle (त्रिभुज)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. FORMULA ANIMATION BANNER (PROMINENT FLASH / HIGHLIGHT ANIMATION) -->
+          <div class="formula-flash-banner formula-highlight-pulse" id="formulaFlashBanner">
+            <div class="formula-banner-left">
+              <span class="formula-badge-tag" id="formulaTitleText">AREA OF RECTANGLE</span>
+              <div class="formula-math-display" id="formulaMathText">
+                <span class="sym-primary">A</span> = <span class="sym-highlight">Length</span> × <span class="sym-highlight">Breadth</span>
+              </div>
+            </div>
+            <div class="formula-banner-right">
+              <p class="formula-expl-text" id="formulaExplanationText">
+                Multiplies the number of columns by rows of unit squares enclosed inside.
+              </p>
+            </div>
+          </div>
+
+          <!-- Dynamic Warning / Validation Box (e.g. Triangle Inequality) -->
+          <div class="lab-warning-banner hidden" id="labWarningBox"></div>
+
+          <!-- 3. SPLIT-SCREEN LAB LAYOUT (LEFT: GEOMETRY DIAGRAM & INPUTS, RIGHT: CALCULATION PANEL) -->
+          <div class="lab-split-screen">
+
+            <!-- ======================================================== -->
+            <!-- LEFT SIDE: GEOMETRY DIAGRAM & DIMENSION INPUT FIELDS     -->
+            <!-- ======================================================== -->
+            <div class="lab-left-column">
+              <div class="canvas-card">
+                <div class="canvas-header-bar">
+                  <span class="canvas-title" id="canvasTitleHeading">Interactive Shape Canvas</span>
+                  <span class="canvas-mode-tag" id="modeTitleTag">EXPLORING AREA (क्षेत्रफल)</span>
+                </div>
+
+                <!-- Interactive 2D Geometry Canvas -->
+                <div class="canvas-wrapper">
+                  <canvas id="labCanvas" width="620" height="380"></canvas>
+                </div>
+
+                <!-- Numeric Input Fields (NO SLIDERS ANYWHERE) -->
+                <div class="lab-inputs-section">
+                  <div class="inputs-header">
+                    <span class="inputs-title">Enter Dimensions (in cm):</span>
+                    <span class="inputs-hint">Type numeric values below:</span>
+                  </div>
+
+                  <div class="inputs-grid" id="numericInputsContainer">
+                    <!-- Dynamic inputs populated via JS -->
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="lab-actions-row">
+                    <button class="btn-calc" onclick="mathLab.calculate()">
+                      <span>Calculate & Animate</span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    </button>
+                    <button class="btn-reset" onclick="mathLab.resetDefaults()">
+                      <span>Reset</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- ======================================================== -->
+            <!-- RIGHT SIDE: STEP-BY-STEP CALCULATION EXPLANATION PANEL   -->
+            <!-- ======================================================== -->
+            <div class="lab-right-column">
+              <div class="calculation-explanation-card">
+                <div class="calc-card-header">
+                  <h3 class="calc-card-title">Step-by-Step Calculation</h3>
+                  <span class="calc-status-badge">Live Derivation</span>
+                </div>
+                <p class="calc-card-sub" id="modeDescTag">
+                  Area is the total surface enclosed inside a 2D shape. Measured in square units (cm²).
+                </p>
+
+                <!-- Calculation Steps List (Animated Step-by-Step) -->
+                <div class="steps-container" id="calculationStepsList">
+                  <!-- Steps injected dynamically via mathLab.calculate() -->
+                </div>
+
+                <div class="lab-next-action">
+                  <button class="btn-main" onclick="app.switchTab(3)">
+                    Test Understanding in Post-Test &rarr;
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SCREEN 4C: QUIZZES (Adaptive 20s Post-Test • 20 Questions / 100 Marks) -->
+        <!-- ============================================================== -->
+        <section class="view-screen hidden" id="screenModuleQuiz">
+          <div class="view-screen-header">
+            <button class="btn-back-nav" onclick="app.openChapter('Chapter 6: Perimeter and Area')">&larr; Back to Chapter Options</button>
+            <div class="view-tag-row">
+              <span class="view-tag-badge">MODULE 3 • ADAPTIVE POST-TEST QUIZ</span>
+              <span class="quiz-session-rule-tag">20 Questions • 100 Total Marks (+5 Correct / 0 Wrong)</span>
+            </div>
+          </div>
+
+          <div class="quiz-wrapper-modern">
+            
+            <!-- Session Progress Strip: Question X of 20 -->
+            <div class="quiz-progress-strip-top">
+              <div class="q-progress-info">
+                <span class="q-progress-badge" id="quizProgressPill">Question 1 of 20</span>
+                <span class="q-progress-pct" id="quizProgressPercent">5% Completed</span>
+              </div>
+              <div class="q-progress-track">
+                <div class="q-progress-fill" id="quizProgressBarFill" style="width: 5%;"></div>
+              </div>
+            </div>
+
+            <!-- ACTIVE QUESTION VIEW (Questions 1 to 20) -->
+            <div class="quiz-active-container" id="quizActiveContainer">
+              <!-- Top Bar: Score, 20s Oval Timer, Tier Badge -->
+              <div class="sketch-quiz-header">
+                <div class="sketch-score-display">
+                  <span class="score-label">Score &rarr;</span>
+                  <span class="score-pill" id="quizScoreText">0 / 100</span>
+                </div>
+
+                <!-- 20s Oval Countdown Badge (Matching Sketch) -->
+                <div class="sketch-timer-oval" id="quizTimerOval">
+                  <span class="timer-countdown" id="quizTimerText">20</span>
+                  <span class="timer-unit">sec</span>
+                </div>
+
+                <div class="sketch-tier-badge" id="quizTierBadge">
+                  <span class="tier-dot"></span>
+                  <span id="quizTierName">Level 1 (Foundation)</span>
+                </div>
+              </div>
+
+              <!-- Main Question Card -->
+              <div class="sketch-question-card">
+                <div class="q-card-top">
+                  <div class="q-heading-tag">
+                    <span class="q-word" id="qNumberTag">Question 1</span>
+                    <span class="q-category-tag" id="qCategoryBadge">Numerical Problem</span>
+                  </div>
+                  <span class="streak-badge" id="qStreakBadge">🔥 Streak: 0</span>
+                </div>
+
+                <h3 class="sketch-question-title" id="qTitleText">Preparing next question...</h3>
+
+                <!-- 4 Bubble / Circular Option Choices (Matching hand-drawn sketch) -->
+                <div class="sketch-bubble-options-grid" id="qOptionsContainer">
+                  <!-- Rendered dynamically as circular/pill bubbles -->
+                </div>
+
+                <!-- Answer Result Drawer: Correct / Incorrect / Time Expired + Detailed Explanation -->
+                <div class="sketch-answer-drawer hidden" id="quizAnswerDrawer">
+                  <div class="answer-status-row">
+                    <span class="answer-badge-main" id="quizResultText">Answer &mdash; Correct</span>
+                    <span class="time-spent-tag" id="quizTimeSpentText">Time: 4.8s</span>
+                  </div>
+                  <div class="explanation-box" id="quizExplanationText">
+                    <!-- Explanation injected here -->
+                  </div>
+                  <div class="adaptive-next-action">
+                    <button class="btn-next-question" id="btnNextQuestion" onclick="adaptiveQuiz.fetchNextQuestion()">
+                      <span>Next Question &rarr;</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Real-Time Performance Analytics Card -->
+              <div class="db-telemetry-card">
+                <div class="db-telemetry-header">
+                  <div class="db-status-pill">
+                    <span class="db-status-dot"></span>
+                    <span>Live Learning Insights</span>
+                  </div>
+                  <span class="student-name-tag" id="telemetryStudentName">Student Profile</span>
+                </div>
+
+                <div class="telemetry-stats-row">
+                  <div class="t-stat-item">
+                    <span class="t-label">Attempted</span>
+                    <span class="t-val" id="dbTotalAttempted">0</span>
+                  </div>
+                  <div class="t-stat-item">
+                    <span class="t-label">Accuracy Rate</span>
+                    <span class="t-val text-cyan" id="dbAccuracy">0%</span>
+                  </div>
+                  <div class="t-stat-item">
+                    <span class="t-label">Avg Speed</span>
+                    <span class="t-val text-green" id="dbAvgSpeed">0.0s</span>
+                  </div>
+                  <div class="t-stat-item">
+                    <span class="t-label">Mastery Tier</span>
+                    <span class="t-val text-amber" id="dbCurrentLevel">Level 1</span>
+                  </div>
+                </div>
+              </div>
+            </div> <!-- /quiz-active-container -->
+
+            <!-- FINAL TEST SCORECARD VIEW (Appears after 20 Questions Completed) -->
+            <div class="quiz-scorecard-card hidden" id="quizScorecardContainer">
+              <div class="scorecard-header-badge">
+                <span class="sc-icon">🏆</span>
+                <h2>Chapter 6 Adaptive Test Complete!</h2>
+                <p>20 Questions Attempted &bull; Comprehensive Performance & Mastery Report</p>
+              </div>
+
+              <div class="scorecard-main-stat">
+                <div class="sc-big-score-box">
+                  <span class="sc-score-num" id="scFinalScore">0</span>
+                  <span class="sc-score-max">/ 100 Marks</span>
+                </div>
+                <div class="sc-grade-box">
+                  <span class="sc-grade-tag" id="scGradeTag">A+ Grade</span>
+                  <p class="sc-grade-desc" id="scGradeDesc">Outstanding performance in analytical reasoning & perimeter-area calculations!</p>
+                </div>
+              </div>
+
+              <div class="scorecard-breakdown-grid">
+                <div class="sc-metric-box">
+                  <span class="metric-title">Accuracy</span>
+                  <strong class="metric-num text-cyan" id="scAccuracyVal">0%</strong>
+                  <span class="metric-sub" id="scCorrectRatio">0 of 20 Correct</span>
+                </div>
+                <div class="sc-metric-box">
+                  <span class="metric-title">Foundation Tier</span>
+                  <strong class="metric-num text-green" id="scTier1Count">0 Qs</strong>
+                  <span class="metric-sub" id="scTier1Correct">0 Correct</span>
+                </div>
+                <div class="sc-metric-box">
+                  <span class="metric-title">Intermediate Tier</span>
+                  <strong class="metric-num text-amber" id="scTier2Count">0 Qs</strong>
+                  <span class="metric-sub" id="scTier2Correct">0 Correct</span>
+                </div>
+                <div class="sc-metric-box">
+                  <span class="metric-title">High-Level Tier</span>
+                  <strong class="metric-num text-purple" id="scTier3Count">0 Qs</strong>
+                  <span class="metric-sub" id="scTier3Correct">0 Correct</span>
+                </div>
+              </div>
+
+              <div class="scorecard-speed-row">
+                <span>⏱️ Average Response Speed: <strong id="scAvgSpeedVal">0.0s</strong> per question</span>
+                <span>🔥 Peak Consecutive Streak: <strong id="scBestStreakVal">0</strong></span>
+              </div>
+
+              <div class="scorecard-actions">
+                <button class="btn-retake-quiz" onclick="adaptiveQuiz.restartSession()">
+                  <span>🔄 Retake 20-Question Adaptive Quiz</span>
+                </button>
+                <button class="btn-back-to-lab" onclick="app.openModule('animation')">
+                  <span>🔬 Practice in Virtual Math Lab &rarr;</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </main> <!-- /app-workspace-body -->
+    </div> <!-- /app-main-content -->
+  </div> <!-- /app-layout -->
+
+  <!-- Scripts (Cache-Busted for Immediate Update) -->
+  <script src="adaptive_quiz.js?v=14.0"></script>
+  <script src="area_perimeter_lab.js?v=14.0"></script>
+  <script src="app.js?v=14.0"></script>
+</body>
+</html>
