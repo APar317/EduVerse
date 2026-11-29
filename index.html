@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=15.0">
+  <link rel="stylesheet" href="styles.css?v=16.0">
 </head>
 <body class="dark-theme">
 
@@ -580,58 +580,75 @@
 
             <!-- ACTIVE QUESTION VIEW (Questions 1 to 20) -->
             <div class="quiz-active-container" id="quizActiveContainer">
-              <!-- Top Bar: Score, 20s Oval Timer, Tier Badge -->
-              <div class="sketch-quiz-header">
-                <div class="sketch-score-display">
-                  <span class="score-label">Score &rarr;</span>
-                  <span class="score-pill" id="quizScoreText">0 / 100</span>
-                </div>
-
-                <!-- 20s Oval Countdown Badge (Matching Sketch) -->
-                <div class="sketch-timer-oval" id="quizTimerOval">
-                  <span class="timer-countdown" id="quizTimerText">20</span>
-                  <span class="timer-unit">sec</span>
-                </div>
-
-                <div class="sketch-tier-badge" id="quizTierBadge">
-                  <span class="tier-dot"></span>
-                  <span id="quizTierName">Level 1 (Foundation)</span>
-                </div>
-              </div>
-
-              <!-- Main Question Card -->
-              <div class="sketch-question-card">
-                <div class="q-card-top">
-                  <div class="q-heading-tag">
-                    <span class="q-word" id="qNumberTag">Question 1</span>
-                    <span class="q-category-tag" id="qCategoryBadge">Numerical Problem</span>
+              
+              <!-- UNIFIED SKETCH-STYLE QUIZ BOARD (Matching Hand-Drawn Notebook Format) -->
+              <div class="user-sketch-board" id="userSketchBoard">
+                
+                <!-- 1. TOP SECTION: QUESTION -->
+                <div class="sketch-top-question-box">
+                  <div class="sketch-q-meta-bar">
+                    <span class="sketch-q-badge" id="qNumberTag">Question 1</span>
+                    <span class="sketch-category-badge" id="qCategoryBadge">Numerical Problem</span>
+                    <div class="sketch-tier-inline" id="quizTierBadge">
+                      <span class="tier-dot"></span>
+                      <span id="quizTierName">Level 1 (Foundation)</span>
+                    </div>
+                    <span class="sketch-streak-badge" id="qStreakBadge">🔥 Streak: 0</span>
                   </div>
-                  <span class="streak-badge" id="qStreakBadge">🔥 Streak: 0</span>
+                  
+                  <h2 class="sketch-question-title" id="qTitleText">Preparing question...</h2>
                 </div>
 
-                <h3 class="sketch-question-title" id="qTitleText">Preparing next question...</h3>
+                <!-- 2. MIDDLE SECTION: 4 BUBBLE OPTIONS (Left) + SCORE & 20s TIMER (Right) -->
+                <div class="sketch-middle-grid">
+                  <!-- Left: 4 Circular / Oval Bubble Options (2x2 Grid matching hand drawing) -->
+                  <div class="sketch-options-pane">
+                    <div class="sketch-bubble-options-grid" id="qOptionsContainer">
+                      <!-- 4 bubble buttons: (A), (B), (C), (D) -->
+                    </div>
+                  </div>
 
-                <!-- 4 Bubble / Circular Option Choices (Matching hand-drawn sketch) -->
-                <div class="sketch-bubble-options-grid" id="qOptionsContainer">
-                  <!-- Rendered dynamically as circular/pill bubbles -->
+                  <!-- Right: Score -> & 20 sec Oval Badge (matching sketch) -->
+                  <div class="sketch-meta-pane">
+                    <div class="sketch-score-display">
+                      <span class="sketch-score-lbl">Score &rarr;</span>
+                      <span class="sketch-score-badge" id="quizScoreText">0 / 100</span>
+                    </div>
+
+                    <!-- 20s Oval Countdown Badge (Matching Sketch) -->
+                    <div class="sketch-timer-oval" id="quizTimerOval">
+                      <span class="sketch-timer-num" id="quizTimerText">20</span>
+                      <span class="sketch-timer-unit">sec</span>
+                    </div>
+                  </div>
                 </div>
 
-                <!-- Answer Result Drawer: Correct / Incorrect / Time Expired + Detailed Explanation -->
-                <div class="sketch-answer-drawer hidden" id="quizAnswerDrawer">
-                  <div class="answer-status-row">
-                    <span class="answer-badge-main" id="quizResultText">Answer &mdash; Correct</span>
-                    <span class="time-spent-tag" id="quizTimeSpentText">Time: 4.8s</span>
+                <!-- 3. BOTTOM SECTION: ANSWER & DEDICATED REASON FOR CORRECT ANSWER -->
+                <div class="sketch-bottom-answer-box" id="quizAnswerDrawer">
+                  <div class="sketch-answer-header">
+                    <div class="sketch-answer-status" id="quizResultText">Answer &mdash; (Select an option above)</div>
+                    <div class="sketch-time-spent" id="quizTimeSpentText"></div>
                   </div>
-                  <div class="explanation-box" id="quizExplanationText">
-                    <!-- Explanation injected here -->
+
+                  <!-- DEDICATED REASON SECTION FOR CORRECT ANSWER (Requested by User) -->
+                  <div class="sketch-reason-card" id="quizReasonCard">
+                    <div class="reason-card-title">
+                      <span class="reason-bulb">💡</span>
+                      <span class="reason-title-text">Reason for Correct Answer:</span>
+                    </div>
+                    <div class="explanation-box" id="quizExplanationText">
+                      <p class="reason-placeholder-txt">Tap an option above to reveal the step-by-step mathematical reasoning and verified formula calculation.</p>
+                    </div>
                   </div>
-                  <div class="adaptive-next-action">
-                    <button class="btn-next-question" id="btnNextQuestion" onclick="adaptiveQuiz.fetchNextQuestion()">
+
+                  <div class="sketch-next-action-row" id="quizNextActionRow" style="display: none;">
+                    <button class="btn-sketch-next" id="btnNextQuestion" onclick="adaptiveQuiz.fetchNextQuestion()">
                       <span>Next Question &rarr;</span>
                     </button>
                   </div>
                 </div>
-              </div>
+
+              </div> <!-- /user-sketch-board -->
 
               <!-- Real-Time Performance Analytics Card -->
               <div class="db-telemetry-card">
@@ -729,8 +746,8 @@
   </div> <!-- /app-layout -->
 
   <!-- Scripts (Cache-Busted for Immediate Update) -->
-  <script src="adaptive_quiz.js?v=15.0"></script>
-  <script src="area_perimeter_lab.js?v=15.0"></script>
-  <script src="app.js?v=15.0"></script>
+  <script src="adaptive_quiz.js?v=16.0"></script>
+  <script src="area_perimeter_lab.js?v=16.0"></script>
+  <script src="app.js?v=16.0"></script>
 </body>
 </html>
