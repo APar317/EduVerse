@@ -152,6 +152,34 @@ const adaptiveQuiz = {
         </button>
       `).join('');
     }
+
+    // Reset Bottom Answer & Reason for Correct Answer Section (Matching User Sketch)
+    const drawer = document.getElementById('quizAnswerDrawer');
+    const resultBadge = document.getElementById('quizResultText');
+    const timeSpent = document.getElementById('quizTimeSpentText');
+    const explBox = document.getElementById('quizExplanationText');
+    const nextRow = document.getElementById('quizNextActionRow');
+
+    if (drawer) {
+      drawer.className = 'sketch-bottom-answer-box';
+    }
+    if (resultBadge) {
+      resultBadge.textContent = 'Answer \u2014 (Select an option above)';
+      resultBadge.className = 'sketch-answer-status status-pending';
+    }
+    if (timeSpent) {
+      timeSpent.textContent = '';
+    }
+    if (explBox) {
+      explBox.innerHTML = `
+        <p class="reason-placeholder-txt">
+          <span class="reason-icon">\uD83D\uDCA1</span> Tap an option above. The step-by-step mathematical reasoning and verified formula calculation will appear here.
+        </p>
+      `;
+    }
+    if (nextRow) {
+      nextRow.style.display = 'none';
+    }
   },
 
   start20SecondTimer() {
@@ -228,7 +256,7 @@ const adaptiveQuiz = {
     }
   },
 
-  displayResult(data) {
+    displayResult(data) {
     const isCorrect = data.is_correct;
     const correctIdx = data.correct_index;
     const explanation = data.explanation;
@@ -249,26 +277,27 @@ const adaptiveQuiz = {
       }
     }
 
-    // Show Answer Drawer with full explanation
+    // Show Dedicated Bottom Answer & Reason Section (Matching Sketch Format)
     const drawer = document.getElementById('quizAnswerDrawer');
     const resultBadge = document.getElementById('quizResultText');
     const timeSpent = document.getElementById('quizTimeSpentText');
     const explBox = document.getElementById('quizExplanationText');
-    const btnNext = document.getElementById('btnNextQuestion');
+    const nextRow = document.getElementById('quizNextActionRow');
 
-    if (drawer) drawer.classList.remove('hidden');
+    if (drawer) {
+      drawer.className = 'sketch-bottom-answer-box ' + (isCorrect ? 'answered-correct' : (isTimeout ? 'answered-timeout' : 'answered-wrong'));
+    }
 
     if (resultBadge) {
       if (isTimeout) {
-        // User requirement: "time expire hone pr correct answer explanation ke saath btao but score mein add mt kro"
-        resultBadge.textContent = '⏰ Time Expired! (0 Marks Added)';
-        resultBadge.className = 'answer-badge-main timeout-badge';
+        resultBadge.textContent = 'Answer \u2014 Time Expired! (0 Marks Added)';
+        resultBadge.className = 'sketch-answer-status status-timeout';
       } else if (isCorrect) {
-        resultBadge.textContent = 'Answer — Correct! (+5 Marks)';
-        resultBadge.className = 'answer-badge-main correct-badge';
+        resultBadge.textContent = 'Answer \u2014 Correct! (+5 Marks)';
+        resultBadge.className = 'sketch-answer-status status-correct';
       } else {
-        resultBadge.textContent = 'Answer — Incorrect (0 Marks)';
-        resultBadge.className = 'answer-badge-main wrong-badge';
+        resultBadge.textContent = 'Answer \u2014 Incorrect (0 Marks)';
+        resultBadge.className = 'sketch-answer-status status-wrong';
       }
     }
 
@@ -276,36 +305,44 @@ const adaptiveQuiz = {
       if (isTimeout) {
         timeSpent.textContent = 'Time Limit: 20.0s Reached';
       } else {
-        timeSpent.textContent = `Time: ${timeTaken.toFixed(1)}s ${timeTaken <= 8.0 && isCorrect ? '(⚡ Super Fast + Accurate!)' : ''}`;
+        timeSpent.textContent = 'Time: ' + timeTaken.toFixed(1) + 's' + (timeTaken <= 8.0 && isCorrect ? ' \u26A1 Super Fast!' : '');
       }
     }
 
     // Format DDA adaptation feedback message
     let ddaNote = '';
     if (isTimeout) {
-      ddaNote = '⚠️ Time Expired! 0 marks added. Correct answer is highlighted in green above. Adjusting to reinforce foundational questions.';
+      ddaNote = '\u26A0\uFE0F Time Expired! 0 marks added. Correct answer is highlighted in green above. Adjusting difficulty to reinforce core fundamentals.';
     } else if (isCorrect) {
       if (timeTaken <= 8.0) {
-        ddaNote = `⚡ Fast response (${timeTaken.toFixed(1)}s)! Promoted to Level ${data.new_tier} to challenge your analytical skills. (+5 Marks)`;
+        ddaNote = '\uD83D\uDE80 Fast response (' + timeTaken.toFixed(1) + 's)! Promoted to Level ' + data.new_tier + ' to challenge your analytical skills. (+5 Marks)';
       } else {
-        ddaNote = `✓ Well done! (+5 Marks). Level ${data.new_tier} active.`;
+        ddaNote = '\u2705 Well done! (+5 Marks). Level ' + data.new_tier + ' active.';
       }
     } else {
-      ddaNote = `Adjusting difficulty to Level ${data.new_tier} to strengthen core mathematical fundamentals. (0 Marks)`;
+      ddaNote = 'Adjusting difficulty to Level ' + data.new_tier + ' to strengthen core mathematical fundamentals. (0 Marks)';
     }
 
     if (explBox) {
       explBox.innerHTML = `
-        <div class="expl-heading">Mathematical Step-by-Step Solution:</div>
-        <p class="expl-body">${explanation}</p>
-        <div class="expl-correct-highlight">
-          <strong>Correct Answer:</strong> Option ${String.fromCharCode(65 + correctIdx)} &mdash; <em>${data.correct_option_text || ''}</em>
+        <div class="reason-correct-pill">
+          <span class="reason-check">\u2713</span>
+          <span><strong>Correct Answer:</strong> Option ${String.fromCharCode(65 + correctIdx)} &mdash; <em>${data.correct_option_text || ''}</em></span>
         </div>
-        <div class="expl-tier-note ${isCorrect ? 'positive' : 'adaptive'}">
+        <div class="reason-solution-body">
+          <span class="reason-step-label">Mathematical Step-by-Step Reason:</span>
+          <p class="reason-body-p">${explanation}</p>
+        </div>
+        <div class="reason-dda-note ${isCorrect ? 'positive' : 'adaptive'}">
           ${ddaNote}
         </div>
       `;
     }
+
+    if (nextRow) {
+      nextRow.style.display = 'flex';
+    }
+
 
     // Update Session State & Scores
     this.sessionScore += scoreEarned;
