@@ -1,0 +1,545 @@
+/* ==========================================================================
+   DREAM GARDEN PROJECT — Game Stage, Concept Explainer, Missions & Designer
+   ========================================================================== */
+
+/* Game View Top Action Bar */
+.dg-game-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.dg-game-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Concept Explanation Container */
+.dg-concept-card {
+  background: var(--dg-surface);
+  border: 2px solid rgba(14, 165, 233, 0.4);
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: var(--dg-shadow);
+}
+
+.dg-concept-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 24px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.dg-concept-visual-box {
+  background: var(--dg-surface-elevated);
+  border: 1.5px solid var(--dg-border);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.dg-concept-visual-box svg {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+}
+
+.dg-concept-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dg-concept-block {
+  background: var(--dg-surface-elevated);
+  border: 1px solid var(--dg-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.dg-concept-block h4 {
+  margin: 0 0 6px 0;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--dg-cyan);
+}
+
+.dg-concept-block p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--dg-text);
+}
+
+.dg-formula-highlight {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(14, 165, 233, 0.14));
+  border: 1.5px solid rgba(16, 185, 129, 0.45);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--dg-green);
+  text-align: center;
+}
+
+.dg-practice-box {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1.5px solid rgba(245, 158, 11, 0.4);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.dg-practice-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+/* Main Split Game Arena */
+.dg-arena-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.dg-stage-card,
+.dg-panel-card {
+  background: var(--dg-surface);
+  border: 1.5px solid var(--dg-border);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: var(--dg-shadow);
+}
+
+.dg-mission-banner {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(14, 165, 233, 0.08));
+  border: 1.5px solid rgba(16, 185, 129, 0.35);
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.dg-mission-story {
+  margin: 4px 0 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dg-text);
+}
+
+/* Central Interactive SVG / Grid Plot Area */
+.dg-plot-viewport {
+  background: linear-gradient(180deg, rgba(20, 83, 45, 0.25), rgba(69, 26, 3, 0.28));
+  border: 2px solid var(--dg-border);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 330px;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+
+body.light-theme .dg-plot-viewport,
+body.dg-standalone.dg-light .dg-plot-viewport {
+  background: linear-gradient(180deg, #dcfce7, #fef3c7);
+}
+
+.dg-plot-viewport svg {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  display: block;
+}
+
+.dg-stage-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--dg-border);
+}
+
+.dg-meter-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--dg-surface-elevated);
+  border: 1px solid var(--dg-border);
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--dg-text);
+}
+
+/* Interactive Grid Cells (Area Games) */
+.dg-grid-cell {
+  cursor: pointer;
+  transition: fill 0.16s ease, opacity 0.16s ease;
+}
+
+.dg-grid-cell:hover {
+  opacity: 0.86;
+}
+
+/* Interactive Fence Segments (Perimeter Games) */
+.dg-fence-hit {
+  cursor: pointer;
+}
+
+.dg-fence-hit:hover {
+  opacity: 0.9;
+}
+
+/* Controls & Calculation Panel */
+.dg-panel-section {
+  background: var(--dg-surface-elevated);
+  border: 1px solid var(--dg-border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.dg-panel-heading {
+  margin: 0 0 10px 0;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--dg-cyan);
+}
+
+.dg-dim-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.dg-input-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dg-input-field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dg-text-muted);
+}
+
+.dg-num-input {
+  width: 100%;
+  background: var(--dg-surface);
+  border: 1.5px solid var(--dg-border);
+  color: var(--dg-text);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.dg-num-input:focus {
+  outline: none;
+  border-color: var(--dg-green);
+}
+
+/* Step-by-Step Math Display */
+.dg-math-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dg-math-step {
+  background: var(--dg-surface);
+  border-left: 3px solid var(--dg-cyan);
+  padding: 8px 11px;
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.dg-math-step strong {
+  color: var(--dg-amber);
+}
+
+/* Question Answer Submission Box */
+.dg-answer-box {
+  background: rgba(16, 185, 129, 0.08);
+  border: 1.5px solid rgba(16, 185, 129, 0.35);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.dg-answer-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.dg-answer-input-row .dg-num-input {
+  max-width: 130px;
+}
+
+.dg-unit-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--dg-amber);
+}
+
+.dg-feedback-banner {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.dg-feedback-banner.success {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #10b981;
+}
+
+body.light-theme .dg-feedback-banner.success,
+body.dg-standalone.dg-light .dg-feedback-banner.success {
+  color: #047857;
+}
+
+.dg-feedback-banner.error {
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  color: #f43f5e;
+}
+
+.dg-feedback-banner.hint {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #f59e0b;
+}
+
+body.light-theme .dg-feedback-banner.hint,
+body.dg-standalone.dg-light .dg-feedback-banner.hint {
+  color: #b45309;
+}
+
+/* ==========================================================================
+   COMBINED CHALLENGES VIEW (A - F)
+   ========================================================================== */
+.dg-challenges-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.dg-ch-tab {
+  background: var(--dg-surface);
+  border: 1.5px solid var(--dg-border);
+  border-radius: 10px;
+  padding: 10px 8px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--dg-text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.dg-ch-tab.active {
+  border-color: var(--dg-purple);
+  background: rgba(139, 92, 246, 0.14);
+  color: #a78bfa;
+}
+
+body.light-theme .dg-ch-tab.active,
+body.dg-standalone.dg-light .dg-ch-tab.active {
+  color: #6d28d9;
+}
+
+.dg-ch-tab.done {
+  border-color: var(--dg-green);
+}
+
+/* ==========================================================================
+   INTERACTIVE GARDEN DESIGNER (FREE PLAY)
+   ========================================================================== */
+.dg-designer-layout {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.dg-designer-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.dg-designer-sidebar {
+  background: var(--dg-surface);
+  border: 1.5px solid var(--dg-border);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dg-deco-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.dg-deco-item {
+  background: var(--dg-surface-elevated);
+  border: 1.5px solid var(--dg-border);
+  border-radius: 10px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: grab;
+  color: var(--dg-text);
+  transition: all 0.18s ease;
+}
+
+.dg-deco-item:hover {
+  border-color: var(--dg-green);
+  transform: translateY(-1px);
+}
+
+.dg-deco-emoji {
+  font-size: 22px;
+}
+
+.dg-designer-canvas-wrap {
+  background: var(--dg-surface);
+  border: 1.5px solid var(--dg-border);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.dg-designer-svg {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 2px solid #166534;
+  background: #14532d;
+  display: block;
+  touch-action: none;
+}
+
+body.light-theme .dg-designer-svg,
+body.dg-standalone.dg-light .dg-designer-svg {
+  background: #bbf7d0;
+  border-color: #15803d;
+}
+
+.dg-overview-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.dg-mini-stat {
+  background: var(--dg-surface);
+  border: 1px solid var(--dg-border);
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+}
+
+.dg-mini-stat span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--dg-text-muted);
+}
+
+.dg-mini-stat strong {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  color: var(--dg-green);
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (TABLET & PHONE)
+   ========================================================================== */
+@media (max-width: 1080px) {
+  .dg-designer-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .dg-concept-grid,
+  .dg-arena-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dg-challenges-tabs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .dg-concept-card,
+  .dg-stage-card,
+  .dg-panel-card {
+    padding: 14px 12px;
+  }
+
+  .dg-plot-viewport {
+    padding: 10px 6px;
+    min-height: 240px;
+  }
+
+  .dg-challenges-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dg-answer-input-row .dg-num-input {
+    max-width: 100%;
+    flex: 1;
+  }
+}
