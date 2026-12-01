@@ -3562,7 +3562,7 @@ body.light-theme .login-card-elevated {
 /* 5. Screen 3: The 3 Option Modules (Concept Video, Animation, Quizzes) */
 .grid-modules-three {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 22px;
 }
 
@@ -5964,3 +5964,6 @@ body.light-theme .reason-dda-note.adaptive {
     padding: 12px;
   }
 }
+
+
+.nav-pill-btn { white-space: nowrap; font-size: 12.5px; padding: 7px 13px; }
