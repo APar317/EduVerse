@@ -1,438 +1,849 @@
 /**
- * DREAM GARDEN PROJECT — main.js
- * Master Controller: Intro, Dashboard, HUD, Progressive Unlocks, Teacher Config & View Routing
+ * DREAM GARDEN — main.js
+ * Master Adventure Controller: Welcome Screen, Lush Garden World, Inventory,
+ * Contextual Object Math Inspector, 5-Level Missions, Shop & Creative Mode
  */
 
 const DreamGardenApp = {
   state: null,
-  currentView: 'intro', // 'intro' | 'dashboard' | 'concept' | 'game' | 'challenges' | 'designer'
-  activeGameId: null,
   rootEl: null,
-
-  GAMES_META: [
-    {
-      id: 'area_rect',
-      section: 'area',
-      order: 1,
-      title: 'Rectangle Garden',
-      objective: 'Plant grass tiles on a grid and learn why Area = Length × Breadth.',
-      formula: 'Area = Length × Breadth',
-      difficulty: 'Beginner',
-      svg: `<svg viewBox="0 0 120 70"><rect x="15" y="12" width="90" height="46" fill="rgba(16,185,129,0.35)" stroke="#10b981" stroke-width="2.5" rx="4"/><text x="60" y="39" text-anchor="middle" fill="#10b981" font-size="11" font-weight="800">6m × 4m</text></svg>`
-    },
-    {
-      id: 'area_square',
-      section: 'area',
-      order: 2,
-      title: 'Square Garden',
-      objective: 'Plant flowers in equal rows & columns to master Area = Side × Side.',
-      formula: 'Area = Side × Side',
-      difficulty: 'Beginner',
-      svg: `<svg viewBox="0 0 120 70"><rect x="35" y="10" width="50" height="50" fill="rgba(16,185,129,0.35)" stroke="#f59e0b" stroke-width="2.5" rx="4"/><text x="60" y="39" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800">5m × 5m</text></svg>`
-    },
-    {
-      id: 'area_tri',
-      section: 'area',
-      order: 3,
-      title: 'Triangle Garden',
-      objective: 'See how any triangle equals ½ of a rectangle: Area = ½ × Base × Height.',
-      formula: 'Area = ½ × Base × Height',
-      difficulty: 'Explorer',
-      svg: `<svg viewBox="0 0 120 70"><rect x="20" y="12" width="80" height="46" fill="none" stroke="#38bdf8" stroke-dasharray="4,3" stroke-width="1.5"/><polygon points="20,58 100,58 60,12" fill="rgba(16,185,129,0.4)" stroke="#10b981" stroke-width="2.5"/><line x1="60" y1="12" x2="60" y2="58" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3,3"/></svg>`
-    },
-    {
-      id: 'peri_rect',
-      section: 'perimeter',
-      order: 4,
-      title: 'Rectangle Fence Builder',
-      objective: 'Build fencing along all four outer edges: P = 2 × (Length + Breadth).',
-      formula: 'P = 2 × (Length + Breadth)',
-      difficulty: 'Beginner',
-      svg: `<svg viewBox="0 0 120 70"><rect x="18" y="14" width="84" height="42" fill="rgba(16,185,129,0.12)" stroke="#f59e0b" stroke-width="4" rx="3"/><text x="60" y="39" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800">Fence: 20 m</text></svg>`
-    },
-    {
-      id: 'peri_square',
-      section: 'perimeter',
-      order: 5,
-      title: 'Square Boundary Challenge',
-      objective: 'Animate 4 equal outer boundaries and learn why P = 4 × Side works.',
-      formula: 'Perimeter = 4 × Side',
-      difficulty: 'Intermediate',
-      svg: `<svg viewBox="0 0 120 70"><rect x="35" y="10" width="50" height="50" fill="rgba(16,185,129,0.12)" stroke="#f59e0b" stroke-width="4" rx="3"/><text x="60" y="39" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800">4 × 5m</text></svg>`
-    },
-    {
-      id: 'peri_tri',
-      section: 'perimeter',
-      order: 6,
-      title: 'Triangle Fence Mission',
-      objective: 'Sum three valid triangle boundary edges: P = Side A + Side B + Side C.',
-      formula: 'P = Side A + Side B + Side C',
-      difficulty: 'Explorer',
-      svg: `<svg viewBox="0 0 120 70"><polygon points="24,58 96,58 60,10" fill="rgba(16,185,129,0.12)" stroke="#f59e0b" stroke-width="4" stroke-linejoin="round"/><text x="60" y="47" text-anchor="middle" fill="#fbbf24" font-size="10.5" font-weight="800">5+5+6=16m</text></svg>`
-    }
-  ],
+  currentScreen: 'welcome', // 'welcome' | 'world'
+  mode: 'mission', // 'mission' | 'creative'
+  selectedToolId: null,
+  dragInventoryItemId: null,
+  pendingRotation: false,
+  selectedPlacedUid: null,
+  placementAlert: null,
 
   init(mountSelector = '#dreamGardenAppRoot') {
     this.rootEl = document.querySelector(mountSelector);
     if (!this.rootEl) return;
     this.state = DreamStorage.load();
-    this.renderShell();
-    this.showIntro();
+    this.renderBaseShell();
+    this.showWelcome();
   },
 
-  renderShell() {
+  renderBaseShell() {
     this.rootEl.innerHTML = `
-      <div class="dg-root">
-        <div class="dg-hud-bar" id="dgHudBar"></div>
-        <div id="dgMainStageView"></div>
+      <div class="dg-adventure-shell">
+        <div id="dgAdventureStage"></div>
       </div>
       <div id="dgModalSlot"></div>
     `;
-    this.updateHUD();
   },
 
   updateHUD() {
-    const hud = document.getElementById('dgHudBar');
-    if (!hud) return;
-    const s = this.state;
-    const doneGames = Object.values(s.completedGames).filter(Boolean).length;
+    // Compatibility hook called by parent EduVerse app.js
+    if (this.currentScreen === 'world') this.updateTopBar();
+  },
 
-    hud.innerHTML = `
-      <div class="dg-hud-brand" onclick="DreamGardenApp.showIntro()">
-        <div class="dg-brand-icon">🏡</div>
-        <div class="dg-brand-titles">
-          <span class="dg-brand-name">DREAM GARDEN PROJECT</span>
-          <span class="dg-brand-sub">Class 6 Maths • ${doneGames}/6 Concepts Mastered</span>
+  getCurrentGarden() {
+    if (this.mode === 'creative') return this.state.creativeGarden;
+    return DreamMissions.session ? DreamMissions.session.garden : this.state.creativeGarden;
+  },
+
+  isCreativeUnlocked() {
+    return this.state.creativeUnlocked || this.state.teacherUnlock || (this.state.completedLevels || []).includes(5);
+  },
+
+  isLevelUnlocked(lvlNum) {
+    if (this.state.teacherUnlock) return true;
+    return lvlNum <= (this.state.unlockedLevel || 1);
+  },
+
+  // =========================================================================
+  // SCREEN 1: WELCOME TO DREAM GARDEN!
+  // =========================================================================
+  showWelcome() {
+    this.currentScreen = 'welcome';
+    const stage = document.getElementById('dgAdventureStage');
+    if (!stage) return;
+
+    const s = this.state;
+    const totalStars = DreamRewards.totalStars(s);
+    const hasProgress = s.hasStarted || (s.completedLevels && s.completedLevels.length > 0);
+    const continueLvl = Math.min(5, s.unlockedLevel || 1);
+
+    stage.innerHTML = `
+      <section class="dg-welcome-hero dg-animate-fade-up">
+        <!-- Subtle Animated Garden Environment Elements -->
+        <div class="dg-hero-ambient" aria-hidden="true">
+          <span class="dg-butterfly dg-hb1">🦋</span>
+          <span class="dg-butterfly dg-hb2">🦋</span>
+          <span class="dg-leaf dg-hl1">🍃</span>
+          <span class="dg-leaf dg-hl2">🌸</span>
+          <span class="dg-leaf dg-hl3">🌼</span>
+        </div>
+
+        <div class="dg-hero-content">
+          <div class="dg-hero-pill">🌿 Interactive Garden-Building Maths Adventure • Class 6</div>
+          <h1 class="dg-hero-title">Welcome to Dream Garden!</h1>
+          <p class="dg-hero-subtitle">
+            "Design your own magical garden. Solve challenges, unlock beautiful decorations, and become a Master Garden Designer!"
+          </p>
+
+          <div class="dg-hero-actions">
+            ${hasProgress ? `
+              <button class="dg-btn dg-btn-primary dg-btn-lg dg-pulse-ready" onclick="DreamGardenApp.continueJourney()">
+                🌸 Continue Journey (Level ${continueLvl})
+              </button>
+              <button class="dg-btn dg-btn-cyan dg-btn-lg" onclick="DreamGardenApp.startMission(1)">
+                🌱 Play From Level 1
+              </button>
+            ` : `
+              <button class="dg-btn dg-btn-primary dg-btn-lg dg-pulse-ready" onclick="DreamGardenApp.startMission(1)">
+                🌱 Play Game
+              </button>
+            `}
+            <button class="dg-btn dg-btn-lg" onclick="DreamGardenApp.openHowToPlay()">
+              📖 How to Play
+            </button>
+            <button class="dg-btn dg-btn-lg" onclick="DreamGardenApp.toggleSound()">
+              ${s.soundEnabled ? '🔊 Sound On' : '🔇 Sound Off'}
+            </button>
+          </div>
+
+          <div class="dg-hero-stats-strip">
+            <span class="dg-stat-pill stars">⭐ ${totalStars} / 15 Stars</span>
+            <span class="dg-stat-pill coins">🪙 ${s.coins} Garden Coins</span>
+            <span class="dg-stat-pill level">🗺️ ${(s.completedLevels || []).length} / 5 Missions</span>
+            <span class="dg-stat-pill points">🏅 ${(s.badges || []).length} / 5 Badges</span>
+          </div>
+        </div>
+
+        <div class="dg-hero-scene">
+          <svg viewBox="0 0 360 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lush Dream Garden Preview">
+            <defs>
+              <linearGradient id="dgGrassGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#22c55e" />
+                <stop offset="100%" stop-color="#15803d" />
+              </linearGradient>
+            </defs>
+            <!-- Lawn Base -->
+            <rect x="14" y="16" width="332" height="248" rx="22" fill="url(#dgGrassGrad)" stroke="#fbbf24" stroke-width="5" />
+            <!-- Cobblestone path -->
+            <rect x="155" y="180" width="50" height="78" rx="8" fill="#cbd5e1" opacity="0.85" />
+            <circle cx="180" cy="205" r="10" fill="#94a3b8" />
+            <circle cx="180" cy="235" r="10" fill="#94a3b8" />
+            <!-- Rectangular Flower Bed -->
+            <rect x="34" y="38" width="128" height="84" rx="10" fill="#78350f" stroke="#d97706" stroke-width="3" />
+            <text x="98" y="88" text-anchor="middle" font-size="26">🌷🌸🌻</text>
+            <!-- Pond -->
+            <rect x="210" y="38" width="110" height="84" rx="22" fill="#0284c7" stroke="#7dd3fc" stroke-width="3" />
+            <circle cx="242" cy="68" r="10" fill="#22c55e" />
+            <text x="275" y="92" text-anchor="middle" font-size="24">🪷🐟</text>
+            <!-- Triangular Flower Bed -->
+            <polygon points="34,232 138,232 86,150" fill="#831843" stroke="#f472b6" stroke-width="3" stroke-linejoin="round" />
+            <text x="86" y="214" text-anchor="middle" font-size="20">🌺</text>
+            <!-- Trees & Bench -->
+            <text x="295" y="182" text-anchor="middle" font-size="36">🌳</text>
+            <text x="255" y="230" text-anchor="middle" font-size="28">🪑</text>
+            <text x="320" y="232" text-anchor="middle" font-size="24">🏮</text>
+          </svg>
+        </div>
+      </section>
+    `;
+  },
+
+  continueJourney() {
+    const nextLvl = Math.min(5, this.state.unlockedLevel || 1);
+    if ((this.state.completedLevels || []).includes(5) && this.state.creativeUnlocked) {
+      this.openCreativeMode();
+    } else {
+      this.startMission(nextLvl);
+    }
+  },
+
+  startMission(levelNum) {
+    if (!this.isLevelUnlocked(levelNum)) {
+      DreamRewards.playError();
+      return;
+    }
+    this.state.hasStarted = true;
+    this.state.currentMissionLevel = levelNum;
+    DreamStorage.save(this.state);
+
+    this.mode = 'mission';
+    this.currentScreen = 'world';
+    this.selectedToolId = null;
+    this.selectedPlacedUid = null;
+    this.pendingRotation = false;
+    this.placementAlert = null;
+    DreamMissions.session = DreamMissions.createSession(levelNum);
+    this.renderWorldScreen();
+  },
+
+  openCreativeMode() {
+    if (!this.isCreativeUnlocked()) {
+      DreamRewards.playError();
+      return;
+    }
+    this.state.hasStarted = true;
+    DreamStorage.save(this.state);
+
+    this.mode = 'creative';
+    this.currentScreen = 'world';
+    this.selectedToolId = null;
+    this.selectedPlacedUid = null;
+    this.pendingRotation = false;
+    this.placementAlert = null;
+    this.renderWorldScreen();
+  },
+
+  // =========================================================================
+  // SCREEN 2: MAIN GARDEN WORLD
+  // =========================================================================
+  renderWorldScreen() {
+    const stage = document.getElementById('dgAdventureStage');
+    if (!stage) return;
+
+    stage.innerHTML = `
+      <div class="dg-world-topbar" id="dgWorldTopBar"></div>
+      <div class="dg-world-dimstrip" id="dgWorldDimStrip"></div>
+      <div id="dgPlacementAlertSlot"></div>
+
+      <div class="dg-world-main-layout">
+        <!-- PROMINENT CENTRAL LUSH GARDEN CANVAS + INVENTORY -->
+        <div class="dg-world-center-col">
+          <div id="dgCanvasContainer"></div>
+          <div id="dgInventoryDock"></div>
+        </div>
+
+        <!-- COMPACT RIGHT SIDEBAR: CURRENT MISSION/CREATIVE + CONTEXTUAL OBJECT MATH -->
+        <div class="dg-world-side-col">
+          <div id="dgSideMissionSlot"></div>
+          <div id="dgSideInspectorSlot"></div>
+        </div>
+      </div>
+    `;
+
+    this.refreshAllWorkspace();
+  },
+
+  refreshAllWorkspace() {
+    if (this.currentScreen !== 'world') return;
+    this.updateTopBar();
+    this.renderDimStrip();
+    this.renderAlertSlot();
+    this.refreshCanvasOnly();
+    this.renderInventoryDock();
+    this.renderSidePanels();
+  },
+
+  updateTopBar() {
+    const bar = document.getElementById('dgWorldTopBar');
+    if (!bar) return;
+    const s = this.state;
+    const totalStars = DreamRewards.totalStars(s);
+    const creativeOpen = this.isCreativeUnlocked();
+
+    bar.innerHTML = `
+      <div class="dg-topbar-left">
+        <button class="dg-btn dg-btn-sm" onclick="DreamGardenApp.showWelcome()">🏡 Home</button>
+        <div class="dg-level-pills">
+          ${DreamMissions.LEVELS.map(l => {
+            const unlocked = this.isLevelUnlocked(l.num);
+            const active = this.mode === 'mission' && DreamMissions.session?.levelNum === l.num;
+            const stars = s.levelStars[l.num] || 0;
+            return `
+              <button class="dg-lvl-pill ${active ? 'active' : ''} ${stars > 0 ? 'done' : ''}"
+                ${unlocked ? '' : 'disabled'}
+                onclick="DreamGardenApp.startMission(${l.num})"
+                title="${l.title}">
+                L${l.num} ${stars > 0 ? '★' : (unlocked ? '' : '🔒')}
+              </button>
+            `;
+          }).join('')}
+          <button class="dg-lvl-pill creative ${this.mode === 'creative' ? 'active' : ''}"
+            ${creativeOpen ? '' : 'disabled'}
+            onclick="DreamGardenApp.openCreativeMode()"
+            title="Design freely after completing Levels 1–5">
+            🎨 Creative ${creativeOpen ? '' : '🔒'}
+          </button>
         </div>
       </div>
 
-      <div class="dg-hud-stats">
-        <span class="dg-stat-pill level">🌱 Lvl ${s.level}</span>
-        <span class="dg-stat-pill stars">⭐ ${s.stars}</span>
+      <div class="dg-topbar-right">
+        <span class="dg-stat-pill stars">⭐ ${totalStars}</span>
         <span class="dg-stat-pill coins">🪙 ${s.coins}</span>
-        <span class="dg-stat-pill points">⚡ ${s.points} pts</span>
+        <button class="dg-btn dg-btn-sm dg-btn-amber" onclick="DreamGardenApp.openShopModal()">🛍️ Shop</button>
+        <button class="dg-btn dg-btn-sm" onclick="DreamGardenApp.openBadgesModal()">🏅 ${s.badges.length}/5</button>
+        <label class="dg-teacher-mini" title="Teacher Unlock: access all 5 missions & Creative Mode">
+          <input type="checkbox" ${s.teacherUnlock ? 'checked' : ''} onchange="DreamGardenApp.toggleTeacherUnlock(this.checked)">
+          <span>👩‍🏫</span>
+        </label>
+        <button class="dg-btn dg-btn-sm" onclick="DreamGardenApp.toggleSound()">${s.soundEnabled ? '🔊' : '🔇'}</button>
+      </div>
+    `;
+  },
+
+  renderDimStrip() {
+    const el = document.getElementById('dgWorldDimStrip');
+    if (!el) return;
+    const garden = this.getCurrentGarden();
+    const b = DreamGardenCanvas.getGardenBounds(garden);
+    const canEditDims = (this.mode === 'creative') ||
+      (this.mode === 'mission' && (DreamMissions.session?.levelNum === 1 || DreamMissions.session?.levelNum === 2));
+
+    el.innerHTML = `
+      <div class="dg-dim-metrics">
+        <span class="dg-metric-chip">📏 Length: <strong>${b.length} m</strong></span>
+        <span class="dg-metric-chip">📐 Breadth: <strong>${b.breadth} m</strong></span>
+        <span class="dg-metric-chip area">🟩 Total Area: <strong>${b.totalArea} m²</strong></span>
+        <span class="dg-metric-chip free">🌿 Available Cells: <strong>${b.remainingArea} / ${b.totalArea}</strong></span>
+        <span class="dg-metric-chip peri">🪵 Boundary: <strong>${b.perimeter} m</strong></span>
       </div>
 
-      <div class="dg-hud-controls">
-        <button class="dg-btn dg-btn-sm" onclick="DreamGardenApp.showDashboard()">🗺️ Dashboard</button>
-        <button class="dg-btn dg-btn-sm" onclick="DreamGardenApp.openRewardsModal()">🏅 Badges (${s.badges.length}/6)</button>
-        <button class="dg-btn dg-btn-sm" onclick="DreamGardenApp.openHowToPlayModal()">❓ Guide</button>
-        <button class="dg-btn dg-btn-sm" onclick="DreamGardenApp.toggleSound()">
-          ${s.soundEnabled ? '🔊 Sound On' : '🔇 Sound Off'}
-        </button>
-        ${document.body.classList.contains('dg-standalone') ? `
-          <button class="dg-btn dg-btn-sm" onclick="DreamGardenApp.toggleStandaloneTheme()">🎨 Theme</button>
+      ${canEditDims ? `
+        <div class="dg-dim-editors">
+          <label>L: <input type="number" min="4" max="14" value="${b.length}" class="dg-mini-input"
+            onchange="DreamGardenApp.updateGardenDimensions(this.value, null)"></label>
+          <label>B: <input type="number" min="4" max="10" value="${b.breadth}" class="dg-mini-input"
+            onchange="DreamGardenApp.updateGardenDimensions(null, this.value)"></label>
+        </div>
+      ` : ''}
+    `;
+  },
+
+  renderAlertSlot() {
+    const slot = document.getElementById('dgPlacementAlertSlot');
+    if (!slot) return;
+    slot.innerHTML = this.placementAlert
+      ? `<div class="dg-feedback-banner error" style="margin-bottom:10px;">⚠️ ${this.placementAlert}</div>`
+      : '';
+  },
+
+  refreshCanvasOnly() {
+    const container = document.getElementById('dgCanvasContainer');
+    if (!container) return;
+    const garden = this.getCurrentGarden();
+    const ses = this.mode === 'mission' ? DreamMissions.session : null;
+    const fencedEdges = this.mode === 'creative'
+      ? (garden.fenceBuilt ? ['top', 'right', 'bottom', 'left'] : [])
+      : (ses ? ses.fencedEdges : []);
+
+    DreamGardenCanvas.render(container, {
+      garden,
+      selectedUid: this.selectedPlacedUid,
+      activeToolId: this.selectedToolId,
+      fencedEdges,
+      highlightEdge: ses ? ses.highlightEdge : null,
+      highlightEmptyGrass: ses ? ses.highlightEmptyGrass : false,
+      showTriangleGuides: (ses && ses.levelNum === 3) || (this.mode === 'creative')
+    });
+  },
+
+  renderInventoryDock() {
+    const dock = document.getElementById('dgInventoryDock');
+    if (!dock) return;
+
+    // Show mission-relevant items or full catalog in Creative Mode
+    const allIds = Object.keys(DreamCatalog.ITEMS);
+    const unlockedIds = allIds.filter(id => DreamCatalog.isUnlocked(id, this.state));
+    const lockedIds = allIds.filter(id => !DreamCatalog.isUnlocked(id, this.state));
+
+    dock.innerHTML = `
+      <div class="dg-inventory-card">
+        <div class="dg-inv-header">
+          <div>
+            <strong>🧰 Garden Decoration Inventory</strong>
+            <span class="dg-inv-sub">Drag onto the grass or tap an item then tap the grid!</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            ${this.selectedToolId && DreamCatalog.ITEMS[this.selectedToolId]?.rotatable ? `
+              <button class="dg-btn dg-btn-sm dg-btn-amber" onclick="DreamGardenApp.togglePendingRotate()">↻ Rotate Next</button>
+            ` : ''}
+            ${this.selectedToolId ? `
+              <button class="dg-btn dg-btn-sm" onclick="DreamGardenApp.selectTool(null)">✕ Cancel Selection</button>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="dg-inv-scroll">
+          ${unlockedIds.map(id => {
+            const it = DreamCatalog.ITEMS[id];
+            const active = this.selectedToolId === id;
+            const area = it.shape === 'triangle' ? DreamGeometry.triangleArea(it.w, it.h) : DreamGeometry.rectangleArea(it.w, it.h);
+            const wShow = (active && this.pendingRotation && it.rotatable) ? it.h : it.w;
+            const hShow = (active && this.pendingRotation && it.rotatable) ? it.w : it.h;
+            return `
+              <div class="dg-inv-item ${active ? 'active' : ''}"
+                draggable="true"
+                ondragstart="DreamGardenApp.onInvDragStart(event, '${id}')"
+                onclick="DreamGardenApp.selectTool('${id}')"
+                title="${it.desc}">
+                <span class="dg-inv-emoji">${it.icon}</span>
+                <span class="dg-inv-name">${it.name}</span>
+                <span class="dg-inv-size">${wShow}×${hShow} (${area} m²)</span>
+              </div>
+            `;
+          }).join('')}
+
+          ${lockedIds.map(id => {
+            const it = DreamCatalog.ITEMS[id];
+            return `
+              <div class="dg-inv-item locked" onclick="DreamGardenApp.openShopModal()" title="Unlock in Garden Shop for ${it.cost} coins">
+                <span class="dg-inv-emoji">🔒</span>
+                <span class="dg-inv-name">${it.name}</span>
+                <span class="dg-inv-size">🪙 ${it.cost} Coins</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  },
+
+  renderSidePanels() {
+    const missionSlot = document.getElementById('dgSideMissionSlot');
+    const inspectorSlot = document.getElementById('dgSideInspectorSlot');
+    if (missionSlot) {
+      if (this.mode === 'mission') {
+        DreamMissions.renderMissionPanel(missionSlot);
+      } else {
+        this.renderCreativeControlCard(missionSlot);
+      }
+    }
+    if (inspectorSlot) {
+      this.renderContextualInspector(inspectorSlot);
+    }
+  },
+
+  renderCreativeControlCard(container) {
+    const garden = this.state.creativeGarden;
+    const b = DreamGardenCanvas.getGardenBounds(garden);
+    container.innerHTML = `
+      <div class="dg-mission-card">
+        <div class="dg-mission-head">
+          <span class="dg-mission-lvl-badge" style="background:var(--dg-green-soft); color:var(--dg-green);">🎨 CREATIVE STUDIO</span>
+          <span class="dg-formula-chip">${b.length} m × ${b.breadth} m</span>
+        </div>
+        <h3 class="dg-mission-title">Free Garden Sandbox</h3>
+        <p class="dg-mission-story">Experiment freely with layouts, themes, unlocked shop decorations &amp; fencing!</p>
+
+        <div class="dg-overview-grid-mini">
+          <div class="dg-mini-stat"><span>OCCUPIED</span><strong>${b.occupiedArea} m²</strong></div>
+          <div class="dg-mini-stat"><span>REMAINING</span><strong style="color:var(--dg-cyan);">${b.remainingArea} m²</strong></div>
+          <div class="dg-mini-stat"><span>PERIMETER</span><strong style="color:var(--dg-amber);">${b.perimeter} m</strong></div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="dg-btn dg-btn-primary dg-btn-sm" onclick="DreamGardenApp.toggleCreativeFence()">
+            ${garden.fenceBuilt ? '🪵 Remove Fence' : `🪵 Build Fence (${b.perimeter} m)`}
+          </button>
+          <button class="dg-btn dg-btn-amber dg-btn-sm" onclick="DreamGardenApp.openShopModal()">🎨 Garden Themes</button>
+          <button class="dg-btn dg-btn-sm" onclick="DreamGardenApp.resetCreativeGarden()">↺ Reset Plot</button>
+        </div>
+      </div>
+    `;
+  },
+
+  renderContextualInspector(container) {
+    const garden = this.getCurrentGarden();
+    const sel = (garden.items || []).find(it => it.uid === this.selectedPlacedUid);
+
+    if (!sel) {
+      container.innerHTML = `
+        <div class="dg-inspector-card empty">
+          <span style="font-size:20px;">🔍</span>
+          <p style="margin:4px 0 0 0; font-size:12.5px; color:var(--dg-text-muted);">
+            <strong>Tip:</strong> Click any placed object on the garden to inspect its Dimensions &amp; Area, rotate it, or remove it!
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    const def = DreamCatalog.ITEMS[sel.id];
+    const isTri = def.shape === 'triangle';
+    const area = DreamCatalog.getItemArea(sel);
+
+    container.innerHTML = `
+      <div class="dg-inspector-card dg-animate-pop">
+        <div class="dg-insp-header">
+          <span>${def.icon} <strong>${def.name} Area</strong></span>
+          <div style="display:flex; gap:6px;">
+            ${def.rotatable ? `<button class="dg-btn dg-btn-sm" onclick="DreamGardenApp.rotatePlacedItem('${sel.uid}')" title="Rotate 90°">↻ Rotate</button>` : ''}
+            <button class="dg-btn dg-btn-sm" style="color:#f43f5e;" onclick="DreamGardenApp.removePlacedItem('${sel.uid}')" title="Remove">🗑</button>
+          </div>
+        </div>
+
+        <div class="dg-insp-math">
+          ${isTri ? `
+            <div>Base = <strong>${sel.w} m</strong> &nbsp;|&nbsp; Perp. Height = <strong>${sel.h} m</strong></div>
+            <div class="dg-insp-formula">Area = ½ × Base × Height</div>
+            <div class="dg-insp-result">Area = ½ × ${sel.w} × ${sel.h} = <strong>${area} m²</strong></div>
+          ` : `
+            <div>Length = <strong>${sel.w} m</strong> &nbsp;|&nbsp; ${sel.w === sel.h ? 'Side' : 'Breadth'} = <strong>${sel.h} m</strong></div>
+            <div class="dg-insp-formula">${sel.w === sel.h ? 'Area = Side × Side' : 'Area = Length × Breadth'}</div>
+            <div class="dg-insp-result">Area = ${sel.w} × ${sel.h} = <strong>${area} m²</strong></div>
+          `}
+          <div class="dg-insp-note">Space occupied = <strong>${area} square metres</strong> (highlighted in gold on the grid!)</div>
+        </div>
+
+        ${isTri ? `
+          <div class="dg-tri-resize-row">
+            <label>Base (m): <input type="number" min="2" max="10" value="${sel.w}" class="dg-mini-input"
+              onchange="DreamGardenApp.resizePlacedTriangle('${sel.uid}', this.value, null)"></label>
+            <label>Height (m): <input type="number" min="2" max="8" value="${sel.h}" class="dg-mini-input"
+              onchange="DreamGardenApp.resizePlacedTriangle('${sel.uid}', null, this.value)"></label>
+          </div>
         ` : ''}
       </div>
     `;
   },
 
+  // =========================================================================
+  // GAMEPLAY INTERACTIONS: PLACE, MOVE, ROTATE, RESIZE, REMOVE
+  // =========================================================================
+  selectTool(id) {
+    this.selectedToolId = (this.selectedToolId === id) ? null : id;
+    this.pendingRotation = false;
+    this.placementAlert = null;
+    this.refreshAllWorkspace();
+  },
+
+  togglePendingRotate() {
+    this.pendingRotation = !this.pendingRotation;
+    this.renderInventoryDock();
+    this.refreshCanvasOnly();
+  },
+
+  onInvDragStart(e, id) {
+    this.dragInventoryItemId = id;
+    this.selectedToolId = id;
+    e.dataTransfer.setData('text/plain', id);
+  },
+
+  quickPlace(itemId) {
+    const def = DreamCatalog.ITEMS[itemId];
+    if (!def) return;
+    const garden = this.getCurrentGarden();
+    const spot = DreamGardenCanvas.findFirstAvailableSpot(garden, def.w, def.h);
+    if (!spot) {
+      DreamRewards.playError();
+      this.placementAlert = `No empty ${def.w}×${def.h} grass space left! Try removing an item or resizing.`;
+      this.renderAlertSlot();
+      return;
+    }
+    this.tryPlaceItemAt(itemId, spot.x, spot.y);
+  },
+
+  tryPlaceItemAt(itemId, gx, gy) {
+    const def = DreamCatalog.ITEMS[itemId];
+    if (!def) return;
+    const garden = this.getCurrentGarden();
+    const w = (this.pendingRotation && def.rotatable) ? def.h : def.w;
+    const h = (this.pendingRotation && def.rotatable) ? def.w : def.h;
+
+    const check = DreamGardenCanvas.canPlaceRect(garden, gx, gy, w, h);
+    if (!check.ok) {
+      DreamRewards.playError();
+      this.placementAlert = check.reason;
+      this.renderAlertSlot();
+      return;
+    }
+
+    const uid = 'obj_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+    garden.items.push({ uid, id: itemId, x: gx, y: gy, w, h });
+    this.selectedPlacedUid = uid;
+    this.placementAlert = null;
+    DreamRewards.playPlace();
+
+    if (this.mode === 'creative') {
+      DreamRewards.evaluateBadges(this.state);
+      DreamStorage.save(this.state);
+    }
+    this.refreshAllWorkspace();
+  },
+
+  tryMovePlacedItem(uid, nx, ny) {
+    const garden = this.getCurrentGarden();
+    const item = (garden.items || []).find(i => i.uid === uid);
+    if (!item) return;
+
+    if (nx === item.x && ny === item.y) {
+      this.refreshAllWorkspace();
+      return;
+    }
+
+    const check = DreamGardenCanvas.canPlaceRect(garden, nx, ny, item.w, item.h, uid);
+    if (!check.ok) {
+      DreamRewards.playError();
+      this.placementAlert = check.reason;
+      this.renderAlertSlot();
+      return;
+    }
+
+    item.x = nx;
+    item.y = ny;
+    this.placementAlert = null;
+    DreamRewards.playPlace();
+    if (this.mode === 'creative') DreamStorage.save(this.state);
+    this.refreshAllWorkspace();
+  },
+
+  selectPlacedItem(uid) {
+    this.selectedPlacedUid = uid;
+    this.placementAlert = null;
+    this.refreshCanvasOnly();
+    const inspectorSlot = document.getElementById('dgSideInspectorSlot');
+    if (inspectorSlot) this.renderContextualInspector(inspectorSlot);
+  },
+
+  rotatePlacedItem(uid) {
+    const garden = this.getCurrentGarden();
+    const item = (garden.items || []).find(i => i.uid === uid);
+    if (!item || item.w === item.h) return;
+
+    const check = DreamGardenCanvas.canPlaceRect(garden, item.x, item.y, item.h, item.w, uid);
+    if (!check.ok) {
+      DreamRewards.playError();
+      this.placementAlert = 'Not enough open space here to rotate! Move to an open area first.';
+      this.renderAlertSlot();
+      return;
+    }
+
+    const oldW = item.w;
+    item.w = item.h;
+    item.h = oldW;
+    this.placementAlert = null;
+    DreamRewards.playPlace();
+    if (this.mode === 'creative') DreamStorage.save(this.state);
+    this.refreshAllWorkspace();
+  },
+
+  resizePlacedTriangle(uid, newBase, newHeight) {
+    const garden = this.getCurrentGarden();
+    const item = (garden.items || []).find(i => i.uid === uid);
+    if (!item) return;
+    const nw = newBase ? Math.max(2, Math.min(10, Math.floor(Number(newBase)))) : item.w;
+    const nh = newHeight ? Math.max(2, Math.min(8, Math.floor(Number(newHeight)))) : item.h;
+
+    const check = DreamGardenCanvas.canPlaceRect(garden, item.x, item.y, nw, nh, uid);
+    if (!check.ok) {
+      DreamRewards.playError();
+      this.placementAlert = check.reason;
+      this.renderAlertSlot();
+      return;
+    }
+    item.w = nw;
+    item.h = nh;
+    this.placementAlert = null;
+    DreamRewards.playPlace();
+    if (this.mode === 'creative') DreamStorage.save(this.state);
+    this.refreshAllWorkspace();
+  },
+
+  removePlacedItem(uid) {
+    const garden = this.getCurrentGarden();
+    garden.items = (garden.items || []).filter(i => i.uid !== uid);
+    if (this.selectedPlacedUid === uid) this.selectedPlacedUid = null;
+    this.placementAlert = null;
+    DreamRewards.playRemove();
+    if (this.mode === 'creative') DreamStorage.save(this.state);
+    this.refreshAllWorkspace();
+  },
+
+  updateGardenDimensions(newLen, newBre) {
+    const garden = this.getCurrentGarden();
+    let l = newLen ? Math.max(4, Math.min(14, Math.floor(Number(newLen)))) : garden.length;
+    let b = newBre ? Math.max(4, Math.min(10, Math.floor(Number(newBre)))) : garden.breadth;
+
+    if (this.mode === 'mission' && DreamMissions.session?.levelNum === 2) {
+      // Keep square garden equal sides automatically!
+      const side = newLen ? l : b;
+      l = side;
+      b = side;
+    }
+
+    // Check if existing objects still fit inside new dimensions
+    const fits = (garden.items || []).every(it => it.x + it.w <= l && it.y + it.h <= b);
+    if (!fits) {
+      DreamRewards.playError();
+      this.placementAlert = 'Remove or move placed objects inside the smaller boundary before shrinking the garden!';
+      this.renderAlertSlot();
+      this.renderDimStrip();
+      return;
+    }
+
+    garden.length = l;
+    garden.breadth = b;
+    this.placementAlert = null;
+    if (this.mode === 'creative') DreamStorage.save(this.state);
+    this.refreshAllWorkspace();
+  },
+
+  onFenceEdgeClicked(edge) {
+    if (this.mode === 'mission' && DreamMissions.session?.levelNum === 4) {
+      DreamMissions.session.highlightEdge = edge;
+      DreamRewards.playFence();
+      this.refreshCanvasOnly();
+      return true;
+    }
+    return false;
+  },
+
+  toggleCreativeFence() {
+    this.state.creativeGarden.fenceBuilt = !this.state.creativeGarden.fenceBuilt;
+    DreamRewards.playFence();
+    DreamStorage.save(this.state);
+    this.refreshAllWorkspace();
+  },
+
+  resetCreativeGarden() {
+    this.state.creativeGarden = DreamStorage.getDefaultState().creativeGarden;
+    this.selectedPlacedUid = null;
+    DreamStorage.save(this.state);
+    this.refreshAllWorkspace();
+  },
+
+  // =========================================================================
+  // SETTINGS, SHOP, BADGES & HOW TO PLAY MODALS
+  // =========================================================================
   toggleSound() {
     this.state.soundEnabled = !this.state.soundEnabled;
     DreamStorage.save(this.state);
-    this.updateHUD();
-    if (this.currentView === 'intro') this.showIntro();
-  },
-
-  toggleStandaloneTheme() {
-    document.body.classList.toggle('dg-light');
+    if (this.currentScreen === 'welcome') this.showWelcome();
+    else this.updateTopBar();
   },
 
   toggleTeacherUnlock(checked) {
-    this.state.teacherUnlockAll = !!checked;
+    this.state.teacherUnlock = !!checked;
     DreamStorage.save(this.state);
-    this.showDashboard();
+    this.refreshAllWorkspace();
   },
 
-  isGameUnlocked(gameOrder) {
-    if (this.state.teacherUnlockAll) return true;
-    if (gameOrder === 1 || gameOrder === 4) return true; // First Area game & First Perimeter game open immediately!
-    const prev = this.GAMES_META.find(g => g.order === gameOrder - 1);
-    return prev ? !!this.state.completedGames[prev.id] : true;
-  },
-
-  areBonusUnlocked() {
-    if (this.state.teacherUnlockAll) return true;
-    return Object.values(this.state.completedGames).every(Boolean);
-  },
-
-  // =========================================================================
-  // VIEWS: INTRO & DASHBOARD
-  // =========================================================================
-  showIntro() {
-    this.currentView = 'intro';
-    const stage = document.getElementById('dgMainStageView');
-    if (!stage) return;
-    const s = this.state;
-    const doneCount = Object.values(s.completedGames).filter(Boolean).length;
-    const pct = Math.round((doneCount / 6) * 100);
-
-    stage.innerHTML = `
-      <div class="dg-intro-card dg-animate-fade-up">
-        <div>
-          <div class="dg-intro-badge">CBSE Class 6 • Build, Explore & Learn</div>
-          <h1 class="dg-intro-title">DREAM GARDEN PROJECT</h1>
-          <h2 class="dg-intro-subtitle">Become a Garden Designer and Master Mathematics!</h2>
-
-          <div class="dg-intro-story">
-            "You have received an empty piece of land. Your mission is to build a beautiful garden using rectangles, squares and triangles. To complete your project, you must understand area and perimeter."
-          </div>
-
-          <div class="dg-intro-actions">
-            <button class="dg-btn dg-btn-primary dg-btn-lg dg-pulse-ready" onclick="DreamGardenApp.showDashboard()">
-              🚀 Start Game
-            </button>
-            <button class="dg-btn dg-btn-cyan dg-btn-lg" onclick="DreamGardenApp.openHowToPlayModal()">
-              📖 How to Play
-            </button>
-            <button class="dg-btn dg-btn-lg" onclick="DreamGardenApp.toggleSound()">
-              ${s.soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF'}
-            </button>
-          </div>
-
-          <div class="dg-intro-progress-box">
-            <div class="dg-progress-top-row">
-              <span>Student Progress: <strong>${doneCount} of 6 Games Completed</strong></span>
-              <span>⭐ ${s.stars} Stars • 🪙 ${s.coins} Coins</span>
-            </div>
-            <div class="dg-progress-track">
-              <div class="dg-progress-fill" style="width:${pct}%"></div>
-            </div>
-            <div class="dg-intro-badges-preview">
-              ${DreamRewards.BADGES_CATALOG.map(b => {
-                const earned = s.badges.includes(b.id);
-                return `<span class="dg-mini-badge ${earned ? 'earned' : ''}">${b.icon} ${b.title}</span>`;
-              }).join('')}
-            </div>
-          </div>
-        </div>
-
-        <div class="dg-intro-illustration">
-          <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dream Garden Illustration">
-            <rect x="10" y="10" width="300" height="240" rx="18" fill="#14532d" stroke="#22c55e" stroke-width="3"/>
-            <!-- Rectangle grass patch -->
-            <rect x="30" y="34" width="130" height="86" rx="6" fill="#16a34a" stroke="#f59e0b" stroke-width="4"/>
-            <text x="95" y="80" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">Rectangle (6×4)</text>
-            <!-- Square flower bed -->
-            <rect x="190" y="34" width="90" height="90" rx="6" fill="#15803d" stroke="#fbbf24" stroke-width="4"/>
-            <text x="235" y="76" text-anchor="middle" font-size="22">🌸🌻</text>
-            <text x="235" y="100" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">Square (5×5)</text>
-            <!-- Triangle bed -->
-            <polygon points="40,222 180,222 110,140" fill="rgba(236,72,153,0.45)" stroke="#38bdf8" stroke-width="3.5" stroke-linejoin="round"/>
-            <line x1="110" y1="140" x2="110" y2="222" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4,3"/>
-            <text x="110" y="205" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">Triangle Bed</text>
-            <!-- Trees -->
-            <text x="245" y="188" text-anchor="middle" font-size="38">🌳</text>
-            <text x="210" y="218" text-anchor="middle" font-size="26">🌿</text>
-          </svg>
-          <span style="font-size:12.5px; color:var(--dg-text-muted); text-align:center;">Learn why every Area & Perimeter formula works through hands-on building!</span>
-        </div>
-      </div>
-    `;
-  },
-
-  showDashboard() {
-    this.currentView = 'dashboard';
-    const stage = document.getElementById('dgMainStageView');
-    if (!stage) return;
-    const s = this.state;
-    const bonusOpen = this.areBonusUnlocked();
-    const challengesDone = Object.values(s.completedChallenges).filter(Boolean).length;
-
-    const renderCards = (list) => list.map(g => {
-      const done = !!s.completedGames[g.id];
-      const unlocked = this.isGameUnlocked(g.order);
-      return `
-        <div class="dg-game-card ${done ? 'completed' : ''} ${unlocked ? '' : 'locked'}">
-          <div class="dg-card-top">
-            <span class="dg-diff-badge">${g.difficulty}</span>
-            <span class="dg-status-pill ${done ? 'done' : (unlocked ? 'ready' : 'locked')}">
-              ${done ? '★ Completed' : (unlocked ? '● Unlocked' : '🔒 Complete Previous')}
-            </span>
-          </div>
-          <div class="dg-card-illus">${g.svg}</div>
-          <h3 class="dg-card-title">${g.title}</h3>
-          <p class="dg-card-obj">${g.objective}</p>
-          <div class="dg-formula-tag">${g.formula}</div>
-          <button class="dg-btn ${done ? 'dg-btn-cyan' : 'dg-btn-primary'}" ${unlocked ? '' : 'disabled'}
-            onclick="DreamGardenApp.openConceptLesson('${g.id}', false)">
-            ${done ? '🔄 Play & Practice Again' : (unlocked ? '▶ Start Concept & Game' : '🔒 Locked')}
-          </button>
-        </div>
-      `;
-    }).join('');
-
-    stage.innerHTML = `
-      <div class="dg-dash-toolbar dg-animate-fade-up">
-        <div>
-          <h2 style="margin:0; font-size:1.5rem;">🌿 Garden Learning Dashboard</h2>
-          <p style="margin:4px 0 0 0; font-size:13.5px; color:var(--dg-text-muted);">Choose an Area or Perimeter mission below. Each game starts with a visual concept explanation!</p>
-        </div>
-        <label class="dg-teacher-switch" title="Teachers can unlock all games, combined missions, and the designer immediately">
-          <input type="checkbox" ${s.teacherUnlockAll ? 'checked' : ''} onchange="DreamGardenApp.toggleTeacherUnlock(this.checked)">
-          <span>👩‍🏫 Teacher Mode: Unlock All Games</span>
-        </label>
-      </div>
-
-      <!-- SECTION A: AREA GAMES -->
-      <div class="dg-section-banner">
-        <h3 class="dg-section-title">🟩 A. AREA GAMES <span style="font-size:13px; color:var(--dg-text-muted); font-weight:600;">(Surface Covered Inside)</span></h3>
-      </div>
-      <div class="dg-cards-grid-3">
-        ${renderCards(this.GAMES_META.filter(g => g.section === 'area'))}
-      </div>
-
-      <!-- SECTION B: PERIMETER GAMES -->
-      <div class="dg-section-banner">
-        <h3 class="dg-section-title">📏 B. PERIMETER GAMES <span style="font-size:13px; color:var(--dg-text-muted); font-weight:600;">(Outer Fencing Boundary)</span></h3>
-      </div>
-      <div class="dg-cards-grid-3">
-        ${renderCards(this.GAMES_META.filter(g => g.section === 'perimeter'))}
-      </div>
-
-      <!-- COMBINED CHALLENGES & FREE GARDEN DESIGNER -->
-      <div class="dg-section-banner">
-        <h3 class="dg-section-title">🏆 MASTER ARCHITECT STAGES</h3>
-      </div>
-      <div class="dg-bonus-grid">
-        <div class="dg-bonus-card ${bonusOpen ? 'unlocked' : ''}">
-          <div class="dg-card-top">
-            <span class="dg-diff-badge" style="background:rgba(139,92,246,0.16); color:#a78bfa;">CHALLENGES A–F</span>
-            <span class="dg-status-pill ${bonusOpen ? 'ready' : 'locked'}">${bonusOpen ? `${challengesDone}/6 Solved` : '🔒 Complete 6 Games'}</span>
-          </div>
-          <h3 style="margin:0;">Advanced Combined Challenges</h3>
-          <p style="margin:0; font-size:13.5px; color:var(--dg-text-muted);">Solve 6 creative geometry puzzles including same-perimeter different-area rectangles & 40 m² gardens!</p>
-          <button class="dg-btn dg-btn-primary" ${bonusOpen ? '' : 'disabled'} onclick="DreamGardenApp.openChallenges()">
-            ${bonusOpen ? '🎯 Launch Combined Challenges' : '🔒 Complete 6 Games or Enable Teacher Mode'}
-          </button>
-        </div>
-
-        <div class="dg-bonus-card ${bonusOpen ? 'unlocked' : ''}">
-          <div class="dg-card-top">
-            <span class="dg-diff-badge" style="background:var(--dg-green-soft); color:var(--dg-green);">CREATIVE SANDBOX</span>
-            <span class="dg-status-pill ${bonusOpen ? 'ready' : 'locked'}">${bonusOpen ? '● Open Studio' : '🔒 Complete 6 Games'}</span>
-          </div>
-          <h3 style="margin:0;">Interactive Garden Designer</h3>
-          <p style="margin:0; font-size:13.5px; color:var(--dg-text-muted);">Build your own dream garden with rectangles, squares, triangles & drag-and-drop trees, flowers and paths!</p>
-          <button class="dg-btn dg-btn-cyan" ${bonusOpen ? '' : 'disabled'} onclick="DreamGardenApp.openGardenDesigner()">
-            ${bonusOpen ? '🎨 Open Garden Designer' : '🔒 Complete 6 Games or Enable Teacher Mode'}
-          </button>
-        </div>
-      </div>
-    `;
-  },
-
-  // =========================================================================
-  // GAME NAVIGATION & COMPLETION
-  // =========================================================================
-  openConceptLesson(gameId, fromInGame = false) {
-    this.currentView = 'concept';
-    this.activeGameId = gameId;
-    const stage = document.getElementById('dgMainStageView');
-    if (stage) DreamMissions.renderConceptLesson(gameId, stage, fromInGame);
-  },
-
-  startActualGame(gameId) {
-    this.currentView = 'game';
-    this.activeGameId = gameId;
-    const stage = document.getElementById('dgMainStageView');
-    if (!stage) return;
-
-    stage.innerHTML = `
-      <div class="dg-game-topbar">
-        <div class="dg-game-topbar-left">
-          <button class="dg-btn dg-btn-sm" onclick="DreamGardenApp.showDashboard()">&larr; Dashboard</button>
-        </div>
-      </div>
-      <div id="dgActiveGameContainer" class="dg-animate-fade-up"></div>
-    `;
-
-    const container = document.getElementById('dgActiveGameContainer');
-    if (gameId.startsWith('area_')) {
-      DreamAreaGames.renderGame(gameId, container);
-    } else {
-      DreamPerimeterGames.renderGame(gameId, container);
-    }
-  },
-
-  openChallenges(challengeKey = 'A') {
-    this.currentView = 'challenges';
-    const stage = document.getElementById('dgMainStageView');
-    if (stage) DreamMissions.renderCombinedChallenges(stage, challengeKey);
-  },
-
-  openGardenDesigner() {
-    this.currentView = 'designer';
-    const stage = document.getElementById('dgMainStageView');
-    if (stage) DreamGardenDesigner.render(stage);
-  },
-
-  markGameComplete(gameId, reward) {
-    const alreadyDone = !!this.state.completedGames[gameId];
-    this.state.completedGames[gameId] = true;
-    const earned = alreadyDone ? { points: 10, coins: 5, stars: 0 } : reward;
-    const newBadges = DreamRewards.awardProgress(this.state, earned);
-    DreamRewards.playSuccess();
-    if (!alreadyDone) DreamRewards.launchConfetti();
-    this.updateHUD();
-    return newBadges;
-  },
-
-  markChallengeComplete(key) {
-    const already = !!this.state.completedChallenges[key];
-    this.state.completedChallenges[key] = true;
-    const earned = already ? { points: 15, coins: 5, stars: 0 } : { points: 75, coins: 30, stars: 3 };
-    DreamRewards.awardProgress(this.state, earned);
-    DreamRewards.playSuccess();
-    if (!already) DreamRewards.launchConfetti();
-    this.updateHUD();
-  },
-
-  // =========================================================================
-  // MODALS: HOW TO PLAY & REWARDS / TROPHY CASE
-  // =========================================================================
-  openHowToPlayModal() {
+  openHowToPlay() {
     const slot = document.getElementById('dgModalSlot');
     if (!slot) return;
     slot.innerHTML = `
       <div class="dg-modal-overlay" onclick="if(event.target===this) DreamGardenApp.closeModal()">
         <div class="dg-modal-box dg-animate-pop">
           <div class="dg-modal-header">
-            <h3>📖 How to Play Dream Garden Project</h3>
+            <h3>📖 How to Play Dream Garden</h3>
             <button class="dg-modal-close" onclick="DreamGardenApp.closeModal()">&times;</button>
           </div>
-          <ol style="line-height:1.7; padding-left:20px; font-size:14.5px; margin:0 0 18px 0;">
-            <li><strong>Learn First:</strong> Every game starts with a visual Concept Lesson explaining <em>why</em> the formula works — try the quick check, then click Start!</li>
-            <li><strong>Explore & Experiment:</strong> Click grid squares to plant grass or flowers (Area), or click boundary edges to install wooden fencing (Perimeter). Change numbers to watch shapes resize!</li>
-            <li><strong>Calculate & Earn Stars:</strong> Calculate the total Area (<code>m²</code>) or Perimeter (<code>m</code>) to earn Points, Coins, Stars, and Badges.</li>
-            <li><strong>Unlock Master Missions:</strong> Complete all 6 games (or turn on <em>Teacher Mode</em> on the Dashboard) to unlock Combined Challenges A–F and the Free Garden Designer!</li>
+          <ol class="dg-guide-list">
+            <li><strong>Build Real Gardens:</strong> Set your garden's Length &amp; Breadth. Every grid square on the lawn is <strong>1 square metre (1 m²)</strong>.</li>
+            <li><strong>Drag or Tap Decorations:</strong> Drag flower beds, ponds, benches, trees &amp; paths onto the grass (or tap an item then tap the grid!).</li>
+            <li><strong>Learn Area &amp; Perimeter Naturally:</strong> Click any placed object to watch its occupied square metres light up on the grass! When building fences, trace the outer boundary in linear metres (<code>m</code>).</li>
+            <li><strong>Earn Stars &amp; Unlock Rewards:</strong> Solve Missions 1–5 to earn Stars &amp; Garden Coins, unlock rare trees/fountains in the <strong>Garden Shop</strong>, and unlock <strong>Creative Mode</strong>!</li>
           </ol>
-          <button class="dg-btn dg-btn-primary" style="width:100%;" onclick="DreamGardenApp.closeModal()">Got It — Let's Build! 🌱</button>
+          <button class="dg-btn dg-btn-primary" style="width:100%;" onclick="DreamGardenApp.closeModal()">Let's Start Building! 🌱</button>
         </div>
       </div>
     `;
   },
 
-  openRewardsModal() {
+  openShopModal() {
     const slot = document.getElementById('dgModalSlot');
     if (!slot) return;
     const s = this.state;
+    const shopItems = Object.values(DreamCatalog.ITEMS).filter(i => i.cost > 0);
+    const themes = Object.values(DreamCatalog.THEMES);
+
     slot.innerHTML = `
       <div class="dg-modal-overlay" onclick="if(event.target===this) DreamGardenApp.closeModal()">
         <div class="dg-modal-box dg-animate-pop">
           <div class="dg-modal-header">
-            <h3>🏆 Rewards & Achievement Badges</h3>
+            <h3>🛍️ Dream Garden Shop &amp; Themes</h3>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="dg-stat-pill coins">🪙 ${s.coins} Coins</span>
+              <button class="dg-modal-close" onclick="DreamGardenApp.closeModal()">&times;</button>
+            </div>
+          </div>
+
+          <h4 style="margin:0 0 8px 0; font-size:13px; color:var(--dg-cyan);">SPECIAL DECORATIONS</h4>
+          <div class="dg-shop-grid">
+            ${shopItems.map(it => {
+              const owned = s.unlockedShopItems.includes(it.id) || s.teacherUnlock;
+              const area = DreamGeometry.rectangleArea(it.w, it.h);
+              return `
+                <div class="dg-shop-card ${owned ? 'owned' : ''}">
+                  <div style="font-size:26px;">${it.icon}</div>
+                  <strong>${it.name}</strong>
+                  <span style="font-size:11.5px; color:var(--dg-text-muted);">${it.w}×${it.h} (${area} m²)</span>
+                  ${owned
+                    ? `<span class="dg-owned-tag">✓ Unlocked</span>`
+                    : `<button class="dg-btn dg-btn-amber dg-btn-sm" ${s.coins < it.cost ? 'disabled' : ''} onclick="DreamGardenApp.buyShopItem('${it.id}', ${it.cost})">Unlock 🪙 ${it.cost}</button>`}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <h4 style="margin:16px 0 8px 0; font-size:13px; color:var(--dg-green);">GARDEN GRASS THEMES</h4>
+          <div class="dg-shop-grid">
+            ${themes.map(th => {
+              const owned = s.unlockedThemes.includes(th.id) || s.teacherUnlock;
+              const active = s.activeTheme === th.id;
+              return `
+                <div class="dg-shop-card ${active ? 'owned' : ''}">
+                  <div style="width:36px; height:22px; border-radius:6px; background:${th.grassA}; border:2px solid ${th.accent}; margin:0 auto;"></div>
+                  <strong>${th.name}</strong>
+                  ${active
+                    ? `<span class="dg-owned-tag">★ Active</span>`
+                    : (owned
+                      ? `<button class="dg-btn dg-btn-primary dg-btn-sm" onclick="DreamGardenApp.activateTheme('${th.id}')">Apply</button>`
+                      : `<button class="dg-btn dg-btn-amber dg-btn-sm" ${s.coins < th.cost ? 'disabled' : ''} onclick="DreamGardenApp.buyTheme('${th.id}', ${th.cost})">Unlock 🪙 ${th.cost}</button>`)}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  buyShopItem(id, cost) {
+    if (this.state.coins < cost) return;
+    this.state.coins -= cost;
+    if (!this.state.unlockedShopItems.includes(id)) this.state.unlockedShopItems.push(id);
+    DreamRewards.playCoin();
+    DreamStorage.save(this.state);
+    this.openShopModal();
+    this.refreshAllWorkspace();
+  },
+
+  buyTheme(id, cost) {
+    if (this.state.coins < cost) return;
+    this.state.coins -= cost;
+    if (!this.state.unlockedThemes.includes(id)) this.state.unlockedThemes.push(id);
+    this.state.activeTheme = id;
+    DreamRewards.playCoin();
+    DreamStorage.save(this.state);
+    this.openShopModal();
+    this.refreshAllWorkspace();
+  },
+
+  activateTheme(id) {
+    this.state.activeTheme = id;
+    DreamStorage.save(this.state);
+    this.openShopModal();
+    this.refreshAllWorkspace();
+  },
+
+  openBadgesModal() {
+    const slot = document.getElementById('dgModalSlot');
+    if (!slot) return;
+    const s = this.state;
+    const stars = DreamRewards.totalStars(s);
+
+    slot.innerHTML = `
+      <div class="dg-modal-overlay" onclick="if(event.target===this) DreamGardenApp.closeModal()">
+        <div class="dg-modal-box dg-animate-pop">
+          <div class="dg-modal-header">
+            <h3>🏆 Master Gardener Progress &amp; Badges</h3>
             <button class="dg-modal-close" onclick="DreamGardenApp.closeModal()">&times;</button>
           </div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
-            <span class="dg-stat-pill level">Level ${s.level}</span>
-            <span class="dg-stat-pill stars">⭐ ${s.stars} Stars</span>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+            <span class="dg-stat-pill stars">⭐ ${stars} / 15 Stars</span>
             <span class="dg-stat-pill coins">🪙 ${s.coins} Coins</span>
-            <span class="dg-stat-pill points">⚡ ${s.points} Points</span>
+            <span class="dg-stat-pill level">🗺️ ${(s.completedLevels || []).length} / 5 Missions</span>
           </div>
           <div class="dg-badges-grid">
-            ${DreamRewards.BADGES_CATALOG.map(b => {
-              const earned = s.badges.includes(b.id);
+            ${DreamRewards.BADGES.map(b => {
+              const earned = (s.badges || []).includes(b.id);
               return `
                 <div class="dg-badge-card ${earned ? 'earned' : ''}">
                   <span class="dg-badge-icon">${b.icon}</span>
@@ -444,21 +855,20 @@ const DreamGardenApp = {
               `;
             }).join('')}
           </div>
-          <div style="display:flex; justify-content:space-between; margin-top:18px; flex-wrap:wrap; gap:10px;">
-            <button class="dg-btn dg-btn-sm" style="color:#f43f5e;" onclick="DreamGardenApp.confirmResetProgress()">↺ Reset Game Progress</button>
-            <button class="dg-btn dg-btn-primary dg-btn-sm" onclick="DreamGardenApp.closeModal()">Close</button>
+          <div style="display:flex; justify-content:space-between; margin-top:16px;">
+            <button class="dg-btn dg-btn-sm" style="color:#f43f5e;" onclick="DreamGardenApp.confirmResetAll()">↺ Reset Adventure</button>
+            <button class="dg-btn dg-btn-primary dg-btn-sm" onclick="DreamGardenApp.closeModal()">Done</button>
           </div>
         </div>
       </div>
     `;
   },
 
-  confirmResetProgress() {
-    if (confirm('Reset all Dream Garden points, badges, and completed games?')) {
-      this.state = DreamStorage.resetProgress();
-      this.updateHUD();
+  confirmResetAll() {
+    if (confirm('Reset all Dream Garden adventure stars, coins, shop unlocks & layouts?')) {
+      this.state = DreamStorage.resetAll();
       this.closeModal();
-      this.showIntro();
+      this.showWelcome();
     }
   },
 
@@ -470,7 +880,6 @@ const DreamGardenApp = {
 
 window.DreamGardenApp = DreamGardenApp;
 
-// Auto-initialize when loaded on standalone dream-garden/index.html
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
     if (document.body.classList.contains('dg-standalone')) {
