@@ -1,43 +1,35 @@
 /**
- * DREAM GARDEN PROJECT — storage.js
- * Persistent LocalStorage Manager for Progress, Rewards, Teacher Config & Free Design
+ * DREAM GARDEN — storage.js
+ * Persistent LocalStorage Manager for Adventure Missions, Coins, Stars, Shop Unlocks & Creative Garden
  */
 
 const DreamStorage = {
-  STORAGE_KEY: 'eduverse_dream_garden_v1',
+  STORAGE_KEY: 'dream_garden_adventure_v2',
 
   getDefaultState() {
     return {
-      points: 0,
-      coins: 20,
-      stars: 0,
-      level: 1,
+      hasStarted: false,
       soundEnabled: true,
-      teacherUnlockAll: false,
-      completedGames: {
-        area_rect: false,
-        area_square: false,
-        area_tri: false,
-        peri_rect: false,
-        peri_square: false,
-        peri_tri: false
-      },
-      completedChallenges: {
-        A: false,
-        B: false,
-        C: false,
-        D: false,
-        E: false,
-        F: false
-      },
+      teacherUnlock: false,
+      coins: 25,
+      unlockedLevel: 1,
+      currentMissionLevel: 1,
+      levelStars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      completedLevels: [],
+      creativeUnlocked: false,
       badges: [],
-      gardenDesign: {
-        shapes: [
-          { id: 'sh_1', type: 'rectangle', x: 1, y: 1, l: 6, b: 4, color: '#10b981', label: 'Grass Lawn' }
-        ],
-        decorations: [
-          { id: 'dc_1', kind: 'tree', icon: '🌳', x: 9, y: 2 },
-          { id: 'dc_2', kind: 'flower', icon: '🌸', x: 2, y: 2 }
+      activeTheme: 'meadow',
+      unlockedThemes: ['meadow'],
+      unlockedShopItems: [],
+      creativeGarden: {
+        length: 10,
+        breadth: 7,
+        fenceBuilt: false,
+        items: [
+          { uid: 'cr_1', id: 'pond', x: 1, y: 1, w: 2, h: 2 },
+          { uid: 'cr_2', id: 'flower_bed_large', x: 5, y: 1, w: 3, h: 2 },
+          { uid: 'cr_3', id: 'bench', x: 5, y: 4, w: 2, h: 1 },
+          { uid: 'cr_4', id: 'tree', x: 8, y: 5, w: 1, h: 1 }
         ]
       }
     };
@@ -52,15 +44,17 @@ const DreamStorage = {
       return {
         ...def,
         ...parsed,
-        completedGames: { ...def.completedGames, ...(parsed.completedGames || {}) },
-        completedChallenges: { ...def.completedChallenges, ...(parsed.completedChallenges || {}) },
+        levelStars: { ...def.levelStars, ...(parsed.levelStars || {}) },
+        completedLevels: Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [],
         badges: Array.isArray(parsed.badges) ? parsed.badges : [],
-        gardenDesign: parsed.gardenDesign && Array.isArray(parsed.gardenDesign.shapes)
-          ? parsed.gardenDesign
-          : def.gardenDesign
+        unlockedThemes: Array.isArray(parsed.unlockedThemes) ? parsed.unlockedThemes : ['meadow'],
+        unlockedShopItems: Array.isArray(parsed.unlockedShopItems) ? parsed.unlockedShopItems : [],
+        creativeGarden: parsed.creativeGarden && Array.isArray(parsed.creativeGarden.items)
+          ? parsed.creativeGarden
+          : def.creativeGarden
       };
     } catch (e) {
-      console.warn('DreamGarden storage read error:', e);
+      console.warn('DreamGarden storage load error:', e);
       return this.getDefaultState();
     }
   },
@@ -69,11 +63,11 @@ const DreamStorage = {
     try {
       localStorage.setItem(this.STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
-      console.warn('DreamGarden storage write error:', e);
+      console.warn('DreamGarden storage save error:', e);
     }
   },
 
-  resetProgress() {
+  resetAll() {
     const fresh = this.getDefaultState();
     this.save(fresh);
     return fresh;
