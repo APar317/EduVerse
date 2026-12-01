@@ -1,0 +1,666 @@
+/* ==========================================================================
+   DREAM GARDEN PROJECT — Core Layout, Typography, Dashboard & Rewards UI
+   Scoped cleanly with .dg-* classes for seamless EduVerse + Standalone support
+   ========================================================================== */
+
+:root {
+  --dg-green: #10b981;
+  --dg-green-dark: #059669;
+  --dg-green-soft: rgba(16, 185, 129, 0.14);
+  --dg-amber: #f59e0b;
+  --dg-amber-soft: rgba(245, 158, 11, 0.14);
+  --dg-cyan: #0ea5e9;
+  --dg-cyan-soft: rgba(14, 165, 233, 0.14);
+  --dg-rose: #f43f5e;
+  --dg-purple: #8b5cf6;
+  --dg-earth: #92400e;
+  --dg-soil: #451a03;
+
+  --dg-bg: #0b1120;
+  --dg-surface: #111827;
+  --dg-surface-elevated: #1e293b;
+  --dg-border: rgba(148, 163, 184, 0.2);
+  --dg-text: #f8fafc;
+  --dg-text-muted: #94a3b8;
+  --dg-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+body.light-theme,
+body.dg-standalone.dg-light {
+  --dg-bg: #f0fdf4;
+  --dg-surface: #ffffff;
+  --dg-surface-elevated: #f8fafc;
+  --dg-border: #cbd5e1;
+  --dg-text: #0f172a;
+  --dg-text-muted: #475569;
+  --dg-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+
+/* Standalone page reset */
+body.dg-standalone {
+  margin: 0;
+  padding: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background: var(--dg-bg);
+  color: var(--dg-text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.dg-root {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  color: var(--dg-text);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  box-sizing: border-box;
+}
+
+body.dg-standalone .dg-root {
+  padding: 16px 20px 56px 20px;
+}
+
+.dg-root *,
+.dg-root *::before,
+.dg-root *::after {
+  box-sizing: border-box;
+}
+
+.dg-hidden {
+  display: none !important;
+}
+
+/* Top HUD Bar */
+.dg-hud-bar {
+  background: var(--dg-surface);
+  border: 1.5px solid var(--dg-border);
+  border-radius: 16px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  box-shadow: var(--dg-shadow);
+}
+
+.dg-hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.dg-brand-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+  flex-shrink: 0;
+}
+
+.dg-brand-titles {
+  display: flex;
+  flex-direction: column;
+}
+
+.dg-brand-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--dg-text);
+  line-height: 1.2;
+}
+
+.dg-brand-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--dg-green);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.dg-hud-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dg-stat-pill {
+  background: var(--dg-surface-elevated);
+  border: 1px solid var(--dg-border);
+  border-radius: 9999px;
+  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dg-text);
+}
+
+.dg-stat-pill.stars { border-color: rgba(245, 158, 11, 0.4); color: #f59e0b; }
+.dg-stat-pill.coins { border-color: rgba(234, 179, 8, 0.4); color: #eab308; }
+.dg-stat-pill.points { border-color: rgba(14, 165, 233, 0.4); color: var(--dg-cyan); }
+.dg-stat-pill.level { border-color: rgba(16, 185, 129, 0.4); color: var(--dg-green); }
+
+.dg-hud-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Common Buttons */
+.dg-btn {
+  border: 1.5px solid var(--dg-border);
+  background: var(--dg-surface-elevated);
+  color: var(--dg-text);
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dg-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--dg-green);
+}
+
+.dg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dg-btn-primary {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+}
+
+.dg-btn-primary:hover:not(:disabled) {
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.45);
+}
+
+.dg-btn-cyan {
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.28);
+}
+
+.dg-btn-amber {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.dg-btn-sm {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+
+.dg-btn-lg {
+  padding: 13px 26px;
+  font-size: 15.5px;
+  border-radius: 12px;
+}
+
+/* ==========================================================================
+   INTRO SCREEN
+   ========================================================================== */
+.dg-intro-card {
+  background: var(--dg-surface);
+  border: 1.5px solid var(--dg-border);
+  border-radius: 22px;
+  padding: 36px 32px;
+  box-shadow: var(--dg-shadow);
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 28px;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.dg-intro-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--dg-green-soft);
+  color: var(--dg-green);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 5px 14px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.dg-intro-title {
+  font-size: 2.3rem;
+  font-weight: 900;
+  margin: 0 0 8px 0;
+  line-height: 1.15;
+  background: linear-gradient(135deg, #10b981, #38bdf8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body.light-theme .dg-intro-title,
+body.dg-standalone.dg-light .dg-intro-title {
+  background: linear-gradient(135deg, #047857, #0284c7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dg-intro-subtitle {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--dg-amber);
+  margin: 0 0 16px 0;
+}
+
+.dg-intro-story {
+  background: var(--dg-surface-elevated);
+  border-left: 4px solid var(--dg-green);
+  padding: 14px 18px;
+  border-radius: 0 12px 12px 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--dg-text);
+  margin-bottom: 22px;
+}
+
+.dg-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.dg-intro-progress-box {
+  background: var(--dg-surface-elevated);
+  border: 1px solid var(--dg-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.dg-progress-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.dg-progress-track {
+  height: 10px;
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.dg-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #0ea5e9);
+  border-radius: 9999px;
+  transition: width 0.5s ease;
+}
+
+.dg-intro-badges-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dg-mini-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--dg-text-muted);
+  border: 1px solid transparent;
+}
+
+.dg-mini-badge.earned {
+  background: var(--dg-amber-soft);
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.dg-intro-illustration {
+  background: linear-gradient(160deg, rgba(16, 185, 129, 0.12), rgba(14, 165, 233, 0.08));
+  border: 1.5px solid var(--dg-border);
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.dg-intro-illustration svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+}
+
+/* ==========================================================================
+   MAIN DASHBOARD (6 GAME CARDS + COMBINED + GARDEN DESIGNER)
+   ========================================================================== */
+.dg-dash-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.dg-teacher-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--dg-surface);
+  border: 1.5px solid var(--dg-border);
+  padding: 7px 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dg-teacher-switch input {
+  accent-color: var(--dg-green);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.dg-section-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px 0 14px 0;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--dg-border);
+}
+
+.dg-section-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dg-cards-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.dg-game-card {
+  background: var(--dg-surface);
+  border: 1.5px solid var(--dg-border);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: all 0.22s ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+}
+
+.dg-game-card:hover:not(.locked) {
+  transform: translateY(-3px);
+  border-color: var(--dg-green);
+  box-shadow: 0 12px 26px rgba(16, 185, 129, 0.18);
+}
+
+.dg-game-card.completed {
+  border-color: rgba(16, 185, 129, 0.65);
+}
+
+.dg-game-card.locked {
+  opacity: 0.72;
+}
+
+.dg-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dg-diff-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  background: var(--dg-cyan-soft);
+  color: var(--dg-cyan);
+}
+
+.dg-status-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 9999px;
+}
+
+.dg-status-pill.ready { background: var(--dg-cyan-soft); color: var(--dg-cyan); }
+.dg-status-pill.done { background: var(--dg-green-soft); color: var(--dg-green); }
+.dg-status-pill.locked { background: rgba(148, 163, 184, 0.15); color: var(--dg-text-muted); }
+
+.dg-card-illus {
+  height: 110px;
+  background: var(--dg-surface-elevated);
+  border: 1px solid var(--dg-border);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.dg-card-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.dg-card-obj {
+  margin: 0;
+  font-size: 13px;
+  color: var(--dg-text-muted);
+  line-height: 1.45;
+  flex: 1;
+}
+
+.dg-formula-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--dg-surface-elevated);
+  border: 1px dashed var(--dg-border);
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--dg-amber);
+  text-align: center;
+}
+
+/* Bonus Cards: Combined Missions & Garden Designer */
+.dg-bonus-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.dg-bonus-card {
+  background: linear-gradient(135deg, var(--dg-surface), var(--dg-surface-elevated));
+  border: 2px solid var(--dg-border);
+  border-radius: 18px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dg-bonus-card.unlocked {
+  border-color: rgba(139, 92, 246, 0.55);
+}
+
+/* ==========================================================================
+   MODAL DIALOGS (HOW TO PLAY & REWARDS TROPHY ROOM)
+   ========================================================================== */
+.dg-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(6px);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.dg-modal-box {
+  background: var(--dg-surface);
+  border: 1.5px solid var(--dg-border);
+  border-radius: 20px;
+  max-width: 680px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+.dg-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--dg-border);
+}
+
+.dg-modal-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.dg-modal-close {
+  background: var(--dg-surface-elevated);
+  border: 1px solid var(--dg-border);
+  color: var(--dg-text);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.dg-badges-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.dg-badge-card {
+  background: var(--dg-surface-elevated);
+  border: 1.5px solid var(--dg-border);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0.55;
+}
+
+.dg-badge-card.earned {
+  opacity: 1;
+  border-color: var(--dg-amber);
+  background: var(--dg-amber-soft);
+}
+
+.dg-badge-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+@media (max-width: 960px) {
+  .dg-intro-card {
+    grid-template-columns: 1fr;
+    padding: 24px 20px;
+  }
+
+  .dg-cards-grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  body.dg-standalone .dg-root {
+    padding: 10px 10px 44px 10px;
+  }
+
+  .dg-hud-bar {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .dg-intro-title {
+    font-size: 1.65rem;
+  }
+
+  .dg-cards-grid-3,
+  .dg-bonus-grid,
+  .dg-badges-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dg-hud-stats {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .dg-stat-pill {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+}
