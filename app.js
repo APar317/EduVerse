@@ -512,6 +512,17 @@ const app = {
       if (scr) scr.classList.remove('hidden');
       this.updateBreadcrumb(`Class ${this.activeClass} / Mathematics / Perimeter & Area / Adaptive Quiz`);
       if (window.adaptiveQuiz) adaptiveQuiz.init();
+    } else if (moduleName === 'garden') {
+      if (!this.activeSubject) this.activeSubject = 'Maths';
+      if (!this.activeChapter) this.activeChapter = 'Chapter 6: Perimeter and Area';
+      const scr = document.getElementById('screenModuleDreamGarden');
+      if (scr) scr.classList.remove('hidden');
+      this.updateBreadcrumb(`Class ${this.activeClass} / Mathematics / Perimeter & Area / Dream Garden Project`);
+      if (window.DreamGardenApp && !DreamGardenApp.state) {
+        DreamGardenApp.init('#dreamGardenAppRoot');
+      } else if (window.DreamGardenApp) {
+        DreamGardenApp.updateHUD();
+      }
     }
 
     this.renderLeftSidebar();
@@ -642,10 +653,10 @@ const app = {
     // 3. CHAPTER LEVEL (Notebook Drawing 3)
     if (this.activeChapter) {
       html += `
-        <div class="sidebar-item-box active-chapter-box" onclick="app.openChapter('${this.activeChapter}')" title="Click to view 3 modules">
+        <div class="sidebar-item-box active-chapter-box" onclick="app.openChapter('${this.activeChapter}')" title="Click to view 4 modules">
           <div class="box-header">
             <span class="box-step-tag">CHAPTER</span>
-            <span class="box-link">3 Modules</span>
+            <span class="box-link">4 Modules</span>
           </div>
           <div class="box-content-row">
             <span class="chapter-num-badge">1.</span>
@@ -677,6 +688,11 @@ const app = {
             <span class="icon">📝</span>
             <span>Quizzes</span>
           </button>
+          <button class="side-module-btn ${this.activeModule === 'garden' ? 'active' : ''}" onclick="app.openModule('garden')">
+            <span class="mod-num">4</span>
+            <span class="icon">🏡</span>
+            <span>Dream Garden Game</span>
+          </button>
         </div>
       `;
     }
@@ -695,7 +711,8 @@ const app = {
       'screenChapterModules',
       'screenModuleVideo',
       'screenModuleAnimation',
-      'screenModuleQuiz'
+      'screenModuleQuiz',
+      'screenModuleDreamGarden'
     ];
     screens.forEach(s => {
       const el = document.getElementById(s);
