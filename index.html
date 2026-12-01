@@ -7,7 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=16.0">
+  <link rel="stylesheet" href="styles.css?v=17.0">
+  <link rel="stylesheet" href="dream-garden/css/style.css?v=1.0">
+  <link rel="stylesheet" href="dream-garden/css/game.css?v=1.0">
+  <link rel="stylesheet" href="dream-garden/css/animations.css?v=1.0">
 </head>
 <body class="dark-theme">
 
@@ -77,6 +80,9 @@
           <button class="theme-toggle-btn" id="themeToggleBtn" onclick="app.toggleTheme()" title="Switch Light / Dark Theme">
             <span class="theme-icon" id="themeIcon">☀️</span>
             <span class="theme-text" id="themeText">Light</span>
+          </button>
+          <button class="nav-pill-btn" onclick="app.openModule('garden')">
+            🏡 Dream Garden Game
           </button>
           <button class="nav-pill-btn active" onclick="app.showLabDirectly()">
             🔬 Virtual Math Lab
@@ -318,6 +324,17 @@
               <p class="mod-desc">20 smart questions with real-time adaptation, speed-accuracy scoring, and step-by-step visual solutions.</p>
               <div class="mod-btn-action">
                 <span>Start Adaptive Quiz &rarr;</span>
+              </div>
+            </div>
+
+            <!-- Option 4: Dream Garden Interactive Game -->
+            <div class="card-module-option active-glow" onclick="app.openModule('garden')">
+              <div class="mod-icon-badge" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff;">🏡</div>
+              <span class="mod-num-tag" style="color: #10b981;">MODULE 4 • INTERACTIVE 2D GAME</span>
+              <h2 class="mod-title">Dream Garden Project</h2>
+              <p class="mod-desc">Build, Explore & Learn! Play 6 interactive Area & Perimeter garden games, solve challenges A–F & design your own dream garden.</p>
+              <div class="mod-btn-action">
+                <span>Play Dream Garden &rarr;</span>
               </div>
             </div>
           </div>
@@ -741,13 +758,31 @@
           </div>
         </section>
 
+        <!-- ============================================================== -->
+        <!-- SCREEN 4D: DREAM GARDEN PROJECT (2D Interactive Learning Game)  -->
+        <!-- ============================================================== -->
+        <section class="view-screen hidden" id="screenModuleDreamGarden">
+          <div class="view-screen-header" style="margin-bottom:14px;">
+            <button class="btn-back-nav" onclick="app.openChapter('Chapter 6: Perimeter and Area')">&larr; Back to Chapter Options</button>
+          </div>
+          <div id="dreamGardenAppRoot"></div>
+        </section>
+
       </main> <!-- /app-workspace-body -->
     </div> <!-- /app-main-content -->
   </div> <!-- /app-layout -->
 
   <!-- Scripts (Cache-Busted for Immediate Update) -->
-  <script src="adaptive_quiz.js?v=16.0"></script>
-  <script src="area_perimeter_lab.js?v=16.0"></script>
-  <script src="app.js?v=16.0"></script>
+  <script src="adaptive_quiz.js?v=17.0"></script>
+  <script src="area_perimeter_lab.js?v=17.0"></script>
+  <script src="dream-garden/js/geometry.js?v=1.0"></script>
+  <script src="dream-garden/js/storage.js?v=1.0"></script>
+  <script src="dream-garden/js/rewards.js?v=1.0"></script>
+  <script src="dream-garden/js/area-games.js?v=1.0"></script>
+  <script src="dream-garden/js/perimeter-games.js?v=1.0"></script>
+  <script src="dream-garden/js/missions.js?v=1.0"></script>
+  <script src="dream-garden/js/garden.js?v=1.0"></script>
+  <script src="dream-garden/js/main.js?v=1.0"></script>
+  <script src="app.js?v=17.0"></script>
 </body>
 </html>
