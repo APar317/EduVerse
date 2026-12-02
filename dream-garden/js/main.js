@@ -1,81 +1,760 @@
-(function(){'use strict';
-const root=document.getElementById('dg');if(!root||!window.DG)return;
-const R=DG.rewards,S=()=>DG.store.s,$=q=>root.querySelector(q),f=DG.G.fmt;DG.store.load();
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const SEC={area:['ra','sa','ta'],per:['rp','sp','tp']},get=id=>DG.games.find(g=>g.id===id);
-const unlocked=id=>{if(S().teacher)return true;for(const k in SEC){const i=SEC[k].indexOf(id);if(i>=0)return i===0||!!S().done[SEC[k][i-1]]}return false};
-const allDone=()=>DG.games.every(g=>S().done[g.id]),dd=g=>{const d={};g.dims.forEach(x=>d[x.k]=x.v);return d};
-const ICON=(k,per)=>{const st=per?'fill="#c8f0d0" stroke="#8b5a2b" stroke-width="5" stroke-dasharray="8 4"':'fill="#7ddc8b" stroke="#2e9d57" stroke-width="3"';
-  return`<svg viewBox="0 0 80 60">${{rect:`<rect x="8" y="10" width="64" height="40" ${st}/>`,sq:`<rect x="20" y="6" width="44" height="44" ${st}/>`,tri:`<polygon points="10,52 70,52 40,6" ${st}/>`}[k]}</svg>`};
-function toast(m){let t=$('.dg-toast');if(!t){t=document.createElement('div');t.className='dg-toast';root.appendChild(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)}
-function modal(html,close){const m=document.createElement('div');m.className='dg-modal';m.innerHTML=`<div class="dg-box pop">${html}<p><button class="alt" data-x>${close||'Close'}</button></p></div>`;
-  m.onclick=e=>{if(e.target===m||e.target.dataset.x!==undefined)m.remove()};root.appendChild(m)}
-function head(){const s=S();return`<header class="dg-top"><button class="alt" data-go="home">🌿 Dream Garden</button><div class="dg-stats">${s.name?`<span>👤 ${esc(s.name)}</span>`:''}<span>Lv ${R.level()}</span><span>⭐ ${s.stars}</span><span>🪙 ${s.coins}</span><span>🎯 ${s.pts}</span><button class="alt" data-snd>${s.sound?'🔊':'🔇'}</button></div></header>`}
-function show(html,after){root.onclick=null;root.innerHTML=head()+`<main class="dg-main">${html}</main>`;window.scrollTo(0,0);if(after)after()}
-function win(o){const r=R.award(o.id,o.stars,o.pts);R.sound('win');
-  modal(`<div class="confetti">${Array.from({length:24},(_,i)=>`<i style="left:${i*4.2}%;animation-delay:${(i%6)*.12}s;background:hsl(${i*37} 80% 55%)"></i>`).join('')}</div><h2>🎉 Mission complete!</h2><div class="stars">${'⭐'.repeat(o.stars)}${'☆'.repeat(3-o.stars)}</div><p>${o.msg}</p>
-  <p><b>${r.fresh?`+${o.pts} points, +${o.stars*5+5} coins`:'Replay: best stars saved, no extra points.'}</b></p>${r.nb.map(b=>`<p>🏅 New badge: <b>${b[2]} ${b[1]}</b></p>`).join('')}
-  <div class="row">${(o.next||[]).map(n=>`<button data-go="${n[1]}" data-arg="${n[2]||''}">${n[0]}</button>`).join('')}<button class="alt" data-go="home">Dashboard</button></div>`,'Keep experimenting');
-  const h=$('.dg-top');if(h)h.outerHTML=head()}
-DG.ui={show,toast,win};DG.toast=toast;
-root.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t&&!t.disabled)go(t.dataset.go,t.dataset.arg);
-  if(e.target.closest('[data-snd]')){S().sound=!S().sound;DG.store.save();root.querySelectorAll('[data-snd]').forEach(b=>b.textContent=S().sound?'🔊':'🔇')}});
-function go(n,a){if(n==='intro')return intro();if(n==='home')return home();if(n==='learn')return learn(a);if(n==='play')return play(a);
-  if(n==='missions')return allDone()||S().teacher?DG.missions.menu():toast('Finish all 6 games to unlock the challenges!');
-  if(n==='designer')return allDone()||S().teacher?DG.designer.open(false):toast('Finish all 6 games to unlock the designer!');
-  if(n==='mission')return DG.missions.open(a)}
-function intro(){const s=S();
-  show(`<section class="dg-hero pop"><h1>🌳 DREAM GARDEN PROJECT</h1><p class="sub">Become a Garden Designer and Master Mathematics!</p>
-  <p class="story">“You have received an empty piece of land. Your mission is to build a beautiful garden using rectangles, squares and triangles. To complete your project, you must understand area and perimeter.”</p>
-  <p><input id="nm" type="text" placeholder="Your name (optional)" maxlength="20" value="${esc(s.name)}"></p>
-  <div class="row"><button id="st">▶ Start Game</button><button class="alt" id="how">❓ How to Play</button><button class="alt" data-snd>${s.sound?'🔊':'🔇'}</button></div>
-  <p><b>Progress:</b> ${DG.games.filter(g=>s.done[g.id]).length}/6 games · ⭐ ${s.stars} · 🪙 ${s.coins} · 🏅 ${s.badges.length} badges</p></section>`,()=>{
-    $('#st').onclick=()=>{S().name=$('#nm').value.trim();DG.store.save();home()};
-    $('#how').onclick=()=>modal(`<h2>How to Play</h2><ol style="text-align:left"><li>Pick a garden game on the dashboard.</li><li>Watch the short lesson and try the practice question.</li><li>Build the garden: click squares or fence sides.</li><li>Change sizes with the sliders and watch the maths change.</li><li>Answer the question to earn ⭐ stars: 1 for solving, 1 for experimenting, 1 for solving without hints.</li><li>Finish all 6 games to unlock Challenges and the Garden Designer!</li></ol>`)})}
-function home(){const s=S(),card=g=>{const un=unlocked(g.id),dn=s.done[g.id];
-  return`<article class="card ${un?'':'lock'}">${ICON(g.kind,g.per)}<h3>${g.title}</h3><p>${g.obj}</p><p class="meta">${g.diff} · ${dn?'✅ '+'⭐'.repeat(s.best[g.id]||1):un?'▶ Ready':'🔒 Locked'}</p><button ${un?'':'disabled'} data-go="learn" data-arg="${g.id}">${dn?'Play again':'Start'}</button></article>`},
-  ok=allDone()||s.teacher;
-  show(`<h2 class="sec">A. AREA GAMES (space inside)</h2><div class="grid">${DG.games.filter(g=>!g.per).map(card).join('')}</div>
-  <h2 class="sec">B. PERIMETER GAMES (boundary around)</h2><div class="grid">${DG.games.filter(g=>g.per).map(card).join('')}</div>
-  <h2 class="sec">🚀 Bonus</h2><div class="grid"><article class="card ${ok?'':'lock'}"><h3>🧩 Combined Challenges</h3><p>Six missions that mix area and perimeter.</p><button ${ok?'':'disabled'} data-go="missions">${ok?'Open':'🔒 Finish all 6 games'}</button></article>
-  <article class="card ${ok?'':'lock'}"><h3>🏡 Garden Designer</h3><p>Design your own garden with trees, flowers and paths.</p><button ${ok?'':'disabled'} data-go="designer">${ok?'Open':'🔒 Finish all 6 games'}</button></article></div>
-  <h2 class="sec">🏅 Badges</h2><div class="badges">${R.list.map(b=>`<span class="bdg ${s.badges.includes(b[0])?'on':''}">${b[2]} ${b[1]}</span>`).join('')}</div>
-  <p class="row"><label><input type="checkbox" id="tch" ${s.teacher?'checked':''}> 👩‍🏫 Teacher mode: unlock everything</label><button class="alt" id="rs">Reset progress</button><button class="alt" data-go="intro">Title screen</button></p>`,()=>{
-    $('#tch').onchange=e=>{S().teacher=e.target.checked;DG.store.save();home()};
-    $('#rs').onclick=()=>{if(confirm('Erase all progress?')){DG.store.reset();intro()}}})}
-function learn(id){const g=get(id);if(!unlocked(id))return toast('Finish the previous game first!');const L=g.lesson,N=L.steps.length+1;let i=0;
-  const render=()=>{const pr=i===N-1,d=pr?L.pd:dd(g),st=(i>=2||pr)?g.full(d):g.init(d);
-    show(`<div class="dg-learn panel pop"><h2>📘 ${g.title}: let's learn!</h2><div class="dots">${Array.from({length:N},(_,k)=>`<i class="${k===i?'on':k<i?'dn':''}"></i>`).join('')}</div>
-    <div class="ws">${g.svg(d,st,pr?9:i)}</div>${pr?`<p><b>${L.q}</b></p><div class="row"><input id="pa" type="number" step="any"><span>${g.unit}</span><button id="pc">Check</button></div><p id="pf" class="fb"></p>`:`<p class="lt">${L.steps[i]}</p>`}
-    <div class="row"><button class="alt" id="pb" ${i?'':'disabled'}>◀ Back</button>${pr?'<button class="o" id="go" disabled>🌱 Start the game</button><button class="alt" id="sk">Skip</button>':'<button id="nx">Next ▶</button>'}</div></div>`,()=>{
-      $('#pb').onclick=()=>{i--;render()};
-      if(pr){const chk=()=>{const v=parseFloat($('#pa').value),ok=Math.abs(v-g.ans(L.pd))<1e-6;$('#pf').className='fb '+(ok?'good':'bad');
-          $('#pf').textContent=ok?'🎉 Correct! You are ready.':'Not yet. Look at the picture and try again.';R.sound(ok?'ok':'bad');$('#go').disabled=!ok};
-        $('#pc').onclick=chk;$('#pa').onkeydown=e=>{if(e.key==='Enter')chk()};$('#go').onclick=$('#sk').onclick=()=>play(id)}
-      else $('#nx').onclick=()=>{i++;render()}})};
-  render()}
-function play(id){const g=get(id);if(!unlocked(id))return toast('Finish the previous game first!');
-  let d=dd(g),st=g.init(d),exp=0,hn=0,hi=0,shown=false;
-  show(`<div class="dg-play"><aside class="panel"><h2>${g.title}</h2><p class="story">${g.story}</p><p><b>Mission:</b> ${g.mission}</p>
-    <div class="q"><b>${g.ask}</b><div class="row"><input id="ans" type="number" step="any" inputmode="decimal"><span>${g.unit}</span><button id="chk">Check</button></div></div><p id="fb" class="fb"></p>
-    <div class="row"><button class="alt" id="hint">💡 Hint</button><button class="alt" id="learn">📘 Learn Again</button><button class="alt" id="rst">↺ Reset</button></div></aside>
-    <section class="panel work"><div id="ws" class="ws"></div><div id="tools" class="row"></div><p id="live" class="live"></p></section>
-    <aside class="panel"><h3>Change the size</h3><div id="dims"></div><h3>Live calculation</h3><div id="calc"></div><button class="alt" id="show">🧮 Show calculation</button></aside></div>`,()=>{
-    const say=(m,c)=>{$('#fb').className='fb '+(c||'');$('#fb').innerHTML=m};
-    const draw=()=>{$('#ws').innerHTML=g.svg(d,st);st.last=-1;$('#live').textContent=g.live(d,st);
-      $('#calc').innerHTML=shown?g.calc(d).map(x=>`<div class="step">${x}</div>`).join(''):'<p class="muted">Solve first, or press “Show calculation”.</p>'};
-    $('#dims').innerHTML=g.dims.map(x=>`<label>${x.n}: <b id="v${x.k}">${x.v}</b> m<input type="range" data-k="${x.k}" min="${x.min}" max="${x.max}" step="${x.step}" value="${x.v}"></label>`).join('');
-    $('#dims').oninput=e=>{const k=e.target.dataset.k;if(!k)return;d[k]=+e.target.value;$('#v'+k).textContent=d[k];st=g.init(d);exp++;say('');draw()};
-    $('#ws').onclick=e=>{const t=e.target.closest('[data-i]');if(t&&g.click){const m=g.click(d,st,+t.dataset.i);if(m)toast(m);draw()}};
-    $('#tools').innerHTML=g.tools.map((t,i)=>`<button class="alt" data-t="${i}">${t.l}</button>`).join('');
-    $('#tools').onclick=e=>{const b=e.target.closest('[data-t]');if(b){g.tools[b.dataset.t].f(d,st,draw);draw()}};
-    $('#hint').onclick=()=>{const h=g.hints(d);say('💡 '+h[Math.min(hi,h.length-1)],'hint');hi++;hn++};
-    $('#show').onclick=()=>{shown=true;hn++;draw()};$('#learn').onclick=()=>learn(id);$('#rst').onclick=()=>play(id);
-    const chk=()=>{const v=parseFloat($('#ans').value);if(isNaN(v))return say('Type a number first.','bad');
-      if(!g.done(d,st))return say(g.notDone(d,st),'bad');
-      if(Math.abs(v-g.ans(d))>=1e-6){R.sound('bad');return say('Not quite. '+g.tip(d,v),'bad')}
-      const stars=1+(exp>0?1:0)+(hn===0?1:0),i=DG.games.indexOf(g),nx=DG.games[i+1];shown=true;draw();say('✅ Correct!','good');
-      win({id:g.id,stars,pts:stars*10,msg:g.why(d)+(exp?'':'<br><small>Tip: change the size with the sliders to earn the experiment star!</small>'),next:nx?[['Next game ▶','learn',nx.id]]:[['Challenges','missions']]})};
-    $('#chk').onclick=chk;$('#ans').onkeydown=e=>{if(e.key==='Enter')chk()};draw()})}
-intro();
-})();
+/**
+ * DREAM GARDEN WORLD — main.js
+ * Full-Screen Green Game Engine: Welcome Meadow, Floating Wooden Signboard,
+ * Mascot Speech Reactions, Contextual Math Popover, Collapsible Bottom Inventory & Creative Mode
+ */
+
+const DreamWorld = {
+  state: null,
+  rootEl: null,
+  screen: 'welcome', // 'welcome' | 'world'
+  mode: 'mission',   // 'mission' | 'creative'
+  activeToolId: null,
+  dragToolId: null,
+  pendingRotate: false,
+  selectedUid: null,
+  showContextMath: false,
+  signCollapsed: false,
+  dockCollapsed: false,
+  creativeSpeech: null,
+
+  init(selector = '#dg') {
+    this.rootEl = document.querySelector(selector);
+    if (!this.rootEl) return;
+    this.state = DreamStorage.load();
+    this.applyThemeClass();
+    this.renderWelcome();
+  },
+
+  applyThemeClass() {
+    if (!this.rootEl) return;
+    this.rootEl.className = '';
+    const th = DreamCatalog.THEMES[this.state.activeTheme];
+    if (th && th.cls) this.rootEl.classList.add(th.cls);
+  },
+
+  getGarden() {
+    if (this.mode === 'creative') return this.state.creativeGarden;
+    return DreamMissions.session ? DreamMissions.session.garden : this.state.creativeGarden;
+  },
+
+  isLevelOpen(n) {
+    return this.state.teacherUnlock || n <= (this.state.unlockedLevel || 1);
+  },
+
+  isCreativeOpen() {
+    return this.state.teacherUnlock || this.state.creativeUnlocked || (this.state.completedLevels || []).includes(5);
+  },
+
+  exitToEduVerse() {
+    if (window.app && typeof app.openChapter === 'function') {
+      app.openChapter('Chapter 6: Perimeter and Area');
+    }
+  },
+
+  // =========================================================================
+  // 1. FULL-SCREEN WELCOME SCREEN
+  // =========================================================================
+  renderWelcome() {
+    this.screen = 'welcome';
+    this.applyThemeClass();
+    const s = this.state;
+    const stars = DreamRewards.totalStars(s);
+    const hasProgress = s.hasStarted || (s.completedLevels && s.completedLevels.length > 0);
+    const nextLvl = Math.min(5, s.unlockedLevel || 1);
+    const isEmbedded = !!(window.app && typeof app.openChapter === 'function');
+
+    this.rootEl.innerHTML = `
+      ${DreamGardenWorld.renderSceneryHTML()}
+
+      <header class="dg-hud">
+        <div class="dg-hud-group">
+          ${isEmbedded ? `<button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.exitToEduVerse()">&larr; EduVerse</button>` : ''}
+          <span class="dg-hud-pill prog">🌿 Dream Garden</span>
+        </div>
+        <div class="dg-hud-group">
+          <span class="dg-hud-pill stars">⭐ ${stars} / 15</span>
+          <span class="dg-hud-pill coins">🪙 ${s.coins}</span>
+          <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.toggleSound()">${s.soundEnabled ? '🔊 Sound On' : '🔇 Sound Off'}</button>
+        </div>
+      </header>
+
+      <main class="dg-welcome-stage">
+        <div class="dg-welcome-signboard dg-pop">
+          <div style="font-size:44px; margin-bottom:4px;" class="dg-bob">🌻🏡🦋</div>
+          <h1 class="dg-welcome-title">Welcome to Dream Garden!</h1>
+          <p class="dg-welcome-sub">
+            Design your own magical garden. Solve challenges, unlock beautiful decorations, and become a Master Garden Designer!
+          </p>
+
+          <div class="dg-welcome-actions">
+            ${hasProgress ? `
+              <button class="dg-btn-lg" onclick="DreamWorld.continueJourney()">🌸 Continue Journey (Lv ${nextLvl})</button>
+              <button class="dg-btn-gold dg-btn-lg" onclick="DreamWorld.startLevel(1)">🌱 Play From Lv 1</button>
+            ` : `
+              <button class="dg-btn-lg" onclick="DreamWorld.startLevel(1)">🌱 Play Game</button>
+            `}
+            <button class="dg-btn-cream dg-btn-lg" onclick="DreamWorld.openHowToPlay()">📖 How to Play</button>
+          </div>
+
+          <div class="dg-welcome-progress">
+            <span class="dg-hud-pill prog">🗺️ ${(s.completedLevels || []).length}/5 Missions</span>
+            <span class="dg-hud-pill stars">⭐ ${stars} Stars</span>
+            <span class="dg-hud-pill coins">🪙 ${s.coins} Coins</span>
+            <span class="dg-hud-pill">🏅 ${(s.badges || []).length}/5 Badges</span>
+          </div>
+        </div>
+      </main>
+      <div id="dgModalSlot"></div>
+    `;
+  },
+
+  continueJourney() {
+    const nextLvl = Math.min(5, this.state.unlockedLevel || 1);
+    if ((this.state.completedLevels || []).includes(5) && this.state.creativeUnlocked) this.openCreative();
+    else this.startLevel(nextLvl);
+  },
+
+  startLevel(n) {
+    if (!this.isLevelOpen(n)) { DreamRewards.playError(); return; }
+    this.state.hasStarted = true;
+    DreamStorage.save(this.state);
+    this.mode = 'mission';
+    this.screen = 'world';
+    this.selectedUid = null;
+    this.showContextMath = false;
+    this.activeToolId = null;
+    this.signCollapsed = false;
+    DreamMissions.session = DreamMissions.startSession(n);
+    this.renderWorldShell();
+  },
+
+  openCreative() {
+    if (!this.isCreativeOpen()) { DreamRewards.playError(); return; }
+    this.state.hasStarted = true;
+    DreamStorage.save(this.state);
+    this.mode = 'creative';
+    this.screen = 'world';
+    this.selectedUid = null;
+    this.showContextMath = false;
+    this.activeToolId = null;
+    this.signCollapsed = false;
+    this.creativeSpeech = { mood: 'normal', text: '🎨 Creative Meadow unlocked! Place any unlocked trees, ponds, benches & flowers freely!' };
+    this.renderWorldShell();
+  },
+
+  // =========================================================================
+  // 2. FULL-SCREEN GREEN GARDEN WORLD
+  // =========================================================================
+  renderWorldShell() {
+    this.applyThemeClass();
+    this.rootEl.innerHTML = `
+      ${DreamGardenWorld.renderSceneryHTML()}
+      <header class="dg-hud" id="dgWorldHUD"></header>
+      <div class="dg-world-viewport">
+        <div class="dg-lawn-arena">
+          <div id="dgSignboardSlot"></div>
+          <div id="dgContextMathSlot"></div>
+          <div id="dgLawnSlot"></div>
+          <div id="dgMascotSlot"></div>
+          <div class="dg-meadow-tools">
+            <button class="dg-btn-cream dg-btn-sm" onclick="DreamGardenWorld.setZoom(-0.15)" title="Zoom Out">➖</button>
+            <button class="dg-btn-cream dg-btn-sm" onclick="DreamGardenWorld.resetZoom()" title="Reset Zoom">Fit</button>
+            <button class="dg-btn-cream dg-btn-sm" onclick="DreamGardenWorld.setZoom(0.15)" title="Zoom In">➕</button>
+          </div>
+        </div>
+        <div id="dgBottomDockSlot"></div>
+      </div>
+      <div id="dgModalSlot"></div>
+    `;
+    this.refreshWorld();
+  },
+
+  refreshWorld() {
+    if (this.screen !== 'world') return;
+    this.renderHUD();
+    this.renderSignboard();
+    this.renderContextMath();
+    this.refreshLawn();
+    this.renderMascot();
+    this.renderBottomDock();
+  },
+
+  renderHUD() {
+    const hud = document.getElementById('dgWorldHUD');
+    if (!hud) return;
+    const s = this.state;
+    const stars = DreamRewards.totalStars(s);
+    const isEmbedded = !!(window.app && typeof app.openChapter === 'function');
+
+    hud.innerHTML = `
+      <div class="dg-hud-group">
+        ${isEmbedded ? `<button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.exitToEduVerse()">&larr; EduVerse</button>` : ''}
+        <button class="dg-btn-wood dg-btn-sm" onclick="DreamWorld.renderWelcome()">🏡 Home</button>
+        <div class="dg-lvl-dots">
+          ${DreamMissions.LEVELS.map(l => {
+            const open = this.isLevelOpen(l.num);
+            const active = this.mode === 'mission' && DreamMissions.session?.levelNum === l.num;
+            const done = (s.completedLevels || []).includes(l.num);
+            return `<button class="dg-lvl-chip ${active ? 'active' : ''} ${done ? 'done' : ''}" ${open ? '' : 'disabled'} onclick="DreamWorld.startLevel(${l.num})">Lv${l.num}${done ? '✓' : (open ? '' : '🔒')}</button>`;
+          }).join('')}
+          <button class="dg-lvl-chip ${this.mode === 'creative' ? 'active' : ''}" ${this.isCreativeOpen() ? '' : 'disabled'} onclick="DreamWorld.openCreative()">🎨${this.isCreativeOpen() ? '' : '🔒'}</button>
+        </div>
+      </div>
+
+      <div class="dg-hud-group">
+        <span class="dg-hud-pill stars">⭐ ${stars}</span>
+        <span class="dg-hud-pill coins">🪙 ${s.coins}</span>
+        <span class="dg-hud-pill prog">${(s.completedLevels || []).length}/5</span>
+        <button class="dg-btn-gold dg-btn-sm" onclick="DreamWorld.openShop()">🛍️ Shop</button>
+        <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.openBadges()">🏅 ${s.badges.length}/5</button>
+        <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.toggleTeacher()" title="Teacher Unlock">${s.teacherUnlock ? '👩‍🏫 ON' : '👩‍🏫'}</button>
+        <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.toggleSound()">${s.soundEnabled ? '🔊' : '🔇'}</button>
+      </div>
+    `;
+  },
+
+  renderSignboard() {
+    const slot = document.getElementById('dgSignboardSlot');
+    if (!slot) return;
+    if (this.mode === 'mission') {
+      slot.innerHTML = DreamMissions.renderSignboardHTML(this.signCollapsed);
+      return;
+    }
+
+    // Creative Mode Compact Wood Signboard
+    const g = this.state.creativeGarden;
+    const b = DreamGardenWorld.getStats(g);
+    if (this.signCollapsed) {
+      slot.innerHTML = `
+        <div class="dg-wood-signboard collapsed dg-pop">
+          <div class="dg-sign-header">
+            <span class="dg-sign-badge">🎨 Creative Garden</span>
+            <button class="dg-btn-wood dg-btn-sm" onclick="DreamWorld.toggleSignboard()">📜 Controls</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+    slot.innerHTML = `
+      <aside class="dg-wood-signboard dg-pop">
+        <div class="dg-sign-header">
+          <span class="dg-sign-badge">🎨 Creative Meadow</span>
+          <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.toggleSignboard()">➖ Hide</button>
+        </div>
+        <h4 class="dg-sign-title">Free Garden Sandbox</h4>
+        <div class="dg-sign-tasks">
+          <div class="dg-task-chip done">🟩 Occupied: <strong>${b.occupiedArea} m²</strong> &nbsp;|&nbsp; Free: <strong>${b.remainingArea} m²</strong></div>
+          <div class="dg-task-chip">🪵 Perimeter: <strong>${b.perimeter} m</strong> (${b.length}×${b.breadth})</div>
+        </div>
+        <div class="dg-inline-form">
+          <label style="font-size:12px; font-weight:800;">L:<input type="number" min="4" max="14" value="${b.length}" class="dg-wood-input" style="width:48px;" onchange="DreamWorld.resizeCreative(this.value,null)"></label>
+          <label style="font-size:12px; font-weight:800;">B:<input type="number" min="4" max="10" value="${b.breadth}" class="dg-wood-input" style="width:48px;" onchange="DreamWorld.resizeCreative(null,this.value)"></label>
+          <button class="dg-btn-gold dg-btn-sm" onclick="DreamWorld.toggleCreativeFence()">${g.fenceBuilt ? '🧹 Unfence' : '🪵 Fence'}</button>
+          <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.resetCreative()">↺</button>
+        </div>
+      </aside>
+    `;
+  },
+
+  renderContextMath() {
+    const slot = document.getElementById('dgContextMathSlot');
+    if (!slot) return;
+    if (!this.showContextMath || !this.selectedUid) {
+      slot.innerHTML = '';
+      return;
+    }
+    const g = this.getGarden();
+    const item = (g.items || []).find(i => i.uid === this.selectedUid);
+    if (!item) { slot.innerHTML = ''; return; }
+    const def = DreamCatalog.ITEMS[item.id];
+    const isTri = def.shape === 'triangle';
+    const area = DreamCatalog.areaOf(item);
+
+    slot.innerHTML = `
+      <div class="dg-context-math-pill dg-pop">
+        <div class="dg-ctx-title">
+          <span>${def.icon} ${def.name}</span>
+          <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.dismissContextMath()">✕</button>
+        </div>
+        <div class="dg-ctx-calc">
+          <div>"Let’s calculate the space occupied!"</div>
+          ${isTri ? `
+            <div>Base = <strong>${item.w} m</strong> | Height = <strong>${item.h} m</strong></div>
+            <div class="dg-ctx-formula">Area = ½ × ${item.w} × ${item.h} = ${area} m²</div>
+          ` : `
+            <div>Length = <strong>${item.w} m</strong> | ${item.w === item.h ? 'Side' : 'Breadth'} = <strong>${item.h} m</strong></div>
+            <div class="dg-ctx-formula">Area = ${item.w} × ${item.h} = ${area} m²</div>
+          `}
+        </div>
+        ${isTri ? `
+          <div class="dg-inline-form">
+            <label style="font-size:11.5px; font-weight:800;">B:<input type="number" min="2" max="10" value="${item.w}" class="dg-wood-input" style="width:46px;" onchange="DreamWorld.resizeTri('${item.uid}',this.value,null)"></label>
+            <label style="font-size:11.5px; font-weight:800;">H:<input type="number" min="2" max="8" value="${item.h}" class="dg-wood-input" style="width:46px;" onchange="DreamWorld.resizeTri('${item.uid}',null,this.value)"></label>
+          </div>
+        ` : ''}
+        <div class="dg-ctx-actions">
+          <button class="dg-btn-sm" onclick="DreamWorld.dismissContextMath()">Got it! 👍</button>
+          ${def.rotatable ? `<button class="dg-btn-gold dg-btn-sm" onclick="DreamWorld.rotateItem('${item.uid}')">↻ Rotate</button>` : ''}
+          <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.removeItem('${item.uid}')">🗑 Remove</button>
+        </div>
+      </div>
+    `;
+  },
+
+  refreshLawn() {
+    const slot = document.getElementById('dgLawnSlot');
+    if (!slot) return;
+    const g = this.getGarden();
+    const ses = this.mode === 'mission' ? DreamMissions.session : null;
+    const fenced = this.mode === 'creative'
+      ? (g.fenceBuilt ? ['top', 'right', 'bottom', 'left'] : [])
+      : (ses ? ses.fencedEdges : []);
+
+    DreamGardenWorld.renderLawnSVG(slot, {
+      garden: g,
+      selectedUid: this.selectedUid,
+      fencedEdges: fenced,
+      highlightEdge: ses ? ses.highlightEdge : null,
+      highlightEmptyGrass: ses ? ses.highlightEmptyGrass : false,
+      showTriGuides: (ses && ses.levelNum === 3) || this.mode === 'creative',
+      celebrationBlooms: ses ? ses.celebrateBlooms : false
+    });
+  },
+
+  renderMascot() {
+    const slot = document.getElementById('dgMascotSlot');
+    if (!slot) return;
+    const sp = this.mode === 'mission'
+      ? (DreamMissions.session?.speech || { mood: 'normal', text: 'Tap or drag decorations onto the sunny lawn!' })
+      : (this.creativeSpeech || { mood: 'normal', text: '🎨 Drag & arrange decorations freely across the grass!' });
+
+    slot.innerHTML = `
+      <div class="dg-mascot-wrap">
+        <div class="dg-mascot-avatar dg-bob" onclick="DreamWorld.toggleSignboard()" title="Sprout the Garden Guide">🧑‍🌾</div>
+        <div class="dg-speech-bubble ${sp.mood === 'error' ? 'error' : (sp.mood === 'hint' ? 'hint' : '')}">
+          ${sp.text}
+        </div>
+      </div>
+    `;
+  },
+
+  renderBottomDock() {
+    const slot = document.getElementById('dgBottomDockSlot');
+    if (!slot) return;
+    const allIds = Object.keys(DreamCatalog.ITEMS);
+    const unlocked = allIds.filter(id => DreamCatalog.isUnlocked(id, this.state));
+    const locked = allIds.filter(id => !DreamCatalog.isUnlocked(id, this.state));
+
+    if (this.dockCollapsed) {
+      slot.innerHTML = `
+        <div class="dg-bottom-dock" style="padding:5px 12px;">
+          <div class="dg-dock-topbar" style="margin:0;">
+            <span class="dg-dock-title">🧰 Garden Inventory (${unlocked.length} ready)</span>
+            <button class="dg-btn-wood dg-btn-sm" onclick="DreamWorld.toggleDock()">▲ Open Items</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    slot.innerHTML = `
+      <div class="dg-bottom-dock">
+        <div class="dg-dock-topbar">
+          <span class="dg-dock-title">
+            🧰 Garden Inventory
+            ${this.activeToolId ? `<span style="color:#15803d;">(Tap grass to place ${DreamCatalog.ITEMS[this.activeToolId].name})</span>` : '<span style="font-weight:600; font-size:0.75rem; color:#78350f;">Drag onto grass or tap item then tap grass</span>'}
+          </span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            ${this.activeToolId && DreamCatalog.ITEMS[this.activeToolId]?.rotatable ? `<button class="dg-btn-gold dg-btn-sm" onclick="DreamWorld.toggleRotateNext()">↻ Rotate</button>` : ''}
+            ${this.activeToolId ? `<button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.selectTool(null)">✕</button>` : ''}
+            <button class="dg-btn-wood dg-btn-sm" onclick="DreamWorld.toggleDock()">▼ Hide</button>
+          </div>
+        </div>
+
+        <div class="dg-dock-scroll">
+          ${unlocked.map(id => {
+            const it = DreamCatalog.ITEMS[id];
+            const active = this.activeToolId === id;
+            const area = it.shape === 'triangle' ? DreamGeometry.triangleArea(it.w, it.h) : DreamGeometry.rectangleArea(it.w, it.h);
+            const wShow = (active && this.pendingRotate && it.rotatable) ? it.h : it.w;
+            const hShow = (active && this.pendingRotate && it.rotatable) ? it.w : it.h;
+            return `
+              <div class="dg-inv-card ${active ? 'active' : ''}" draggable="true"
+                ondragstart="DreamWorld.onInvDragStart(event, '${id}')"
+                onclick="DreamWorld.selectTool('${id}')">
+                <span class="ico">${it.icon}</span>
+                <span class="nm">${it.name}</span>
+                <span class="dim">${wShow}m × ${hShow}m • ${area}m²</span>
+              </div>
+            `;
+          }).join('')}
+
+          ${locked.map(id => {
+            const it = DreamCatalog.ITEMS[id];
+            return `
+              <div class="dg-inv-card locked" onclick="DreamWorld.openShop()">
+                <span class="ico">🔒</span>
+                <span class="nm">${it.name}</span>
+                <span class="dim">🪙 ${it.cost} Coins</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  },
+
+  // =========================================================================
+  // 3. INTERACTIONS
+  // =========================================================================
+  toggleSignboard() { this.signCollapsed = !this.signCollapsed; this.renderSignboard(); },
+  toggleDock() { this.dockCollapsed = !this.dockCollapsed; this.renderBottomDock(); },
+  dismissContextMath() { this.showContextMath = false; this.selectedUid = null; this.refreshLawn(); this.renderContextMath(); },
+
+  setSpeech(mood, text) {
+    if (this.mode === 'mission' && DreamMissions.session) DreamMissions.session.speech = { mood, text };
+    else this.creativeSpeech = { mood, text };
+  },
+
+  selectTool(id) {
+    this.activeToolId = (this.activeToolId === id) ? null : id;
+    this.pendingRotate = false;
+    this.renderBottomDock();
+  },
+
+  toggleRotateNext() {
+    this.pendingRotate = !this.pendingRotate;
+    this.renderBottomDock();
+  },
+
+  onInvDragStart(e, id) {
+    this.dragToolId = id;
+    this.activeToolId = id;
+    e.dataTransfer.setData('text/plain', id);
+  },
+
+  quickPlace(id) {
+    const def = DreamCatalog.ITEMS[id];
+    const g = this.getGarden();
+    const spot = DreamGardenWorld.findSpot(g, def.w, def.h);
+    if (!spot) {
+      DreamRewards.playError();
+      this.setSpeech('error', `Not enough empty space for a ${def.w}×${def.h} item!`);
+      this.renderMascot();
+      return;
+    }
+    this.placeAt(id, spot.x, spot.y);
+  },
+
+  placeAt(id, gx, gy) {
+    const def = DreamCatalog.ITEMS[id];
+    if (!def) return;
+    const g = this.getGarden();
+    const w = (this.pendingRotate && def.rotatable) ? def.h : def.w;
+    const h = (this.pendingRotate && def.rotatable) ? def.w : def.h;
+    const check = DreamGardenWorld.canPlace(g, gx, gy, w, h);
+    if (!check.ok) {
+      DreamRewards.playError();
+      this.setSpeech('error', check.reason);
+      this.renderMascot();
+      return;
+    }
+
+    const uid = 'obj_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+    g.items.push({ uid, id, x: gx, y: gy, w, h });
+    this.selectedUid = uid;
+    this.showContextMath = true;
+    const area = DreamCatalog.areaOf({ id, w, h });
+    this.setSpeech('normal', `🌱 Planted ${def.name}! Look — it glows over ${area} square metres (${w}×${h})!`);
+    DreamRewards.playPlace();
+
+    if (this.mode === 'creative') {
+      DreamRewards.evaluateBadges(this.state);
+      DreamStorage.save(this.state);
+    }
+    this.refreshWorld();
+  },
+
+  moveObject(uid, nx, ny) {
+    const g = this.getGarden();
+    const item = (g.items || []).find(i => i.uid === uid);
+    if (!item || (item.x === nx && item.y === ny)) return;
+    const check = DreamGardenWorld.canPlace(g, nx, ny, item.w, item.h, uid);
+    if (!check.ok) {
+      DreamRewards.playError();
+      this.setSpeech('error', check.reason);
+      this.renderMascot();
+      return;
+    }
+    item.x = nx; item.y = ny;
+    DreamRewards.playPlace();
+    if (this.mode === 'creative') DreamStorage.save(this.state);
+    this.refreshWorld();
+  },
+
+  selectObject(uid) {
+    this.selectedUid = uid;
+    this.showContextMath = !!uid;
+    this.refreshLawn();
+    this.renderContextMath();
+  },
+
+  rotateItem(uid) {
+    const g = this.getGarden();
+    const item = (g.items || []).find(i => i.uid === uid);
+    if (!item || item.w === item.h) return;
+    const check = DreamGardenWorld.canPlace(g, item.x, item.y, item.h, item.w, uid);
+    if (!check.ok) {
+      DreamRewards.playError();
+      this.setSpeech('error', 'No empty grass room to rotate here — drag it to an open spot first!');
+      this.renderMascot();
+      return;
+    }
+    const oldW = item.w; item.w = item.h; item.h = oldW;
+    DreamRewards.playPlace();
+    if (this.mode === 'creative') DreamStorage.save(this.state);
+    this.refreshWorld();
+  },
+
+  resizeTri(uid, nb, nh) {
+    const g = this.getGarden();
+    const item = (g.items || []).find(i => i.uid === uid);
+    if (!item) return;
+    const w = nb ? Math.max(2, Math.min(10, Math.floor(Number(nb)))) : item.w;
+    const h = nh ? Math.max(2, Math.min(8, Math.floor(Number(nh)))) : item.h;
+    const check = DreamGardenWorld.canPlace(g, item.x, item.y, w, h, uid);
+    if (!check.ok) {
+      DreamRewards.playError();
+      this.setSpeech('error', check.reason);
+      this.renderMascot();
+      return;
+    }
+    item.w = w; item.h = h;
+    DreamRewards.playPlace();
+    if (this.mode === 'creative') DreamStorage.save(this.state);
+    this.refreshWorld();
+  },
+
+  removeItem(uid) {
+    const g = this.getGarden();
+    g.items = (g.items || []).filter(i => i.uid !== uid);
+    this.selectedUid = null;
+    this.showContextMath = false;
+    DreamRewards.playRemove();
+    if (this.mode === 'creative') DreamStorage.save(this.state);
+    this.refreshWorld();
+  },
+
+  onFenceClicked(edge) {
+    if (this.mode === 'mission' && DreamMissions.session?.levelNum === 4) {
+      DreamMissions.session.highlightEdge = edge;
+      DreamRewards.playFence();
+      this.refreshLawn();
+      return true;
+    }
+    return false;
+  },
+
+  resizeCreative(nl, nb) {
+    const g = this.state.creativeGarden;
+    const l = nl ? Math.max(4, Math.min(14, Math.floor(Number(nl)))) : g.length;
+    const b = nb ? Math.max(4, Math.min(10, Math.floor(Number(nb)))) : g.breadth;
+    if (!(g.items || []).every(it => it.x + it.w <= l && it.y + it.h <= b)) {
+      DreamRewards.playError();
+      this.setSpeech('error', 'Move items inward before shrinking the garden boundary!');
+      this.renderMascot();
+      this.renderSignboard();
+      return;
+    }
+    g.length = l; g.breadth = b;
+    DreamStorage.save(this.state);
+    this.refreshWorld();
+  },
+
+  toggleCreativeFence() {
+    this.state.creativeGarden.fenceBuilt = !this.state.creativeGarden.fenceBuilt;
+    DreamRewards.playFence();
+    DreamStorage.save(this.state);
+    this.refreshWorld();
+  },
+
+  resetCreative() {
+    this.state.creativeGarden = DreamStorage.def().creativeGarden;
+    this.selectedUid = null;
+    this.showContextMath = false;
+    DreamStorage.save(this.state);
+    this.refreshWorld();
+  },
+
+  // =========================================================================
+  // 4. SETTINGS, SHOP, BADGES & HOW TO PLAY
+  // =========================================================================
+  toggleSound() {
+    this.state.soundEnabled = !this.state.soundEnabled;
+    DreamStorage.save(this.state);
+    if (this.screen === 'welcome') this.renderWelcome();
+    else this.renderHUD();
+  },
+
+  toggleTeacher() {
+    this.state.teacherUnlock = !this.state.teacherUnlock;
+    DreamStorage.save(this.state);
+    this.refreshWorld();
+  },
+
+  openHowToPlay() {
+    const slot = document.getElementById('dgModalSlot');
+    if (!slot) return;
+    slot.innerHTML = `
+      <div class="dg-modal-bg" onclick="if(event.target===this) DreamWorld.closeModal()">
+        <div class="dg-parchment-modal dg-pop">
+          <div class="dg-modal-head">
+            <h3>📖 How to Play Dream Garden</h3>
+            <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.closeModal()">✕</button>
+          </div>
+          <ol style="text-align:left; line-height:1.6; padding-left:20px; font-size:0.92rem;">
+            <li><strong>Build &amp; Plant:</strong> Drag flower beds, ponds, benches &amp; trees from the bottom inventory onto the green lawn (or tap an item then tap the grass).</li>
+            <li><strong>Inspect Space Used:</strong> Tap any planted decoration to see its glowing squares and discover how <strong>Area = Length × Breadth</strong> works!</li>
+            <li><strong>Protect With Fences:</strong> Trace the outside edge in linear metres (<code>m</code>) to build wooden fencing around your garden!</li>
+            <li><strong>Unlock Everything:</strong> Earn Stars &amp; Coins to unlock rare decorations, garden themes, badges, and <strong>Creative Mode</strong>!</li>
+          </ol>
+          <button class="dg-btn-lg" style="width:100%;" onclick="DreamWorld.closeModal()">Let’s Grow! 🌱</button>
+        </div>
+      </div>
+    `;
+  },
+
+  openShop() {
+    const slot = document.getElementById('dgModalSlot');
+    if (!slot) return;
+    const s = this.state;
+    const items = Object.values(DreamCatalog.ITEMS).filter(i => i.cost > 0);
+    const themes = Object.values(DreamCatalog.THEMES);
+
+    slot.innerHTML = `
+      <div class="dg-modal-bg" onclick="if(event.target===this) DreamWorld.closeModal()">
+        <div class="dg-parchment-modal dg-pop">
+          <div class="dg-modal-head">
+            <h3>🛍️ Garden Shop</h3>
+            <span class="dg-hud-pill coins">🪙 ${s.coins} Coins</span>
+            <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.closeModal()">✕</button>
+          </div>
+          <div class="dg-shop-grid">
+            ${items.map(it => {
+              const owned = s.unlockedShopItems.includes(it.id) || s.teacherUnlock;
+              return `
+                <div class="dg-shop-card ${owned ? 'owned' : ''}">
+                  <span style="font-size:28px;">${it.icon}</span>
+                  <strong>${it.name}</strong>
+                  <span style="font-size:11px; color:#64748b;">${it.w}×${it.h} (${it.w * it.h} m²)</span>
+                  ${owned ? `<span style="color:#15803d; font-weight:800; font-size:12px;">✓ Owned</span>` : `<button class="dg-btn-gold dg-btn-sm" ${s.coins < it.cost ? 'disabled' : ''} onclick="DreamWorld.buyItem('${it.id}',${it.cost})">🪙 ${it.cost}</button>`}
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <h4 style="margin:14px 0 8px 0; color:#14532d;">Garden Grass Themes</h4>
+          <div class="dg-shop-grid">
+            ${themes.map(th => {
+              const owned = s.unlockedThemes.includes(th.id) || s.teacherUnlock;
+              const active = s.activeTheme === th.id;
+              return `
+                <div class="dg-shop-card ${active ? 'owned' : ''}">
+                  <div style="width:42px; height:22px; border-radius:6px; background:${th.turfA}; border:2px solid ${th.frame};"></div>
+                  <strong>${th.name}</strong>
+                  ${active ? `<span style="color:#15803d; font-weight:800; font-size:12px;">★ Active</span>`
+                    : (owned ? `<button class="dg-btn-sm" onclick="DreamWorld.useTheme('${th.id}')">Apply</button>`
+                    : `<button class="dg-btn-gold dg-btn-sm" ${s.coins < th.cost ? 'disabled' : ''} onclick="DreamWorld.buyTheme('${th.id}',${th.cost})">🪙 ${th.cost}</button>`)}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  buyItem(id, cost) {
+    if (this.state.coins < cost) return;
+    this.state.coins -= cost;
+    if (!this.state.unlockedShopItems.includes(id)) this.state.unlockedShopItems.push(id);
+    DreamRewards.playCoin();
+    DreamStorage.save(this.state);
+    this.openShop();
+    this.refreshWorld();
+  },
+
+  buyTheme(id, cost) {
+    if (this.state.coins < cost) return;
+    this.state.coins -= cost;
+    if (!this.state.unlockedThemes.includes(id)) this.state.unlockedThemes.push(id);
+    this.state.activeTheme = id;
+    DreamRewards.playCoin();
+    DreamStorage.save(this.state);
+    this.openShop();
+    this.refreshWorld();
+  },
+
+  useTheme(id) {
+    this.state.activeTheme = id;
+    DreamStorage.save(this.state);
+    this.openShop();
+    this.refreshWorld();
+  },
+
+  openBadges() {
+    const slot = document.getElementById('dgModalSlot');
+    if (!slot) return;
+    const s = this.state;
+    slot.innerHTML = `
+      <div class="dg-modal-bg" onclick="if(event.target===this) DreamWorld.closeModal()">
+        <div class="dg-parchment-modal dg-pop">
+          <div class="dg-modal-head">
+            <h3>🏅 Gardener Badges</h3>
+            <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.closeModal()">✕</button>
+          </div>
+          <div class="dg-badges-grid">
+            ${DreamRewards.BADGES.map(b => {
+              const on = s.badges.includes(b.id);
+              return `
+                <div class="dg-badge-tile ${on ? 'earned' : ''}">
+                  <span style="font-size:28px;">${b.icon}</span>
+                  <div>
+                    <strong style="display:block; font-size:13.5px;">${b.title} ${on ? '✓' : '🔒'}</strong>
+                    <span style="font-size:11.5px; color:#64748b;">${b.desc}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:14px;">
+            <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.resetProgress()">↺ Reset All</button>
+            <button class="dg-btn-sm" onclick="DreamWorld.closeModal()">Done</button>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  resetProgress() {
+    if (confirm('Erase Dream Garden progress & stars?')) {
+      this.state = DreamStorage.reset();
+      this.closeModal();
+      this.renderWelcome();
+    }
+  },
+
+  closeModal() {
+    const slot = document.getElementById('dgModalSlot');
+    if (slot) slot.innerHTML = '';
+  }
+};
+
+window.DreamWorld = DreamWorld;
+window.DreamGardenApp = DreamWorld;
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => DreamWorld.init('#dg'));
+} else {
+  DreamWorld.init('#dg');
+}
