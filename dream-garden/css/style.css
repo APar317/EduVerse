@@ -1,29 +1,407 @@
-body{margin:0}
-#dg{--g:#2e9d57;--o:#ff8a3d;--ink:#1d2b3a;font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(#bfe8ff,#eaf8ee 35%,#cdeedb);min-height:100vh;position:relative;overflow-x:hidden}
-#dg *{box-sizing:border-box}
-#dg button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:.55em 1em;background:var(--g);color:#fff;box-shadow:0 3px 0 #1f7a41}
-#dg button:active{transform:translateY(2px);box-shadow:none}
-#dg button.alt{background:#fff;color:var(--ink);box-shadow:0 3px 0 #cfd8dc}
-#dg button.o{background:var(--o);box-shadow:0 3px 0 #c9631f}
-#dg button:disabled{opacity:.45;cursor:not-allowed}
-#dg input[type=number],#dg input[type=text]{font:inherit;padding:.5em;border:2px solid #9bd3a8;border-radius:10px;width:7.5em;max-width:100%}
-#dg input[type=text]{width:13.5em}
-#dg .dg-top{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;padding:.5rem 1rem;background:#fff;box-shadow:0 2px 8px #0002;position:sticky;top:0;z-index:5}
-#dg .dg-stats{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;font-weight:700}
-#dg .dg-main{max-width:1200px;margin:0 auto;padding:14px}
-#dg .panel{background:#fff;border-radius:18px;padding:14px;box-shadow:0 4px 14px #0002;min-width:0;overflow-wrap:anywhere}
-#dg .dg-hero{max-width:720px;margin:6vh auto;text-align:center;background:#fff;border-radius:24px;padding:28px 18px;box-shadow:0 8px 30px #0003}
-#dg .dg-hero h1{margin:0;font-size:clamp(1.8rem,6vw,3rem);color:var(--g)}
-#dg .sub{font-size:1.2rem;font-weight:700}#dg .story{font-style:italic;background:#f3fbf5;padding:10px;border-radius:12px}
-#dg .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;margin:.5rem 0}
-#dg .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-#dg .card{background:#fff;border-radius:18px;padding:12px;text-align:center;box-shadow:0 4px 12px #0002;transition:transform .2s}
-#dg .card:hover{transform:translateY(-3px)}#dg .card.lock{filter:grayscale(.8);opacity:.7}
-#dg .card svg{width:110px;height:80px}#dg .card h3{margin:.2em 0}#dg .meta{font-size:.85rem;color:#456}
-#dg h2.sec{margin:18px 4px 8px}
-#dg .badges{display:flex;flex-wrap:wrap;gap:8px}#dg .bdg{padding:6px 10px;border-radius:20px;background:#eee;font-size:.85rem;filter:grayscale(1);opacity:.6}
-#dg .bdg.on{background:#fff3c4;filter:none;opacity:1;font-weight:700}
-#dg .dg-modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
-#dg .dg-box{position:relative;background:#fff;border-radius:20px;padding:22px;max-width:480px;width:100%;max-height:90vh;overflow:auto;text-align:center}
-#dg .dg-toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,80px);background:#1d2b3a;color:#fff;padding:10px 16px;border-radius:12px;z-index:30;transition:transform .3s;max-width:90vw}
-#dg .dg-toast.show{transform:translate(-50%,0)}
+/* ==========================================================================
+   DREAM GARDEN WORLD — Full-Screen Green Environment, Wood/Leaf HUD & Theme
+   Scoped strictly to #dg so parent EduVerse UI remains untouched.
+   ========================================================================== */
+
+body.dg-standalone {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #22c55e;
+}
+
+/* When opened inside EduVerse, break out cleanly to cover 100% of screen in lush green! */
+#screenModuleDreamGarden:not(.hidden) {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 700 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+  background: #16a34a !important;
+}
+
+#dg {
+  --dg-wood: #7c4a21;
+  --dg-wood-light: #a1622d;
+  --dg-wood-dark: #583113;
+  --dg-parchment: #fffbeb;
+  --dg-parchment-warm: #fef3c7;
+  --dg-ink: #1e293b;
+  --dg-emerald: #15803d;
+  --dg-emerald-bright: #22c55e;
+
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 100vh;
+  overflow: hidden;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color: var(--dg-ink);
+
+  /* Full-Screen Sunny Meadow Sky + Lush Green Hills */
+  background:
+    radial-gradient(circle at 86% 10%, rgba(254, 240, 138, 0.72) 0%, rgba(254, 240, 138, 0) 24%),
+    linear-gradient(180deg, #93e2ff 0%, #c6f6d5 14%, #6ee787 24%, #22c55e 52%, #16a34a 82%, #15803d 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Theme Variations (Sunset & Enchanted Twilight remain lush nature greens!) */
+#dg.theme-sunset {
+  background:
+    radial-gradient(circle at 85% 10%, rgba(253, 186, 116, 0.8) 0%, rgba(253, 186, 116, 0) 28%),
+    linear-gradient(180deg, #fed7aa 0%, #fde68a 14%, #84cc16 26%, #65a30d 55%, #4d7c0f 85%, #3f6212 100%);
+}
+
+#dg.theme-twilight {
+  background:
+    radial-gradient(circle at 84% 11%, rgba(165, 243, 252, 0.55) 0%, rgba(165, 243, 252, 0) 24%),
+    linear-gradient(180deg, #38bdf8 0%, #5eead4 14%, #10b981 26%, #059669 55%, #047857 85%, #065f46 100%);
+}
+
+#dg *, #dg *::before, #dg *::after {
+  box-sizing: border-box;
+}
+
+/* Peripheral Decorative Meadow Scenery Layer (Bushes, Trees, Wildflowers around edges) */
+#dg .dg-scenery-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+#dg .dg-scenery-item {
+  position: absolute;
+  user-select: none;
+  filter: drop-shadow(0 4px 6px rgba(6, 78, 59, 0.25));
+}
+
+/* Cheerful Cartoon Wood & Leaf Buttons */
+#dg button {
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  border: 2px solid #14532d;
+  border-radius: 9999px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.88rem;
+  background: linear-gradient(180deg, #4ade80, #16a34a);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 3px 0 #14532d, 0 4px 10px rgba(0, 0, 0, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+#dg button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #14532d;
+}
+
+#dg button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+#dg button.dg-btn-wood {
+  background: linear-gradient(180deg, #a1622d, #7c4a21);
+  border-color: #451a03;
+  box-shadow: 0 3px 0 #451a03, 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+#dg button.dg-btn-wood:active:not(:disabled) {
+  box-shadow: 0 1px 0 #451a03;
+}
+
+#dg button.dg-btn-gold {
+  background: linear-gradient(180deg, #fbbf24, #d97706);
+  border-color: #78350f;
+  color: #fffbeb;
+  box-shadow: 0 3px 0 #78350f, 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+#dg button.dg-btn-cream {
+  background: linear-gradient(180deg, #ffffff, #fef3c7);
+  border-color: #92400e;
+  color: #451a03;
+  text-shadow: none;
+  box-shadow: 0 3px 0 #92400e;
+}
+
+#dg button.dg-btn-sm {
+  padding: 0.34rem 0.72rem;
+  font-size: 0.8rem;
+}
+
+#dg button.dg-btn-lg {
+  padding: 0.75rem 1.55rem;
+  font-size: 1.05rem;
+}
+
+/* ==========================================================================
+   MINIMAL FLOATING TOP GAME HUD (Transparent & Naturally Integrated)
+   ========================================================================== */
+#dg .dg-hud {
+  position: relative;
+  z-index: 20;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+
+#dg .dg-hud-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  background: rgba(20, 83, 45, 0.56);
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  border-radius: 9999px;
+  padding: 4px 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+#dg .dg-hud-pill {
+  background: rgba(255, 251, 235, 0.94);
+  color: #14532d;
+  border-radius: 9999px;
+  padding: 3px 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+#dg .dg-hud-pill.stars { color: #b45309; background: #fef3c7; }
+#dg .dg-hud-pill.coins { color: #92400e; background: #fde68a; }
+#dg .dg-hud-pill.prog  { color: #065f46; background: #d1fae5; }
+
+#dg .dg-lvl-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#dg .dg-lvl-chip {
+  padding: 3px 9px !important;
+  font-size: 0.76rem !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+#dg .dg-lvl-chip.active {
+  background: #fbbf24 !important;
+  border-color: #78350f !important;
+  color: #451a03 !important;
+}
+
+#dg .dg-lvl-chip.done:not(.active) {
+  background: #4ade80 !important;
+  border-color: #14532d !important;
+  color: #052e16 !important;
+}
+
+/* ==========================================================================
+   FULL-SCREEN WELCOME LANDING SCENE (No Dark/White Worksheet Box!)
+   ========================================================================== */
+#dg .dg-welcome-stage {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+}
+
+#dg .dg-welcome-signboard {
+  position: relative;
+  max-width: 680px;
+  width: 100%;
+  background: linear-gradient(180deg, #fffbeb, #fef3c7);
+  border: 8px solid #7c4a21;
+  border-radius: 28px;
+  padding: 28px 26px 24px 26px;
+  box-shadow:
+    0 0 0 3px #451a03,
+    0 20px 44px rgba(5, 46, 22, 0.42),
+    inset 0 0 24px rgba(217, 119, 6, 0.14);
+}
+
+/* Corner Wood Nails */
+#dg .dg-welcome-signboard::before,
+#dg .dg-welcome-signboard::after {
+  content: '•';
+  position: absolute;
+  top: 8px;
+  font-size: 20px;
+  color: #451a03;
+  opacity: 0.7;
+}
+#dg .dg-welcome-signboard::before { left: 14px; }
+#dg .dg-welcome-signboard::after  { right: 14px; }
+
+#dg .dg-welcome-title {
+  margin: 0 0 8px 0;
+  font-size: clamp(1.9rem, 5vw, 2.85rem);
+  font-weight: 900;
+  color: #15803d;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
+  line-height: 1.12;
+}
+
+#dg .dg-welcome-sub {
+  margin: 0 auto 18px auto;
+  max-width: 540px;
+  font-size: clamp(0.95rem, 2.2vw, 1.12rem);
+  font-weight: 700;
+  color: #451a03;
+  line-height: 1.45;
+}
+
+#dg .dg-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+#dg .dg-welcome-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   MODALS (SHOP, BADGES, HOW TO PLAY) — Wooden Frame + Parchment Inside
+   ========================================================================== */
+#dg .dg-modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 46, 22, 0.58);
+  backdrop-filter: blur(4px);
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+#dg .dg-parchment-modal {
+  background: linear-gradient(180deg, #fffbeb, #fef3c7);
+  border: 6px solid #7c4a21;
+  border-radius: 22px;
+  max-width: 620px;
+  width: 100%;
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 20px;
+  color: #1e293b;
+  box-shadow: 0 0 0 2px #451a03, 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+#dg .dg-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed #d97706;
+}
+
+#dg .dg-modal-head h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #14532d;
+}
+
+#dg .dg-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+#dg .dg-shop-card {
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+#dg .dg-shop-card.owned {
+  border-color: #22c55e;
+  background: #f0fdf4;
+}
+
+#dg .dg-badges-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+#dg .dg-badge-tile {
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0.55;
+  text-align: left;
+}
+
+#dg .dg-badge-tile.earned {
+  opacity: 1;
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+
+@media (max-width: 640px) {
+  #dg .dg-shop-grid,
+  #dg .dg-badges-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #dg .dg-hud {
+    padding: 6px 8px;
+  }
+
+  #dg .dg-hud-group {
+    padding: 3px 7px;
+    gap: 4px;
+  }
+
+  #dg .dg-welcome-signboard {
+    padding: 20px 14px;
+    border-width: 6px;
+  }
+}
