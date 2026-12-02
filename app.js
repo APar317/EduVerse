@@ -518,11 +518,7 @@ const app = {
       const scr = document.getElementById('screenModuleDreamGarden');
       if (scr) scr.classList.remove('hidden');
       this.updateBreadcrumb(`Class ${this.activeClass} / Mathematics / Perimeter & Area / Dream Garden Project`);
-      if (window.DreamGardenApp && !DreamGardenApp.state) {
-        DreamGardenApp.init('#dreamGardenAppRoot');
-      } else if (window.DreamGardenApp) {
-        DreamGardenApp.updateHUD();
-      }
+      // #dg auto-initializes via dream-garden/js/main.js
     }
 
     this.renderLeftSidebar();
