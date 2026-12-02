@@ -382,6 +382,10 @@ const DreamWorld = {
             return `
               <div class="dg-inv-card ${active ? 'active' : ''}" draggable="true"
                 ondragstart="DreamWorld.onInvDragStart(event, '${id}')"
+                ondragend="DreamWorld.onInvDragEnd()"
+                ontouchstart="DreamWorld.onInvTouchStart(event, '${id}')"
+                ontouchmove="DreamWorld.onInvTouchMove(event)"
+                ontouchend="DreamWorld.onInvTouchEnd(event)"
                 onclick="DreamWorld.selectTool('${id}')">
                 <span class="ico">${it.icon}</span>
                 <span class="nm">${it.name}</span>
@@ -431,7 +435,77 @@ const DreamWorld = {
   onInvDragStart(e, id) {
     this.dragToolId = id;
     this.activeToolId = id;
-    e.dataTransfer.setData('text/plain', id);
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'copy';
+      e.dataTransfer.setData('text/plain', id);
+    }
+  },
+
+  onInvDragEnd() {
+    this.dragToolId = null;
+    DreamGardenWorld.clearGhost();
+  },
+
+  onInvTouchStart(e, id) {
+    if (!e.touches || !e.touches[0]) return;
+    const t = e.touches[0];
+    this._touchDrag = { id, startX: t.clientX, startY: t.clientY, active: false, pill: null };
+  },
+
+  onInvTouchMove(e) {
+    const td = this._touchDrag;
+    if (!td || !e.touches || !e.touches[0]) return;
+    const t = e.touches[0];
+    const dy = td.startY - t.clientY;
+    const dx = Math.abs(t.clientX - td.startX);
+    // Engage touch-drag only when swiping upward onto the garden lawn (preserving horizontal dock scroll)
+    if (!td.active && dy > 16 && dy > dx) {
+      td.active = true;
+      this.dragToolId = td.id;
+      this.activeToolId = td.id;
+      const def = DreamCatalog.ITEMS[td.id];
+      const pill = document.createElement('div');
+      pill.id = 'dgTouchDragPill';
+      pill.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;background:rgba(254,243,199,0.95);border:2px solid #78350f;border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px;color:#451a03;box-shadow:0 8px 20px rgba(0,0,0,0.3);transform:translate(-50%,-115%);';
+      pill.textContent = `${def ? def.icon : '🌱'} ${def ? def.name : ''}`;
+      document.body.appendChild(pill);
+      td.pill = pill;
+    }
+    if (!td.active) return;
+    e.preventDefault();
+    if (td.pill) {
+      td.pill.style.left = t.clientX + 'px';
+      td.pill.style.top = t.clientY + 'px';
+    }
+    const svg = document.getElementById('dgWorldSVG');
+    if (svg) {
+      const r = svg.getBoundingClientRect();
+      if (t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom) {
+        DreamGardenWorld.previewToolAtClient(td.id, t.clientX, t.clientY, null, true);
+      } else {
+        DreamGardenWorld.clearGhost();
+      }
+    }
+  },
+
+  onInvTouchEnd(e) {
+    const td = this._touchDrag;
+    this._touchDrag = null;
+    if (!td) return;
+    if (td.pill && td.pill.parentNode) td.pill.parentNode.removeChild(td.pill);
+    if (!td.active) return;
+    e.preventDefault();
+    this.dragToolId = null;
+    DreamGardenWorld.clearGhost();
+    const t = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : null;
+    const svg = document.getElementById('dgWorldSVG');
+    if (t && svg) {
+      const r = svg.getBoundingClientRect();
+      if (t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom) {
+        const raw = DreamGardenWorld.toGrid(svg, t.clientX, t.clientY);
+        this.placeAt(td.id, raw.gx, raw.gy, true);
+      }
+    }
   },
 
   quickPlace(id) {
@@ -444,15 +518,20 @@ const DreamWorld = {
       this.renderMascot();
       return;
     }
-    this.placeAt(id, spot.x, spot.y);
+    this.placeAt(id, spot.x, spot.y, false);
   },
 
-  placeAt(id, gx, gy) {
+  placeAt(id, gx, gy, smartSnap = false) {
     const def = DreamCatalog.ITEMS[id];
     if (!def) return;
     const g = this.getGarden();
     const w = (this.pendingRotate && def.rotatable) ? def.h : def.w;
     const h = (this.pendingRotate && def.rotatable) ? def.w : def.h;
+    if (smartSnap) {
+      const snapped = DreamGardenWorld.snapPlacement(g, gx, gy, w, h, true);
+      gx = snapped.gx;
+      gy = snapped.gy;
+    }
     const check = DreamGardenWorld.canPlace(g, gx, gy, w, h);
     if (!check.ok) {
       DreamRewards.playError();
