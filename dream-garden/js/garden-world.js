@@ -49,6 +49,31 @@ const DreamGardenWorld = {
     return null;
   },
 
+  snapPlacement(garden, gx, gy, w, h, centerAround = true, ignoreUid = null) {
+    const maxX = Math.max(0, garden.length - w);
+    const maxY = Math.max(0, garden.breadth - h);
+    const clampX = v => Math.max(0, Math.min(maxX, v));
+    const clampY = v => Math.max(0, Math.min(maxY, v));
+    const baseX = clampX(centerAround ? gx - Math.floor(w / 2) : gx);
+    const baseY = clampY(centerAround ? gy - Math.floor(h / 2) : gy);
+
+    if (this.canPlace(garden, baseX, baseY, w, h, ignoreUid).ok) {
+      return { gx: baseX, gy: baseY };
+    }
+    const rawX = clampX(gx), rawY = clampY(gy);
+    if (this.canPlace(garden, rawX, rawY, w, h, ignoreUid).ok) {
+      return { gx: rawX, gy: rawY };
+    }
+    // Check adjacent 1-tile ring so drops overlapping a corner still snap gracefully
+    for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const tx = clampX(baseX + dx), ty = clampY(baseY + dy);
+      if (this.canPlace(garden, tx, ty, w, h, ignoreUid).ok) {
+        return { gx: tx, gy: ty };
+      }
+    }
+    return { gx: baseX, gy: baseY };
+  },
+
   renderSceneryHTML() {
     // Peripheral meadow trees, bushes & wildflowers giving total immersion across 100vw x 100vh!
     return `
@@ -141,17 +166,16 @@ const DreamGardenWorld = {
       ${(garden.items || []).map(it => DreamCatalog.renderPlacedSVG(it, cs, it.uid === selectedUid, showTriGuides)).join('')}
     </g>`;
 
-    // 4. Drag Ghost Preview
-    let previewSvg = '';
-    if (this.hoverPreview) {
-      const p = this.hoverPreview;
-      previewSvg = `
-        <rect x="${this.PAD_L + p.gx * cs + 2}" y="${this.PAD_T + p.gy * cs + 2}"
-          width="${p.w * cs - 4}" height="${p.h * cs - 4}" rx="8"
-          fill="${p.valid ? 'rgba(255, 255, 255, 0.42)' : 'rgba(244, 63, 94, 0.45)'}"
-          stroke="${p.valid ? '#ffffff' : '#e11d48'}" stroke-width="3" stroke-dasharray="5,3" pointer-events="none"/>
-      `;
-    }
+    // 4. Persistent Drag / Hover Ghost Group (updated in-place without rebuilding SVG!)
+    const ghostSvg = `
+      <g id="dgHoverGhostGroup" visibility="hidden" pointer-events="none">
+        <rect id="dgHoverGhost" x="0" y="0" width="${cs}" height="${cs}" rx="8"
+          fill="rgba(255, 255, 255, 0.42)" stroke="#ffffff" stroke-width="3" stroke-dasharray="6,3" />
+        <text id="dgHoverGhostText" x="0" y="0" text-anchor="middle" dominant-baseline="central"
+          fill="#ffffff" font-size="13" font-weight="900"
+          style="paint-order:stroke; stroke:#14532d; stroke-width:3.5px;"></text>
+      </g>
+    `;
 
     // 5. Garden Boundary & Wooden Fence
     const allFenced = fencedEdges === 'ALL' || (Array.isArray(fencedEdges) && fencedEdges.length === 4);
@@ -185,12 +209,13 @@ const DreamGardenWorld = {
     const dispH = Math.round(svgH * this.zoom);
 
     container.innerHTML = `
-      <div class="dg-lawn-svg-holder">
+      <div class="dg-lawn-svg-holder"
+        ondragenter="DreamGardenWorld.onDragOver(event)"
+        ondragover="DreamGardenWorld.onDragOver(event)"
+        ondragleave="DreamGardenWorld.onDragLeave(event)"
+        ondrop="DreamGardenWorld.onDrop(event)">
         <svg id="dgWorldSVG" class="dg-world-svg" width="${dispW}" height="${dispH}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg"
-          style="width:${dispW}px; max-width:100%; height:auto;"
-          ondragover="DreamGardenWorld.onDragOver(event)"
-          ondragleave="DreamGardenWorld.onDragLeave()"
-          ondrop="DreamGardenWorld.onDrop(event)">
+          style="width:${dispW}px; max-width:100%; height:auto;">
           <!-- Soft Soil Cushion Frame -->
           <rect x="${this.PAD_L - 8}" y="${this.PAD_T - 8}" width="${wPx + 16}" height="${hPx + 16}"
             rx="14" fill="${theme.frame}" stroke="#451a03" stroke-width="3" />
@@ -198,7 +223,7 @@ const DreamGardenWorld = {
           ${grassSvg}
           ${itemsGroup}
           ${overlaySvg}
-          ${previewSvg}
+          ${ghostSvg}
 
           ${edgeSvg('top', this.PAD_L, this.PAD_T, this.PAD_L + wPx, this.PAD_T, this.PAD_L + wPx / 2, this.PAD_T - 15, `Length = ${garden.length} m`)}
           ${edgeSvg('bottom', this.PAD_L, this.PAD_T + hPx, this.PAD_L + wPx, this.PAD_T + hPx, this.PAD_L + wPx / 2, this.PAD_T + hPx + 22, `${garden.length} m`)}
@@ -224,51 +249,116 @@ const DreamGardenWorld = {
   toGrid(svg, cx, cy) {
     const r = svg.getBoundingClientRect();
     const vb = svg.viewBox.baseVal;
-    const sx = ((cx - r.left) / r.width) * vb.width;
-    const sy = ((cy - r.top) / r.height) * vb.height;
+    const sx = ((cx - r.left) / (r.width || 1)) * vb.width;
+    const sy = ((cy - r.top) / (r.height || 1)) * vb.height;
     return { gx: Math.floor((sx - this.PAD_L) / this.CELL_PX), gy: Math.floor((sy - this.PAD_T) / this.CELL_PX) };
+  },
+
+  getToolSize(id) {
+    const def = DreamCatalog.ITEMS[id];
+    if (!def) return null;
+    const w = (DreamWorld.pendingRotate && def.rotatable) ? def.h : def.w;
+    const h = (DreamWorld.pendingRotate && def.rotatable) ? def.w : def.h;
+    const area = def.shape === 'triangle' ? DreamGeometry.triangleArea(w, h) : DreamGeometry.rectangleArea(w, h);
+    return { def, w, h, area };
+  },
+
+  setGhost(gx, gy, w, h, valid, label = '') {
+    const grp = document.getElementById('dgHoverGhostGroup');
+    const rect = document.getElementById('dgHoverGhost');
+    const txt = document.getElementById('dgHoverGhostText');
+    if (!grp || !rect) return;
+    const cs = this.CELL_PX;
+    const x = this.PAD_L + gx * cs + 2;
+    const y = this.PAD_T + gy * cs + 2;
+    const rw = Math.max(8, w * cs - 4);
+    const rh = Math.max(8, h * cs - 4);
+    rect.setAttribute('x', x);
+    rect.setAttribute('y', y);
+    rect.setAttribute('width', rw);
+    rect.setAttribute('height', rh);
+    rect.setAttribute('fill', valid ? 'rgba(255, 255, 255, 0.42)' : 'rgba(244, 63, 94, 0.48)');
+    rect.setAttribute('stroke', valid ? '#ffffff' : '#e11d48');
+    if (txt) {
+      txt.setAttribute('x', x + rw / 2);
+      txt.setAttribute('y', y + rh / 2);
+      txt.textContent = label || `${w}×${h}`;
+    }
+    grp.setAttribute('visibility', 'visible');
+  },
+
+  clearGhost() {
+    this.hoverPreview = null;
+    const grp = document.getElementById('dgHoverGhostGroup');
+    if (grp) grp.setAttribute('visibility', 'hidden');
+  },
+
+  previewToolAtClient(id, cx, cy, ignoreUid = null, centerAround = true) {
+    const svg = document.getElementById('dgWorldSVG');
+    const sz = this.getToolSize(id);
+    if (!svg || !sz) return null;
+    const g = DreamWorld.getGarden();
+    const raw = this.toGrid(svg, cx, cy);
+    const snapped = this.snapPlacement(g, raw.gx, raw.gy, sz.w, sz.h, centerAround, ignoreUid);
+    const ok = this.canPlace(g, snapped.gx, snapped.gy, sz.w, sz.h, ignoreUid).ok;
+    const label = ok ? `${sz.def.icon} ${sz.w}×${sz.h} (${sz.area} m²)` : 'No room';
+    this.hoverPreview = { gx: snapped.gx, gy: snapped.gy, w: sz.w, h: sz.h, valid: ok };
+    this.setGhost(snapped.gx, snapped.gy, sz.w, sz.h, ok, label);
+    return snapped;
   },
 
   onDragOver(e) {
     e.preventDefault();
-    const id = DreamWorld.dragToolId;
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    const id = DreamWorld.dragToolId || DreamWorld.activeToolId;
     if (!id) return;
-    const def = DreamCatalog.ITEMS[id];
-    const svg = document.getElementById('dgWorldSVG');
-    if (!def || !svg) return;
-    const { gx, gy } = this.toGrid(svg, e.clientX, e.clientY);
-    const g = DreamWorld.getGarden();
-    const w = (DreamWorld.pendingRotate && def.rotatable) ? def.h : def.w;
-    const h = (DreamWorld.pendingRotate && def.rotatable) ? def.w : def.h;
-    const ok = this.canPlace(g, gx, gy, w, h).ok;
-    if (!this.hoverPreview || this.hoverPreview.gx !== gx || this.hoverPreview.gy !== gy) {
-      this.hoverPreview = { gx, gy, w, h, valid: ok };
-      DreamWorld.refreshLawn();
-    }
+    this.previewToolAtClient(id, e.clientX, e.clientY, null, true);
   },
 
-  onDragLeave() {
-    if (this.hoverPreview) {
-      this.hoverPreview = null;
-      DreamWorld.refreshLawn();
-    }
+  onDragLeave(e) {
+    const holder = e && e.currentTarget;
+    if (holder && e.relatedTarget && holder.contains(e.relatedTarget)) return;
+    this.clearGhost();
   },
 
   onDrop(e) {
     e.preventDefault();
-    const id = e.dataTransfer.getData('text/plain') || DreamWorld.dragToolId;
+    const dtId = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+    const id = dtId || DreamWorld.dragToolId || DreamWorld.activeToolId;
     DreamWorld.dragToolId = null;
-    this.hoverPreview = null;
+    this.clearGhost();
     if (!id) return;
     const svg = document.getElementById('dgWorldSVG');
     if (!svg) return;
-    const { gx, gy } = this.toGrid(svg, e.clientX, e.clientY);
-    DreamWorld.placeAt(id, gx, gy);
+    const raw = this.toGrid(svg, e.clientX, e.clientY);
+    DreamWorld.placeAt(id, raw.gx, raw.gy, true);
   },
 
   attachPointerHandlers() {
     const svg = document.getElementById('dgWorldSVG');
     if (!svg) return;
+
+    svg.onpointermove = (e) => {
+      if (this.draggingUid) {
+        const g = DreamWorld.getGarden();
+        const found = (g.items || []).find(i => i.uid === this.draggingUid);
+        if (!found) return;
+        const { gx, gy } = this.toGrid(svg, e.clientX, e.clientY);
+        const nx = gx - this.dragOffsetX;
+        const ny = gy - this.dragOffsetY;
+        const snapped = this.snapPlacement(g, nx, ny, found.w, found.h, false, this.draggingUid);
+        const ok = this.canPlace(g, snapped.gx, snapped.gy, found.w, found.h, this.draggingUid).ok;
+        this.setGhost(snapped.gx, snapped.gy, found.w, found.h, ok, 'Move here');
+        return;
+      }
+      if (DreamWorld.activeToolId && !DreamWorld.dragToolId) {
+        this.previewToolAtClient(DreamWorld.activeToolId, e.clientX, e.clientY, null, true);
+      }
+    };
+
+    svg.onpointerleave = () => {
+      if (!this.draggingUid && !DreamWorld.dragToolId) this.clearGhost();
+    };
 
     svg.onpointerdown = (e) => {
       const fEdge = e.target.closest('[data-fence-edge]');
@@ -291,7 +381,8 @@ const DreamGardenWorld = {
       }
 
       if (DreamWorld.activeToolId) {
-        DreamWorld.placeAt(DreamWorld.activeToolId, gx, gy);
+        this.clearGhost();
+        DreamWorld.placeAt(DreamWorld.activeToolId, gx, gy, true);
       } else {
         DreamWorld.selectObject(null);
       }
@@ -301,8 +392,13 @@ const DreamGardenWorld = {
       if (!this.draggingUid) return;
       const uid = this.draggingUid;
       this.draggingUid = null;
+      this.clearGhost();
       const { gx, gy } = this.toGrid(svg, e.clientX, e.clientY);
-      DreamWorld.moveObject(uid, gx - this.dragOffsetX, gy - this.dragOffsetY);
+      const g = DreamWorld.getGarden();
+      const found = (g.items || []).find(i => i.uid === uid);
+      if (!found) return;
+      const snapped = this.snapPlacement(g, gx - this.dragOffsetX, gy - this.dragOffsetY, found.w, found.h, false, uid);
+      DreamWorld.moveObject(uid, snapped.gx, snapped.gy);
     };
   }
 };
