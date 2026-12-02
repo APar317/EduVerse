@@ -128,7 +128,7 @@ const DreamMissions = {
       <div class="dg-sign-tasks">
         <div class="dg-task-chip ${dimsOk ? 'done' : ''}">${dimsOk ? '✅' : '1.'} Expand lawn to 8 m × 6 m</div>
         <div class="dg-task-chip ${ses.areaSolved ? 'done' : ''}">${ses.areaSolved ? '✅' : '2.'} Find total grass squares (m²)</div>
-        <div class="dg-task-chip ${flowerArea >= 12 ? 'done' : ''}">${flowerArea >= 12 ? '✅' : '3.'} Plant Flower Beds = 12 m² (${flowerArea}/12)</div>
+        <div class="dg-task-chip ${flowerArea >= 12 ? 'done' : ''}">${flowerArea >= 12 ? '✅' : '3.'} Plant Flower Beds = 12 m² (${flowerArea} m² / 12 m²)</div>
         <div class="dg-task-chip ${ses.remSolved ? 'done' : ''}">${ses.remSolved ? '✅' : '4.'} Remaining grass space (m²)</div>
       </div>
       ${!dimsOk ? `
@@ -143,7 +143,10 @@ const DreamMissions = {
           </div>
         </div>
       ` : flowerArea < 12 ? `
-        <div class="dg-sign-prompt">Pick a <strong>Grand Flower Bed (12 m²)</strong> or two <strong>Large Beds (6 m²)</strong> from the bottom shelf and plant them on the grass!</div>
+        <div class="dg-sign-prompt">
+          <strong>Cover 12 m² of your 48 m² lawn with flowers</strong> (leaving 36 m² grass):<br>
+          Drag or tap <strong>1 Grand Bed (12 m²)</strong>, <strong>2 Large Beds (6 m²)</strong>, or <strong>3 Small Beds (4 m²)</strong> onto the grass!
+        </div>
       ` : !ses.remSolved ? `
         <div class="dg-sign-prompt">
           <strong>${b.totalArea} m² total − ${b.occupiedArea} m² planted = ? remaining grass</strong>
@@ -205,7 +208,7 @@ const DreamMissions = {
       <div class="dg-sign-tasks">
         <div class="dg-task-chip done">✅ Square: ${b.length} m × ${b.breadth} m</div>
         <div class="dg-task-chip ${ses.areaSolved ? 'done' : ''}">${ses.areaSolved ? '✅' : '2.'} Square Area = Side × Side</div>
-        <div class="dg-task-chip ${beds >= 2 ? 'done' : ''}">${beds >= 2 ? '✅' : '3.'} Plant 2 Flower Beds (${beds}/2)</div>
+        <div class="dg-task-chip ${beds >= 2 ? 'done' : ''}">${beds >= 2 ? '✅' : '3.'} Plant 2 Flower Beds (${beds}/2 beds)</div>
       </div>
       ${!ses.areaSolved ? `
         <div class="dg-sign-prompt">
@@ -370,7 +373,7 @@ const DreamMissions = {
       <p class="dg-sign-story">"🏆 Final Master Park (10 m × 7 m = 70 m²)! Combine Area &amp; Perimeter!"</p>
       <div class="dg-sign-tasks">
         <div class="dg-task-chip ${hasPond ? 'done' : ''}">${hasPond ? '✅' : '○'} Pond (💧) &amp; ${hasBench ? '✅ Bench' : '○ Bench'} &amp; ${hasPath ? '✅ Path' : '○ Path'}</div>
-        <div class="dg-task-chip ${fbArea >= 18 ? 'done' : ''}">${fbArea >= 18 ? '✅' : '○'} Flower Beds ≥ 18 m² (${fbArea}/18)</div>
+        <div class="dg-task-chip ${fbArea >= 18 ? 'done' : ''}">${fbArea >= 18 ? '✅' : '○'} Flower Beds ≥ 18 m² (${fbArea} m² / 18 m²)</div>
         <div class="dg-task-chip ${lawnOk ? 'done' : ''}">${lawnOk ? '✅' : '⚠️'} Keep ≥ 20 m² grass (${b.remainingArea} m²)</div>
       </div>
       ${!ready ? `
