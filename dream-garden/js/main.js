@@ -270,6 +270,9 @@ const DreamWorld = {
     const def = DreamCatalog.ITEMS[item.id];
     const isTri = def.shape === 'triangle';
     const area = DreamCatalog.areaOf(item);
+    const ses = this.mode === 'mission' ? DreamMissions.session : null;
+    const hideArea = !!(ses && ses.levelNum === 3 && !ses.triSolved && isTri);
+    const askPeri = !!(ses && ses.levelNum === 3 && ses.triSolved && !ses.triPeriSolved && isTri);
 
     slot.innerHTML = `
       <div class="dg-context-math-pill dg-pop">
@@ -278,10 +281,11 @@ const DreamWorld = {
           <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.dismissContextMath()">✕</button>
         </div>
         <div class="dg-ctx-calc">
-          <div>"Let’s calculate the space occupied!"</div>
+          <div>${hideArea ? '"Count the half-rectangle to find Area!"' : askPeri ? '"Add all 3 outer sides of the triangle!"' : '"Let’s calculate the space occupied!"'}</div>
           ${isTri ? `
             <div>Base = <strong>${item.w} m</strong> | Height = <strong>${item.h} m</strong></div>
-            <div class="dg-ctx-formula">Area = ½ × ${item.w} × ${item.h} = ${area} m²</div>
+            <div class="dg-ctx-formula">Area = ½ × ${item.w} × ${item.h} = ${hideArea ? '? m²' : `${area} m²`}</div>
+            ${askPeri ? `<div class="dg-ctx-formula">Perimeter = ${ses.triSlant} + ${ses.triSlant} + ${item.w} = ? m</div>` : ''}
           ` : `
             <div>Length = <strong>${item.w} m</strong> | ${item.w === item.h ? 'Side' : 'Breadth'} = <strong>${item.h} m</strong></div>
             <div class="dg-ctx-formula">Area = ${item.w} × ${item.h} = ${area} m²</div>
@@ -289,8 +293,8 @@ const DreamWorld = {
         </div>
         ${isTri ? `
           <div class="dg-inline-form">
-            <label style="font-size:11.5px; font-weight:800;">B:<input type="number" min="2" max="10" value="${item.w}" class="dg-wood-input" style="width:46px;" onchange="DreamWorld.resizeTri('${item.uid}',this.value,null)"></label>
-            <label style="font-size:11.5px; font-weight:800;">H:<input type="number" min="2" max="8" value="${item.h}" class="dg-wood-input" style="width:46px;" onchange="DreamWorld.resizeTri('${item.uid}',null,this.value)"></label>
+            <label style="font-size:11.5px; font-weight:800;">B:<input type="number" min="2" max="${g.length}" value="${item.w}" class="dg-wood-input" style="width:46px;" onchange="DreamWorld.resizeTri('${item.uid}',this.value,null)"></label>
+            <label style="font-size:11.5px; font-weight:800;">H:<input type="number" min="2" max="${g.breadth}" value="${item.h}" class="dg-wood-input" style="width:46px;" onchange="DreamWorld.resizeTri('${item.uid}',null,this.value)"></label>
           </div>
         ` : ''}
         <div class="dg-ctx-actions">
@@ -318,6 +322,10 @@ const DreamWorld = {
       highlightEdge: ses ? ses.highlightEdge : null,
       highlightEmptyGrass: ses ? ses.highlightEmptyGrass : false,
       showTriGuides: (ses && ses.levelNum === 3) || this.mode === 'creative',
+      triExtra: {
+        triSlant: (ses && ses.levelNum === 3 && ses.triSolved) ? ses.triSlant : null,
+        triFenced: !!(ses && ses.levelNum === 3 && ses.triPeriSolved)
+      },
       celebrationBlooms: ses ? ses.celebrateBlooms : false
     });
   },
@@ -407,7 +415,7 @@ const DreamWorld = {
                 ${isNeeded ? '<span class="dg-need-pill">✨ Need</span>' : ''}
                 <span class="ico">${it.icon}</span>
                 <span class="nm">${it.name}</span>
-                <span class="dim">${wShow}m × ${hShow}m • ${area}m²</span>
+                <span class="dim">${it.shape === 'triangle' ? `Base ${wShow}m × H ${hShow}m` : `${wShow}m × ${hShow}m • ${area}m²`}</span>
               </div>
             `;
           }).join('')}
@@ -629,19 +637,36 @@ const DreamWorld = {
     const g = this.getGarden();
     const item = (g.items || []).find(i => i.uid === uid);
     if (!item) return;
-    const w = nb ? Math.max(2, Math.min(10, Math.floor(Number(nb)))) : item.w;
-    const h = nh ? Math.max(2, Math.min(8, Math.floor(Number(nh)))) : item.h;
-    const check = DreamGardenWorld.canPlace(g, item.x, item.y, w, h, uid);
+    const w = nb ? Math.max(2, Math.min(g.length, Math.floor(Number(nb)))) : item.w;
+    const h = nh ? Math.max(2, Math.min(g.breadth, Math.floor(Number(nh)))) : item.h;
+    let nx = item.x, ny = item.y;
+    let check = DreamGardenWorld.canPlace(g, nx, ny, w, h, uid);
+    if (!check.ok) {
+      const snapped = DreamGardenWorld.snapPlacement(g, nx, ny, w, h, false, uid);
+      if (DreamGardenWorld.canPlace(g, snapped.gx, snapped.gy, w, h, uid).ok) {
+        nx = snapped.gx; ny = snapped.gy; check = { ok: true };
+      } else {
+        const spot = DreamGardenWorld.findSpot(g, w, h, uid);
+        if (spot) { nx = spot.x; ny = spot.y; check = { ok: true }; }
+      }
+    }
     if (!check.ok) {
       DreamRewards.playError();
       this.setSpeech('error', check.reason);
       this.renderMascot();
       return;
     }
+    item.x = nx; item.y = ny;
     item.w = w; item.h = h;
     DreamRewards.playPlace();
+    if (this.mode === 'mission') {
+      const nextHint = DreamMissions.nextStepSpeechAfterPlace();
+      if (nextHint) this.setSpeech('normal', nextHint);
+    }
     if (this.mode === 'creative') DreamStorage.save(this.state);
     this.refreshWorld();
+    const ansInput = document.getElementById('dgAns');
+    if (ansInput && window.innerWidth >= 768) ansInput.focus();
   },
 
   removeItem(uid) {
