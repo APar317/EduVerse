@@ -126,6 +126,95 @@ const DreamMissions = {
     `;
   },
 
+  validatePlacement(id, w, h) {
+    const ses = this.session;
+    if (!ses) return { ok: true };
+    const def = DreamCatalog.ITEMS[id];
+    if (!def) return { ok: false, reason: 'Unknown garden item.' };
+    const b = DreamGardenWorld.getStats(ses.garden);
+    const items = ses.garden.items || [];
+    const itemArea = DreamCatalog.areaOf({ id, w, h });
+
+    if (ses.levelNum === 1) {
+      if (b.length !== 8 || b.breadth !== 6) {
+        return { ok: false, reason: 'Step 1 first: Click "Grow 8 m × 6 m Lawn" on the signboard!' };
+      }
+      if (!ses.areaSolved) {
+        return { ok: false, reason: 'Step 2 first: Calculate the 8 × 6 grass area on the signboard!' };
+      }
+      if (def.cat !== 'flower_bed') {
+        return { ok: false, reason: '🌷 Mission 1 accepts Flower Beds only (exact 12 m²)! Save ponds & benches for later levels.' };
+      }
+      const fa = items.filter(i => DreamCatalog.ITEMS[i.id]?.cat === 'flower_bed')
+        .reduce((s, i) => s + DreamCatalog.areaOf(i), 0);
+      if (fa === 12) {
+        return { ok: false, reason: '✅ You already planted exact 12 m²! Now solve Remaining Grass on the signboard.' };
+      }
+      if (fa + itemArea > 12) {
+        return { ok: false, reason: `🚫 Strict target is 12 m²! Adding ${itemArea} m² makes ${fa + itemArea} m² — pick a ${12 - fa} m² bed!` };
+      }
+      if (12 - (fa + itemArea) === 2) {
+        return { ok: false, reason: `🚫 ${fa} + ${itemArea} = 10 m² leaves 2 m², which no flower bed can fill! Use 6+6 or 4+4+4.` };
+      }
+      return { ok: true };
+    }
+
+    if (ses.levelNum === 2) {
+      if (!ses.areaSolved) {
+        return { ok: false, reason: '🌸 Step 2 first: Solve the Square Area on the signboard!' };
+      }
+      if (def.cat !== 'flower_bed') {
+        return { ok: false, reason: '🌷 Mission 2 asks for Flower Beds on your square lawn!' };
+      }
+      const beds = items.filter(i => DreamCatalog.ITEMS[i.id]?.cat === 'flower_bed').length;
+      if (beds >= 2) {
+        return { ok: false, reason: '🪵 Strict rule: 2 Flower Beds already planted! Now solve Square Perimeter on the signboard.' };
+      }
+      if (b.length <= 4 && id === 'flower_bed_grand') {
+        return { ok: false, reason: '🌺 A 4×3 bed leaves only a 4×1 strip on a 4×4 lawn — pick 2×2 or 3×2 beds so 2 fit!' };
+      }
+      return { ok: true };
+    }
+
+    if (ses.levelNum === 3) {
+      if (id !== 'flower_bed_tri') {
+        return { ok: false, reason: '🔺 Mission 3 uses only the Triangular Bed!' };
+      }
+      if (items.some(i => i.id === 'flower_bed_tri')) {
+        return { ok: false, reason: '🔺 You already have a Triangular Bed — resize it on the garden!' };
+      }
+      return { ok: true };
+    }
+
+    if (ses.levelNum === 4) {
+      return { ok: false, reason: '🪵 Mission 4 is for building the outer Fence! Trace edges and enter the Perimeter.' };
+    }
+
+    if (ses.levelNum === 5) {
+      const hasPond = items.some(i => i.id === 'pond' || i.id === 'lotus_pond');
+      const hasBench = items.some(i => i.id === 'bench');
+      const hasPath = items.some(i => i.id === 'path' || i.id === 'path_tile');
+      const isThisPond = (id === 'pond' || id === 'lotus_pond');
+      const isThisBench = (id === 'bench');
+      const isThisPath = (id === 'path' || id === 'path_tile');
+
+      const afterRem = b.remainingArea - itemArea;
+      if (afterRem < 20) {
+        return { ok: false, reason: `🌿 Strict rule: Keep ≥ 20 m² free grass! Adding ${itemArea} m² would leave only ${afterRem} m².` };
+      }
+      const reserveNeeded =
+        (!hasPond && !isThisPond ? 4 : 0) +
+        (!hasBench && !isThisBench ? 2 : 0) +
+        (!hasPath && !isThisPath ? 1 : 0);
+      if (afterRem - reserveNeeded < 20) {
+        return { ok: false, reason: '⚠️ Save enough grass space for your remaining required Pond / Bench / Path and ≥ 20 m² grass!' };
+      }
+      return { ok: true };
+    }
+
+    return { ok: true };
+  },
+
   getNeededToolIds() {
     const ses = this.session;
     if (!ses) return [];
@@ -135,7 +224,10 @@ const DreamMissions = {
       if (b.length === 8 && b.breadth === 6 && ses.areaSolved) {
         const flowerArea = items.filter(i => DreamCatalog.ITEMS[i.id]?.cat === 'flower_bed')
           .reduce((s, i) => s + DreamCatalog.areaOf(i), 0);
-        if (flowerArea < 12) return ['flower_bed_grand', 'flower_bed_large', 'flower_bed_small'];
+        const rem = 12 - flowerArea;
+        if (rem === 12) return ['flower_bed_grand', 'flower_bed_large', 'flower_bed_small'];
+        if (rem === 6) return ['flower_bed_large', 'flower_bed_tri'];
+        if (rem === 8 || rem === 4) return ['flower_bed_small'];
       }
       return [];
     }
@@ -178,7 +270,7 @@ const DreamMissions = {
     if (ses.levelNum === 1 && def.cat === 'flower_bed') {
       const flowerArea = items.filter(i => DreamCatalog.ITEMS[i.id]?.cat === 'flower_bed')
         .reduce((s, i) => s + DreamCatalog.areaOf(i), 0);
-      return flowerArea >= 12;
+      return flowerArea === 12;
     }
     if (ses.levelNum === 2 && def.cat === 'flower_bed') {
       return items.filter(i => DreamCatalog.ITEMS[i.id]?.cat === 'flower_bed').length >= 2;
@@ -206,8 +298,8 @@ const DreamMissions = {
     const b = DreamGardenWorld.getStats(ses.garden);
     if (ses.levelNum === 1) {
       const fa = items.filter(i => DreamCatalog.ITEMS[i.id]?.cat === 'flower_bed').reduce((s, i) => s + DreamCatalog.areaOf(i), 0);
-      if (fa >= 12 && !ses.remSolved) return `🌺 ${fa} m² planted! Now enter remaining open grass: ${b.totalArea} − ${b.occupiedArea} = ? m²!`;
-      if (fa < 12) return `🌱 Nice! ${12 - fa} m² more flower beds needed to reach 12 m²!`;
+      if (fa === 12 && !ses.remSolved) return `🌺 Exact 12 m² planted! Now enter remaining open grass: ${b.totalArea} − ${b.occupiedArea} = ? m²!`;
+      if (fa < 12) return `🌱 Nice! Plant exact ${12 - fa} m² more flower beds to reach 12 m²!`;
     }
     if (ses.levelNum === 2) {
       const beds = items.filter(i => DreamCatalog.ITEMS[i.id]?.cat === 'flower_bed').length;
@@ -251,13 +343,19 @@ const DreamMissions = {
       .filter(i => DreamCatalog.ITEMS[i.id]?.cat === 'flower_bed')
       .reduce((s, i) => s + DreamCatalog.areaOf(i), 0);
     const done = (DreamWorld.state.completedLevels || []).includes(1) && ses.remSolved;
+    const remNeed = 12 - flowerArea;
+    const pickBtn = remNeed === 12
+      ? `<button class="dg-btn-gold dg-btn-sm" style="width:100%;" onclick="DreamMissions.pickTool('flower_bed_grand')">🌺 Select Grand Bed (12 m²)</button>`
+      : remNeed === 6
+        ? `<button class="dg-btn-gold dg-btn-sm" style="width:100%;" onclick="DreamMissions.pickTool('flower_bed_large')">🌸 Select Large Bed (6 m²)</button>`
+        : `<button class="dg-btn-gold dg-btn-sm" style="width:100%;" onclick="DreamMissions.pickTool('flower_bed_small')">🌷 Select Flower Bed (4 m²)</button>`;
 
     return `
       <p class="dg-sign-story">"🌻 Welcome, Garden Designer! Your first mission is to create an 8 m × 6 m garden!"</p>
       <div class="dg-sign-tasks">
         <div class="dg-task-chip ${dimsOk ? 'done' : ''}">${dimsOk ? '✅' : '1.'} Grow lawn to 8 m × 6 m (${b.length}×${b.breadth})</div>
         <div class="dg-task-chip ${ses.areaSolved ? 'done' : ''}">${ses.areaSolved ? '✅' : '2.'} Total grass area = 8 × 6 (m²)</div>
-        <div class="dg-task-chip ${flowerArea >= 12 ? 'done' : ''}">${flowerArea >= 12 ? '✅' : '3.'} Plant Flower Beds = 12 m² (${flowerArea} m² / 12 m²)</div>
+        <div class="dg-task-chip ${flowerArea === 12 ? 'done' : ''}">${flowerArea === 12 ? '✅' : '3.'} Plant Flower Beds = 12 m² (${flowerArea} m² / 12 m²)</div>
         <div class="dg-task-chip ${ses.remSolved ? 'done' : ''}">${ses.remSolved ? '✅' : '4.'} Remaining grass space (m²)</div>
       </div>
       ${!dimsOk ? `
@@ -271,12 +369,12 @@ const DreamMissions = {
             <button class="dg-btn-cream dg-btn-sm" onclick="DreamMissions.hint(1,'a')">💡</button>
           </div>
         </div>
-      ` : flowerArea < 12 ? `
+      ` : flowerArea !== 12 ? `
         <div class="dg-sign-prompt">
-          <strong>Cover 12 m² of your 48 m² lawn with flowers</strong> (leaving 36 m² grass):<br>
-          Drag or tap the highlighted beds below — <strong>1 Grand Bed (12 m²)</strong>, <strong>2 Large (6 m²)</strong>, or <strong>3 Small (4 m²)</strong>!
+          <strong>Plant exact ${flowerArea === 0 ? '12 m²' : `${remNeed} m² more`} in Flower Beds:</strong><br>
+          Drag or tap highlighted beds below (${flowerArea === 0 ? '<strong>1 Grand (12m²)</strong>, <strong>2 Large (6m²)</strong>, or <strong>3 Small (4m²)</strong>' : `remaining: <strong>${remNeed} m²</strong>`})!
           <div style="margin-top:6px;">
-            <button class="dg-btn-gold dg-btn-sm" style="width:100%;" onclick="DreamMissions.pickTool('flower_bed_grand')">🌺 Select Grand Bed (12 m²)</button>
+            ${flowerArea < 12 ? pickBtn : ''}
           </div>
         </div>
       ` : !ses.remSolved ? `
