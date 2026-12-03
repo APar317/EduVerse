@@ -448,6 +448,20 @@ const DreamWorld = {
   },
 
   selectTool(id) {
+    if (id && this.mode === 'mission') {
+      const def = DreamCatalog.ITEMS[id];
+      if (def) {
+        const mv = DreamMissions.validatePlacement(id, def.w, def.h);
+        if (!mv.ok) {
+          DreamRewards.playError();
+          this.activeToolId = null;
+          this.setSpeech('error', mv.reason);
+          this.renderMascot();
+          this.renderBottomDock();
+          return;
+        }
+      }
+    }
     this.activeToolId = (this.activeToolId === id) ? null : id;
     this.pendingRotate = false;
     this.renderBottomDock();
@@ -553,6 +567,17 @@ const DreamWorld = {
     const g = this.getGarden();
     const w = (this.pendingRotate && def.rotatable) ? def.h : def.w;
     const h = (this.pendingRotate && def.rotatable) ? def.w : def.h;
+    if (this.mode === 'mission') {
+      const mv = DreamMissions.validatePlacement(id, w, h);
+      if (!mv.ok) {
+        DreamRewards.playError();
+        this.activeToolId = null;
+        this.setSpeech('error', mv.reason);
+        this.renderMascot();
+        this.renderBottomDock();
+        return;
+      }
+    }
     if (smartSnap) {
       const snapped = DreamGardenWorld.snapPlacement(g, gx, gy, w, h, true);
       gx = snapped.gx;
