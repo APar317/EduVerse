@@ -301,8 +301,13 @@ const DreamGardenWorld = {
     const g = DreamWorld.getGarden();
     const raw = this.toGrid(svg, cx, cy);
     const snapped = this.snapPlacement(g, raw.gx, raw.gy, sz.w, sz.h, centerAround, ignoreUid);
-    const ok = this.canPlace(g, snapped.gx, snapped.gy, sz.w, sz.h, ignoreUid).ok;
-    const label = ok ? `${sz.def.icon} ${sz.w}×${sz.h} (${sz.area} m²)` : 'No room';
+    const spaceOk = this.canPlace(g, snapped.gx, snapped.gy, sz.w, sz.h, ignoreUid).ok;
+    const mCheck = (DreamWorld.mode === 'mission' && !ignoreUid)
+      ? DreamMissions.validatePlacement(id, sz.w, sz.h)
+      : { ok: true };
+    const ok = spaceOk && mCheck.ok;
+    const sizeTxt = sz.def.shape === 'triangle' ? `Base ${sz.w}m × H ${sz.h}m` : `${sz.w}×${sz.h} (${sz.area} m²)`;
+    const label = !mCheck.ok ? 'Rule limit!' : !spaceOk ? 'No room' : `${sz.def.icon} ${sizeTxt}`;
     this.hoverPreview = { gx: snapped.gx, gy: snapped.gy, w: sz.w, h: sz.h, valid: ok };
     this.setGhost(snapped.gx, snapped.gy, sz.w, sz.h, ok, label);
     return snapped;
