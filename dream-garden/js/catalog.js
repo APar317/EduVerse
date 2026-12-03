@@ -41,7 +41,7 @@ const DreamCatalog = {
     return DreamGeometry.rectangleArea(item.w, item.h);
   },
 
-  renderPlacedSVG(item, cs, isSelected, showTriGuides) {
+  renderPlacedSVG(item, cs, isSelected, showTriGuides, triExtra = {}) {
     const def = this.ITEMS[item.id];
     if (!def) return '';
     const x = item.x * cs, y = item.y * cs, w = item.w * cs, h = item.h * cs, pad = 3;
@@ -64,15 +64,29 @@ const DreamCatalog = {
       `;
     } else if (item.id === 'flower_bed_tri') {
       const pts = `${x + pad},${y + h - pad} ${x + w - pad},${y + h - pad} ${x + w / 2},${y + pad}`;
-      const guides = (isSelected || showTriGuides) ? `
-        <rect x="${x + pad}" y="${y + pad}" width="${w - pad * 2}" height="${h - pad * 2}" fill="rgba(255,255,255,0.22)" stroke="#0284c7" stroke-width="2" stroke-dasharray="5,3" />
-        <line x1="${x + w / 2}" y1="${y + pad}" x2="${x + w / 2}" y2="${y + h - pad}" stroke="#f59e0b" stroke-width="2.6" stroke-dasharray="4,3" />
-        <polyline points="${x + w / 2},${y + h - pad - 10} ${x + w / 2 + 10},${y + h - pad - 10} ${x + w / 2 + 10},${y + h - pad}" fill="none" stroke="#f59e0b" stroke-width="2" />
+      const showG = (isSelected || showTriGuides);
+      const rectBox = showG ? `
+        <rect x="${x + pad}" y="${y + pad}" width="${w - pad * 2}" height="${h - pad * 2}" rx="6" fill="rgba(255,255,255,0.22)" stroke="#fef08a" stroke-width="2.4" stroke-dasharray="6,3" />
+      ` : '';
+      const slant = triExtra && triExtra.triSlant;
+      const triFence = triExtra && triExtra.triFenced;
+      const slantLabels = slant ? `
+        <text x="${x + w * 0.24 - 4}" y="${y + h * 0.48}" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="900" style="paint-order:stroke;stroke:#78350f;stroke-width:3.5px;">${slant}m</text>
+        <text x="${x + w * 0.76 + 4}" y="${y + h * 0.48}" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="900" style="paint-order:stroke;stroke:#78350f;stroke-width:3.5px;">${slant}m</text>
+      ` : '';
+      const frontGuides = showG ? `
+        <line x1="${x + w / 2}" y1="${y + pad + 2}" x2="${x + w / 2}" y2="${y + h - pad}" stroke="#fde047" stroke-width="2.4" stroke-dasharray="5,3" />
+        <polyline points="${x + w / 2},${y + h - pad - 11} ${x + w / 2 + 11},${y + h - pad - 11} ${x + w / 2 + 11},${y + h - pad}" fill="none" stroke="#fde047" stroke-width="2" />
+        <text x="${x + w / 2 + 16}" y="${y + h * 0.46}" fill="#fef08a" font-size="11" font-weight="900" style="paint-order:stroke;stroke:#831843;stroke-width:3px;">H=${item.h}m</text>
+        <text x="${x + w / 2}" y="${y + h - pad - 5}" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="900" style="paint-order:stroke;stroke:#831843;stroke-width:3px;">Base = ${item.w}m</text>
+        ${slantLabels}
       ` : '';
       body = `
-        ${guides}
-        <polygon points="${pts}" fill="#9d174d" stroke="#fbcfe8" stroke-width="3" stroke-linejoin="round" />
-        <text class="dg-bloom" x="${x + w / 2}" y="${y + h * 0.68}" text-anchor="middle" font-size="${Math.max(16, cs * 0.48)}">🌷🌸</text>
+        ${rectBox}
+        <polygon points="${pts}" fill="rgba(157, 23, 77, 0.88)" stroke="${triFence ? '#92400e' : '#fbcfe8'}" stroke-width="${triFence ? 6 : 3}" stroke-linejoin="round" />
+        ${triFence ? `<polygon points="${pts}" fill="none" stroke="#fde68a" stroke-width="2" stroke-dasharray="4,10" stroke-linejoin="round" />` : ''}
+        <text class="dg-bloom" x="${x + w / 2}" y="${y + h * 0.62}" text-anchor="middle" font-size="${Math.max(16, cs * 0.46)}">🌷🌸</text>
+        ${frontGuides}
       `;
     } else if (item.id === 'pond' || item.id === 'lotus_pond') {
       const lotus = item.id === 'lotus_pond';
@@ -126,7 +140,7 @@ const DreamCatalog = {
 
     const halo = isSelected ? `
       <rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" rx="9"
-        fill="rgba(253, 224, 71, 0.25)" stroke="#fef08a" stroke-width="3.5" class="dg-cell-glow" />
+        fill="${def.shape === 'triangle' ? 'none' : 'rgba(253, 224, 71, 0.25)'}" stroke="#fef08a" stroke-width="3.5" class="dg-cell-glow" />
     ` : '';
 
     return `
