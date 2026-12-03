@@ -39,10 +39,16 @@ const DreamMissions = {
         ...base,
         garden: { length: 5, breadth: 5, items: [] },
         areaSolved: false,
-        speech: { mood: 'normal', text: '🌸 A square has 4 equal sides! Pick a side size and calculate its space.' }
+        fenceBuilt: false,
+        speech: { mood: 'normal', text: '🌸 A square has 4 equal sides! Pick a side size and calculate its grass Area.' }
       };
     }
     if (levelNum === 3) {
+      const variants = [
+        { b: 6, h: 4, slant: 5 },
+        { b: 8, h: 3, slant: 5 }
+      ];
+      const pick = variants[Math.floor(Math.random() * variants.length)];
       return {
         ...base,
         garden: {
@@ -52,8 +58,12 @@ const DreamMissions = {
             { uid: 'm3_b', id: 'bench', x: 6, y: 0, w: 2, h: 1 }
           ]
         },
+        triTargetB: pick.b,
+        triTargetH: pick.h,
+        triSlant: pick.slant,
         triSolved: false,
-        speech: { mood: 'normal', text: '🔺 Plant a Triangular Bed from the bottom shelf and peek inside the dashed rectangle!' }
+        triPeriSolved: false,
+        speech: { mood: 'normal', text: `🔺 Plant the Triangular Bed, then grow it to Base = ${pick.b} m × Height = ${pick.h} m!` }
       };
     }
     if (levelNum === 4) {
@@ -202,11 +212,14 @@ const DreamMissions = {
     if (ses.levelNum === 2) {
       const beds = items.filter(i => DreamCatalog.ITEMS[i.id]?.cat === 'flower_bed').length;
       if (beds === 1) return `🌷 1/2 beds planted! Place 1 more flower bed on the square lawn!`;
-      if (beds >= 2) return `🌸 2/2 beds planted! Click "Bloom Garden & Finish!" on the signboard!`;
+      if (beds >= 2 && !ses.fenceBuilt) return `🪵 2/2 beds planted! Now calculate Perimeter (4 × ${ses.garden.length}) to build the wooden fence!`;
     }
     if (ses.levelNum === 3 && items.some(i => i.id === 'flower_bed_tri')) {
       const tri = items.find(i => i.id === 'flower_bed_tri');
-      return `🔺 Base = ${tri.w} m, Height = ${tri.h} m! Now enter ½ × ${tri.w} × ${tri.h} on the signboard!`;
+      const sizedOk = (tri.w === ses.triTargetB && tri.h === ses.triTargetH);
+      if (!sizedOk) return `🔺 Triangular Bed planted! Now resize it to Base = ${ses.triTargetB} m, Height = ${ses.triTargetH} m!`;
+      if (!ses.triSolved) return `🔺 Perfect ${tri.w}×${tri.h} Triangle! Enter Area = ½ × ${tri.w} × ${tri.h} on the signboard!`;
+      if (!ses.triPeriSolved) return `🪵 Now enter the Triangle Edging Perimeter (${ses.triSlant} + ${ses.triSlant} + ${tri.w})!`;
     }
     if (ses.levelNum === 5) {
       if (b.remainingArea < 20) return `⚠️ Only ${b.remainingArea} m² open grass left (need ≥ 20 m²)! Click an extra item & tap 🗑 Remove!`;
@@ -216,7 +229,7 @@ const DreamMissions = {
       if (!items.some(i => i.id === 'path' || i.id === 'path_tile')) missing.push('🪨 Path');
       const fbArea = items.filter(i => DreamCatalog.ITEMS[i.id]?.cat === 'flower_bed').reduce((s, i) => s + DreamCatalog.areaOf(i), 0);
       if (fbArea < 18) missing.push(`🌸 ${18 - fbArea} m² more Flower Beds`);
-      if (missing.length === 0) return `🎉 All park items placed! Now solve Remaining Grass (70 − ${b.occupiedArea}) & Fence Perimeter on the signboard!`;
+      if (missing.length === 0) return `🎉 All park items placed! Now solve Free Grass (70 − ${b.occupiedArea}) & Fence Perimeter on the signboard!`;
       return `✨ Great! Next up, place: ${missing.join(' & ')}!`;
     }
     return null;
@@ -320,14 +333,16 @@ const DreamMissions = {
 
   l2HTML(ses, b) {
     const beds = ses.garden.items.filter(i => DreamCatalog.ITEMS[i.id]?.cat === 'flower_bed').length;
-    const done = (DreamWorld.state.completedLevels || []).includes(2) && ses.areaSolved && beds >= 2;
     const exp = DreamGeometry.squareArea(b.length);
+    const expP = DreamGeometry.squarePerimeter(b.length);
+    const done = (DreamWorld.state.completedLevels || []).includes(2) && ses.areaSolved && beds >= 2 && ses.fenceBuilt;
     return `
-      <p class="dg-sign-story">"🌸 Let’s design a balanced square flower garden!"</p>
+      <p class="dg-sign-story">"🌸 Design a square flower garden: find its Area &amp; wooden Fence Perimeter!"</p>
       <div class="dg-sign-tasks">
-        <div class="dg-task-chip done">✅ Square: ${b.length} m × ${b.breadth} m</div>
-        <div class="dg-task-chip ${ses.areaSolved ? 'done' : ''}">${ses.areaSolved ? '✅' : '2.'} Square Area = Side × Side (${exp} m²)</div>
+        <div class="dg-task-chip done">✅ Square Side = ${b.length} m (${b.length}×${b.breadth})</div>
+        <div class="dg-task-chip ${ses.areaSolved ? 'done' : ''}">${ses.areaSolved ? `✅ Square Area = ${exp} m²` : '2. Find Square Area (Side × Side)'}</div>
         <div class="dg-task-chip ${beds >= 2 ? 'done' : ''}">${beds >= 2 ? '✅' : '3.'} Plant 2 Flower Beds (${beds}/2 beds)</div>
+        <div class="dg-task-chip ${ses.fenceBuilt ? 'done' : ''}">${ses.fenceBuilt ? `✅ Square Fence = ${expP} m` : '4. Fence Perimeter (4 × Side)'}</div>
       </div>
       ${!ses.areaSolved ? `
         <div class="dg-sign-prompt">
@@ -348,15 +363,25 @@ const DreamMissions = {
             <button class="dg-btn-gold dg-btn-sm" style="width:100%;" onclick="DreamMissions.pickTool('flower_bed_small')">🌷 Pick Flower Bed (2×2)</button>
           </div>
         </div>
-      ` : !done ? `
-        <button class="dg-btn-gold dg-btn-sm" style="width:100%;" onclick="DreamMissions.finishLevel(2)">🌸 Bloom Garden &amp; Finish!</button>
-      ` : this.nextBtnHTML(2, true)}
+      ` : !ses.fenceBuilt ? `
+        <div class="dg-sign-prompt">
+          <strong>Build border fence around your ${b.length} m square!</strong><br>
+          Perimeter = 4 × Side (or ${b.length} + ${b.length} + ${b.length} + ${b.length})
+          <div class="dg-inline-form">
+            <input type="number" id="dgAns" class="dg-wood-input" placeholder="m" step="any" onkeydown="if(event.key==='Enter')DreamMissions.checkL2Peri(${expP})">
+            <button class="dg-btn-gold dg-btn-sm" onclick="DreamMissions.checkL2Peri(${expP})">Fence &amp; Finish! 🪵</button>
+            <button class="dg-btn-cream dg-btn-sm" onclick="DreamMissions.hint(2,'p')">💡</button>
+          </div>
+        </div>
+      ` : this.nextBtnHTML(2, done)}
     `;
   },
 
   setL2(s) {
     this.session.garden = { length: s, breadth: s, items: [] };
     this.session.areaSolved = false;
+    this.session.fenceBuilt = false;
+    this.session.fencedEdges = [];
     this.session.speech = { mood: 'normal', text: `Square set to ${s} m × ${s} m! Why Side × Side? Both Length & Breadth are ${s} m!` };
     DreamRewards.playPlace();
     DreamWorld.refreshWorld();
@@ -376,36 +401,92 @@ const DreamMissions = {
     DreamWorld.refreshWorld();
   },
 
+  checkL2Peri(expP) {
+    const v = Number(document.getElementById('dgAns')?.value);
+    const s = this.session.garden.length;
+    if (DreamGeometry.nearlyEqual(v, expP)) {
+      this.session.fenceBuilt = true;
+      this.session.fencedEdges = ['top', 'right', 'bottom', 'left'];
+      this.finishLevel(2);
+    } else {
+      this.session.mistakes++;
+      DreamRewards.playError();
+      this.session.speech = {
+        mood: 'error',
+        text: `Walk around all 4 equal ${s} m sides: 4 × ${s} m = ${s} + ${s} + ${s} + ${s}!`
+      };
+      DreamWorld.refreshWorld();
+    }
+  },
+
   l3HTML(ses) {
     const tri = ses.garden.items.find(i => i.id === 'flower_bed_tri');
-    const exp = tri ? DreamGeometry.triangleArea(tri.w, tri.h) : 0;
+    const tB = ses.triTargetB || 6;
+    const tH = ses.triTargetH || 4;
+    const slant = ses.triSlant || 5;
+    const sizedOk = !!(tri && tri.w === tB && tri.h === tH);
+    const expArea = tri ? DreamGeometry.triangleArea(tri.w, tri.h) : 0;
+    const expPeri = tB + slant + slant;
+
     return `
-      <p class="dg-sign-story">"🔺 Plant a colorful triangular flower bed and discover its half-rectangle secret!"</p>
+      <p class="dg-sign-story">"🔺 Design a custom ${tB} m × ${tH} m Triangular Bed — find its Area &amp; wooden Edging Perimeter!"</p>
       <div class="dg-sign-tasks">
-        <div class="dg-task-chip ${tri ? 'done' : ''}">${tri ? '✅' : '1.'} Place Triangular Bed (🔺)</div>
-        <div class="dg-task-chip ${ses.triSolved ? 'done' : ''}">${ses.triSolved ? '✅' : '2.'} Find Area (½ × Base × Height)</div>
+        <div class="dg-task-chip ${sizedOk ? 'done' : ''}">${sizedOk ? `✅ Triangle Ready (${tB}m × ${tH}m)` : tri ? `1. Resize Bed to ${tB}m × ${tH}m (now ${tri.w}×${tri.h})` : `1. Place & Size Bed (${tB}m × ${tH}m)`}</div>
+        <div class="dg-task-chip ${ses.triSolved ? 'done' : ''}">${ses.triSolved ? `✅ Triangle Area = ${expArea} m²` : '2. Find Area (½ × Base × Height)'}</div>
+        <div class="dg-task-chip ${ses.triPeriSolved ? 'done' : ''}">${ses.triPeriSolved ? `✅ Triangle Fence = ${expPeri} m` : '3. Find Triangle Perimeter (m)'}</div>
       </div>
       ${!tri ? `
         <button class="dg-btn-gold dg-btn-sm" style="width:100%;" onclick="DreamWorld.quickPlace('flower_bed_tri')">🔺 Place Triangular Bed</button>
+      ` : !sizedOk ? `
+        <div class="dg-sign-prompt">
+          <strong>Expand triangle to Base = ${tB} m, Height = ${tH} m!</strong><br>
+          Use B &amp; H inputs on the right card or click below:
+          <div style="margin-top:6px;">
+            <button class="dg-btn-gold dg-btn-sm" style="width:100%;" onclick="DreamMissions.resizeM3Target()">📐 Resize to ${tB}m × ${tH}m</button>
+          </div>
+        </div>
       ` : !ses.triSolved ? `
         <div class="dg-sign-prompt">
-          <strong>Base = ${tri.w} m, 90° Height = ${tri.h} m</strong><br>
-          The triangle fills half of the ${tri.w}×${tri.h} dashed box.
+          <strong>Base = ${tri.w} m, Height = ${tri.h} m</strong><br>
+          Triangle fills half of the ${tri.w}×${tri.h} dashed box!
           <div class="dg-inline-form">
-            <input type="number" id="dgAns" class="dg-wood-input" placeholder="m²" step="any" onkeydown="if(event.key==='Enter')DreamMissions.checkL3(${exp}, ${tri.w * tri.h})">
-            <button class="dg-btn-sm" onclick="DreamMissions.checkL3(${exp}, ${tri.w * tri.h})">Finish!</button>
+            <input type="number" id="dgAns" class="dg-wood-input" placeholder="Area m²" step="any" onkeydown="if(event.key==='Enter')DreamMissions.checkL3Area(${expArea}, ${tri.w * tri.h})">
+            <button class="dg-btn-sm" onclick="DreamMissions.checkL3Area(${expArea}, ${tri.w * tri.h})">Check</button>
             <button class="dg-btn-cream dg-btn-sm" onclick="DreamMissions.hint(3,'t')">💡</button>
+          </div>
+        </div>
+      ` : !ses.triPeriSolved ? `
+        <div class="dg-sign-prompt">
+          <strong>Now edge the 3 sides with wood!</strong><br>
+          Sides: <strong>${slant} m</strong> + <strong>${slant} m</strong> + Base <strong>${tB} m</strong>
+          <div class="dg-inline-form">
+            <input type="number" id="dgAns" class="dg-wood-input" placeholder="Fence m" step="any" onkeydown="if(event.key==='Enter')DreamMissions.checkL3Peri(${expPeri})">
+            <button class="dg-btn-gold dg-btn-sm" onclick="DreamMissions.checkL3Peri(${expPeri})">Fence &amp; Finish! 🪵</button>
+            <button class="dg-btn-cream dg-btn-sm" onclick="DreamMissions.hint(3,'p')">💡</button>
           </div>
         </div>
       ` : this.nextBtnHTML(3, true)}
     `;
   },
 
-  checkL3(exp, fullRect) {
+  resizeM3Target() {
+    const ses = this.session;
+    const tri = ses?.garden.items.find(i => i.id === 'flower_bed_tri');
+    if (!tri) return;
+    DreamWorld.resizeTri(tri.uid, ses.triTargetB, ses.triTargetH);
+  },
+
+  checkL3Area(exp, fullRect) {
     const v = Number(document.getElementById('dgAns')?.value);
+    const tri = this.session.garden.items.find(i => i.id === 'flower_bed_tri');
     if (DreamGeometry.nearlyEqual(v, exp)) {
       this.session.triSolved = true;
-      this.finishLevel(3);
+      DreamRewards.playCoin();
+      this.session.speech = {
+        mood: 'normal',
+        text: `🎉 Half of ${fullRect} = ${exp} m²! Now look at the 3 triangle sides (${this.session.triSlant}m, ${this.session.triSlant}m, ${tri ? tri.w : this.session.triTargetB}m) to find Perimeter!`
+      };
+      DreamWorld.refreshWorld();
     } else {
       this.session.mistakes++;
       DreamRewards.playError();
@@ -413,6 +494,24 @@ const DreamMissions = {
         ? `${fullRect} m² is the WHOLE dashed rectangle! Divide by 2 because the triangle covers half of it!`
         : `Use ½ × Base × Height!`;
       this.session.speech = { mood: 'error', text: txt };
+      DreamWorld.refreshWorld();
+    }
+  },
+
+  checkL3Peri(expPeri) {
+    const v = Number(document.getElementById('dgAns')?.value);
+    const slant = this.session.triSlant || 5;
+    const tB = this.session.triTargetB || 6;
+    if (DreamGeometry.nearlyEqual(v, expPeri)) {
+      this.session.triPeriSolved = true;
+      this.finishLevel(3);
+    } else {
+      this.session.mistakes++;
+      DreamRewards.playError();
+      this.session.speech = {
+        mood: 'error',
+        text: `Add all 3 outer sides of the triangle: ${slant} + ${slant} + ${tB}!`
+      };
       DreamWorld.refreshWorld();
     }
   },
@@ -510,7 +609,7 @@ const DreamMissions = {
         <button class="dg-req-btn ${fbArea >= 18 ? 'done' : ''}" onclick="${fbArea >= 18 ? '' : "DreamMissions.pickTool('flower_bed_large')"}">${fbArea >= 18 ? '✅' : '🌸'} Beds ${fbArea}/18m²</button>
       </div>
       <div class="dg-sign-tasks" style="margin-bottom:6px;">
-        <div class="dg-task-chip ${lawnOk ? 'done' : ''}">${lawnOk ? '✅' : '⚠️'} Keep ≥ 20 m² free grass (${b.remainingArea} m² free)</div>
+        <div class="dg-task-chip ${lawnOk ? 'done' : ''}">${lawnOk ? '✅' : '⚠️'} Keep ≥ 20 m² free grass ${ready && !ses.fenceBuilt ? '(goal met!)' : `(${b.remainingArea} m² free)`}</div>
       </div>
       ${!lawnOk ? `
         <div class="dg-sign-prompt" style="border-color:#e11d48;">
@@ -556,7 +655,7 @@ const DreamMissions = {
       DreamRewards.playError();
       this.session.speech = {
         mood: 'error',
-        text: !okR ? `Check Free Grass: 70 m² − ${70 - expRem} m² planted = ${expRem} m²!` : `Check Fence Perimeter: 2 × (10 + 7) = 34 m!`
+        text: !okR ? `Try subtracting planted space from 70 m²: 70 − ${70 - expRem}!` : `Walk around all 4 edges: 2 × (10 + 7)!`
       };
       DreamWorld.refreshWorld();
     }
@@ -564,11 +663,14 @@ const DreamMissions = {
 
   hint(lvl, k) {
     const b = this.session ? DreamGardenWorld.getStats(this.session.garden) : null;
+    const ses = this.session;
     const map = {
       '1_a': 'Count 6 rows of 8 grass squares: 8 × 6!',
       '1_r': `Subtract planted squares from 48 m²: 48 − ${b ? b.occupiedArea : 12}!`,
-      '2_a': `Both sides are ${this.session.garden.length} m — multiply ${this.session.garden.length} × ${this.session.garden.length}!`,
+      '2_a': `Both sides are ${ses.garden.length} m — multiply ${ses.garden.length} × ${ses.garden.length}!`,
+      '2_p': `All 4 sides of the square are ${ses.garden.length} m — add 4 × ${ses.garden.length}!`,
       '3_t': 'Multiply Base × Height first, then halve it (÷ 2)!',
+      '3_p': `Add the 3 outer sides of the triangle: ${ses.triSlant || 5} + ${ses.triSlant || 5} + ${ses.triTargetB || 6}!`,
       '5_a': `Free Grass = 70 − ${b ? b.occupiedArea : 0} m², Perimeter = 2 × (10 + 7)!`
     };
     this.session.speech = { mood: 'hint', text: '💡 ' + (map[`${lvl}_${k}`] || 'Look at the grass squares!') };
