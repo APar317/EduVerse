@@ -40,10 +40,10 @@ const DreamGardenWorld = {
     return { ok: true };
   },
 
-  findSpot(garden, w, h) {
+  findSpot(garden, w, h, ignoreUid = null) {
     for (let y = 0; y <= garden.breadth - h; y++) {
       for (let x = 0; x <= garden.length - w; x++) {
-        if (this.canPlace(garden, x, y, w, h).ok) return { x, y };
+        if (this.canPlace(garden, x, y, w, h, ignoreUid).ok) return { x, y };
       }
     }
     return null;
@@ -107,6 +107,7 @@ const DreamGardenWorld = {
       highlightEdge = null,
       highlightEmptyGrass = false,
       showTriGuides = false,
+      triExtra = {},
       celebrationBlooms = false
     } = opts;
 
@@ -134,7 +135,7 @@ const DreamGardenWorld = {
     // 2. Highlighted squares (Contextual Object Area OR Remaining Open Lawn OR Celebration Blooms)
     let overlaySvg = '';
     const selItem = (garden.items || []).find(i => i.uid === selectedUid);
-    if (selItem) {
+    if (selItem && DreamCatalog.ITEMS[selItem.id]?.shape !== 'triangle') {
       for (let r = 0; r < selItem.h; r++) {
         for (let c = 0; c < selItem.w; c++) {
           overlaySvg += `
@@ -163,7 +164,7 @@ const DreamGardenWorld = {
 
     // 3. Placed Objects
     const itemsGroup = `<g transform="translate(${this.PAD_L}, ${this.PAD_T})">
-      ${(garden.items || []).map(it => DreamCatalog.renderPlacedSVG(it, cs, it.uid === selectedUid, showTriGuides)).join('')}
+      ${(garden.items || []).map(it => DreamCatalog.renderPlacedSVG(it, cs, it.uid === selectedUid, showTriGuides, triExtra)).join('')}
     </g>`;
 
     // 4. Persistent Drag / Hover Ghost Group (updated in-place without rebuilding SVG!)
