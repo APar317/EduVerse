@@ -343,14 +343,23 @@ const DreamWorld = {
     const slot = document.getElementById('dgBottomDockSlot');
     if (!slot) return;
     const allIds = Object.keys(DreamCatalog.ITEMS);
+    const neededList = (this.mode === 'mission') ? DreamMissions.getNeededToolIds() : [];
+    const neededSet = new Set(neededList);
+
     const unlocked = allIds.filter(id => DreamCatalog.isUnlocked(id, this.state));
+    // Float mission-needed items to the left front of the dock so kids see them immediately!
+    unlocked.sort((a, b) => {
+      const aN = neededSet.has(a) ? 0 : 1;
+      const bN = neededSet.has(b) ? 0 : 1;
+      return aN - bN;
+    });
     const locked = allIds.filter(id => !DreamCatalog.isUnlocked(id, this.state));
 
     if (this.dockCollapsed) {
       slot.innerHTML = `
         <div class="dg-bottom-dock" style="padding:5px 12px;">
           <div class="dg-dock-topbar" style="margin:0;">
-            <span class="dg-dock-title">🧰 Garden Inventory (${unlocked.length} ready)</span>
+            <span class="dg-dock-title">🧰 Garden Inventory (${unlocked.length} ready${neededSet.size ? ` • ✨ ${neededSet.size} needed` : ''})</span>
             <button class="dg-btn-wood dg-btn-sm" onclick="DreamWorld.toggleDock()">▲ Open Items</button>
           </div>
         </div>
@@ -358,12 +367,19 @@ const DreamWorld = {
       return;
     }
 
+    const activeDef = this.activeToolId ? DreamCatalog.ITEMS[this.activeToolId] : null;
+    const topHint = activeDef
+      ? `<span style="color:#15803d;">🎯 Holding ${activeDef.icon} ${activeDef.name} — Click or drag onto grass!</span>`
+      : neededSet.size > 0
+        ? `<span style="color:#15803d;">✨ Pick a glowing <strong>Need</strong> card below &amp; drag/tap onto grass!</span>`
+        : '<span style="font-weight:600; font-size:0.75rem; color:#78350f;">Drag onto grass or tap item then tap grass</span>';
+
     slot.innerHTML = `
       <div class="dg-bottom-dock">
         <div class="dg-dock-topbar">
           <span class="dg-dock-title">
             🧰 Garden Inventory
-            ${this.activeToolId ? `<span style="color:#15803d;">(Tap grass to place ${DreamCatalog.ITEMS[this.activeToolId].name})</span>` : '<span style="font-weight:600; font-size:0.75rem; color:#78350f;">Drag onto grass or tap item then tap grass</span>'}
+            ${topHint}
           </span>
           <div style="display:flex; gap:6px; align-items:center;">
             ${this.activeToolId && DreamCatalog.ITEMS[this.activeToolId]?.rotatable ? `<button class="dg-btn-gold dg-btn-sm" onclick="DreamWorld.toggleRotateNext()">↻ Rotate</button>` : ''}
@@ -376,17 +392,19 @@ const DreamWorld = {
           ${unlocked.map(id => {
             const it = DreamCatalog.ITEMS[id];
             const active = this.activeToolId === id;
+            const isNeeded = neededSet.has(id);
             const area = it.shape === 'triangle' ? DreamGeometry.triangleArea(it.w, it.h) : DreamGeometry.rectangleArea(it.w, it.h);
             const wShow = (active && this.pendingRotate && it.rotatable) ? it.h : it.w;
             const hShow = (active && this.pendingRotate && it.rotatable) ? it.w : it.h;
             return `
-              <div class="dg-inv-card ${active ? 'active' : ''}" draggable="true"
+              <div class="dg-inv-card ${active ? 'active' : ''} ${isNeeded ? 'needed' : ''}" draggable="true"
                 ondragstart="DreamWorld.onInvDragStart(event, '${id}')"
                 ondragend="DreamWorld.onInvDragEnd()"
                 ontouchstart="DreamWorld.onInvTouchStart(event, '${id}')"
                 ontouchmove="DreamWorld.onInvTouchMove(event)"
                 ontouchend="DreamWorld.onInvTouchEnd(event)"
                 onclick="DreamWorld.selectTool('${id}')">
+                ${isNeeded ? '<span class="dg-need-pill">✨ Need</span>' : ''}
                 <span class="ico">${it.icon}</span>
                 <span class="nm">${it.name}</span>
                 <span class="dim">${wShow}m × ${hShow}m • ${area}m²</span>
@@ -545,7 +563,16 @@ const DreamWorld = {
     this.selectedUid = uid;
     this.showContextMath = true;
     const area = DreamCatalog.areaOf({ id, w, h });
-    this.setSpeech('normal', `🌱 Planted ${def.name}! Look — it glows over ${area} square metres (${w}×${h})!`);
+    let msg = `🌱 Planted ${def.name}! Look — it glows over ${area} square metres (${w}×${h})!`;
+    if (this.mode === 'mission') {
+      if (DreamMissions.isItemQuotaSatisfied(id)) {
+        this.activeToolId = null;
+        this.pendingRotate = false;
+      }
+      const nextHint = DreamMissions.nextStepSpeechAfterPlace();
+      if (nextHint) msg = nextHint;
+    }
+    this.setSpeech('normal', msg);
     DreamRewards.playPlace();
 
     if (this.mode === 'creative') {
@@ -553,6 +580,8 @@ const DreamWorld = {
       DreamStorage.save(this.state);
     }
     this.refreshWorld();
+    const ansInput = document.getElementById('dgAns') || document.getElementById('dgAnsRem');
+    if (ansInput && window.innerWidth >= 768) ansInput.focus();
   },
 
   moveObject(uid, nx, ny) {
@@ -621,6 +650,10 @@ const DreamWorld = {
     this.selectedUid = null;
     this.showContextMath = false;
     DreamRewards.playRemove();
+    if (this.mode === 'mission') {
+      const nextHint = DreamMissions.nextStepSpeechAfterPlace();
+      if (nextHint) this.setSpeech('normal', nextHint);
+    }
     if (this.mode === 'creative') DreamStorage.save(this.state);
     this.refreshWorld();
   },
@@ -628,8 +661,16 @@ const DreamWorld = {
   onFenceClicked(edge) {
     if (this.mode === 'mission' && DreamMissions.session?.levelNum === 4) {
       DreamMissions.session.highlightEdge = edge;
+      const g = this.getGarden();
+      const sideLen = (edge === 'top' || edge === 'bottom') ? g.length : g.breadth;
+      const labelMap = { top: 'Top', bottom: 'Bottom', left: 'Left', right: 'Right' };
+      DreamMissions.session.speech = {
+        mood: 'normal',
+        text: `🪵 ${labelMap[edge] || edge} boundary = ${sideLen} m! Walk all 4 sides: ${g.length} + ${g.breadth} + ${g.length} + ${g.breadth}.`
+      };
       DreamRewards.playFence();
       this.refreshLawn();
+      this.renderMascot();
       return true;
     }
     return false;
