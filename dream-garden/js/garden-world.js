@@ -215,7 +215,7 @@ const DreamGardenWorld = {
         ondragleave="DreamGardenWorld.onDragLeave(event)"
         ondrop="DreamGardenWorld.onDrop(event)">
         <svg id="dgWorldSVG" class="dg-world-svg" width="${dispW}" height="${dispH}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg"
-          style="width:${dispW}px; max-width:100%; height:auto;">
+          style="${this.zoom === 1 ? `aspect-ratio:${svgW}/${svgH};` : `width:${dispW}px; max-height:none;`}">
           <!-- Soft Soil Cushion Frame -->
           <rect x="${this.PAD_L - 8}" y="${this.PAD_T - 8}" width="${wPx + 16}" height="${hPx + 16}"
             rx="14" fill="${theme.frame}" stroke="#451a03" stroke-width="3" />
