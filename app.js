@@ -454,7 +454,7 @@ const app = {
             <h2 class="ch-primary-title">Chapter 6: Perimeter and Area</h2>
             <p class="ch-primary-desc">Ganita Prakash (NCERT Class 6). Visual discovery of boundary fencing vs inner surface tile covering for Rectangles, Squares, and Triangles.</p>
             <div class="ch-primary-footer">
-              <span class="ch-modules-count">3 Modules: Concept 1 Video • Animation • Quizzes</span>
+              <span class="ch-modules-count">4 Modules: Concept Video • Animation • Dream Garden • Quizzes</span>
               <span class="btn-open-ch">Open Chapter &rarr;</span>
             </div>
           </div>
@@ -527,7 +527,7 @@ const app = {
     } else if (moduleName === 'quizzes') {
       const scr = document.getElementById('screenModuleQuiz');
       if (scr) scr.classList.remove('hidden');
-      this.updateBreadcrumb(`Class ${this.activeClass} / Mathematics / Perimeter & Area / Adaptive Quiz`);
+      this.updateBreadcrumb(`Class ${this.activeClass} / Mathematics / Perimeter & Area / Quizzes`);
       if (window.adaptiveQuiz) adaptiveQuiz.init();
     } else if (moduleName === 'garden') {
       if (!this.activeSubject) this.activeSubject = 'Maths';
@@ -681,14 +681,14 @@ const app = {
         </div>
       `;
 
-      // 4. THE 3 MODULES SUBMENU (Concept Video, Animation, Quizzes)
+      // 4. CHAPTER MODULES SUBMENU (Concept Video, Animation, Dream Garden Project, Quizzes)
       html += `
         <div class="sidebar-modules-menu">
           <div class="menu-label">CHAPTER MODULES</div>
           <button class="side-module-btn ${this.activeModule === 'video' ? 'active' : ''}" onclick="app.openModule('video')">
             <span class="mod-num">1</span>
             <span class="icon">▶️</span>
-            <span>Concept 1 Video</span>
+            <span>Concept Video</span>
           </button>
           <button class="side-module-btn ${this.activeModule === 'animation' ? 'active' : ''}" onclick="app.openModule('animation')">
             <span class="mod-num">2</span>
@@ -696,15 +696,15 @@ const app = {
             <span>Animation (Lab)</span>
             <span class="active-pulse-mini"></span>
           </button>
-          <button class="side-module-btn ${this.activeModule === 'quizzes' ? 'active' : ''}" onclick="app.openModule('quizzes')">
+          <button class="side-module-btn ${this.activeModule === 'garden' ? 'active' : ''}" onclick="app.openModule('garden')">
             <span class="mod-num">3</span>
+            <span class="icon">🏡</span>
+            <span>Dream Garden Project</span>
+          </button>
+          <button class="side-module-btn ${this.activeModule === 'quizzes' ? 'active' : ''}" onclick="app.openModule('quizzes')">
+            <span class="mod-num">4</span>
             <span class="icon">📝</span>
             <span>Quizzes</span>
-          </button>
-          <button class="side-module-btn ${this.activeModule === 'garden' ? 'active' : ''}" onclick="app.openModule('garden')">
-            <span class="mod-num">4</span>
-            <span class="icon">🏡</span>
-            <span>Dream Garden Game</span>
           </button>
         </div>
       `;
