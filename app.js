@@ -12,8 +12,9 @@
  */
 
 const app = {
-  studentName: '',
-  studentEmail: '',
+  bypassLoginForTesting: true,
+  studentName: 'apar saran',
+  studentEmail: 'apar@eduverse.org',
   activeClass: 6,
   selectedLoginGrade: 6,
   authMode: 'login', // 'login' or 'register'
@@ -25,20 +26,31 @@ const app = {
   init() {
     this.applySavedTheme();
 
-    // Check if user is logged in for current session
-    const isAuth = sessionStorage.getItem('eduverse_auth');
-    if (isAuth === 'true') {
-      const savedName = sessionStorage.getItem('eduverse_student');
-      const savedEmail = sessionStorage.getItem('eduverse_email');
-      const savedClass = sessionStorage.getItem('eduverse_class');
-      if (savedName) this.studentName = savedName;
-      if (savedEmail) this.studentEmail = savedEmail;
-      if (savedClass) this.activeClass = parseInt(savedClass, 10) || 6;
+    // Direct access mode for testing (skips login page cleanly while keeping profile/API working)
+    if (this.bypassLoginForTesting) {
+      document.body.classList.remove('on-login-view');
+      document.querySelectorAll('.sidebar-logout-btn, .nav-logout-btn').forEach(btn => {
+        btn.style.display = 'none';
+      });
+      this.studentName = sessionStorage.getItem('eduverse_student') || 'apar saran';
+      this.studentEmail = sessionStorage.getItem('eduverse_email') || 'apar@eduverse.org';
+      this.activeClass = parseInt(sessionStorage.getItem('eduverse_class'), 10) || 6;
       this.updateUserProfile();
       this.goToSubjects();
     } else {
-      // Whenever website opens without an active session, always ask for login/registration!
-      this.showLogin();
+      const isAuth = sessionStorage.getItem('eduverse_auth');
+      if (isAuth === 'true') {
+        const savedName = sessionStorage.getItem('eduverse_student');
+        const savedEmail = sessionStorage.getItem('eduverse_email');
+        const savedClass = sessionStorage.getItem('eduverse_class');
+        if (savedName) this.studentName = savedName;
+        if (savedEmail) this.studentEmail = savedEmail;
+        if (savedClass) this.activeClass = parseInt(savedClass, 10) || 6;
+        this.updateUserProfile();
+        this.goToSubjects();
+      } else {
+        this.showLogin();
+      }
     }
 
     if (window.mathLab) {
@@ -53,6 +65,11 @@ const app = {
   // AUTHENTICATION: LOGIN & REGISTRATION (PW Style, No Auto-Fill)
   // =========================================================================
   showLogin() {
+    if (this.bypassLoginForTesting) {
+      document.body.classList.remove('on-login-view');
+      this.goToSubjects();
+      return;
+    }
     document.body.classList.add('on-login-view');
     this.hideAllScreens();
     const loginEl = document.getElementById('screenLogin');
