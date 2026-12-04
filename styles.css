@@ -1999,6 +1999,69 @@ body.light-theme .login-card-elevated {
   outline: none;
 }
 
+.lab-speed-control {
+  background: var(--bg-dark);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+body.light-theme .lab-speed-control {
+  background: var(--bg-card-elevated);
+}
+
+.lab-speed-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.lab-speed-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+.lab-speed-value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  padding: 2px 8px;
+  border-radius: 9999px;
+}
+
+.lab-speed-slider {
+  width: 100%;
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+  margin: 2px 0 6px 0;
+}
+
+.lab-speed-scale {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.speed-mark {
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.speed-mark.active {
+  color: var(--accent-cyan);
+  font-weight: 700;
+}
+
 .lab-actions-row {
   display: flex;
   gap: 12px;
@@ -2099,7 +2162,7 @@ body.light-theme .login-card-elevated {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 0;
 }
 
 .calc-step-card {
@@ -2186,9 +2249,7 @@ body.light-theme .login-card-elevated {
   font-size: 16px;
 }
 
-.lab-next-action {
-  margin-top: 20px;
-}
+
 
 /* ==========================================================================
    PART 3: ADAPTIVE POST-TEST (Full-Width Immersive Experience)
