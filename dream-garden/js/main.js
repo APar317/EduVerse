@@ -153,14 +153,16 @@ const DreamWorld = {
       <header class="dg-hud" id="dgWorldHUD"></header>
       <div class="dg-world-viewport">
         <div class="dg-lawn-arena">
-          <div id="dgSignboardSlot"></div>
-          <div id="dgContextMathSlot"></div>
-          <div id="dgLawnSlot"></div>
-          <div id="dgMascotSlot"></div>
-          <div class="dg-meadow-tools">
-            <button class="dg-btn-cream dg-btn-sm" onclick="DreamGardenWorld.setZoom(-0.15)" title="Zoom Out">➖</button>
-            <button class="dg-btn-cream dg-btn-sm" onclick="DreamGardenWorld.resetZoom()" title="Reset Zoom">Fit</button>
-            <button class="dg-btn-cream dg-btn-sm" onclick="DreamGardenWorld.setZoom(0.15)" title="Zoom In">➕</button>
+          <aside class="dg-left-rail ${this.signCollapsed ? 'collapsed' : ''}" id="dgLeftRail">
+            <div id="dgSignboardSlot"></div>
+          </aside>
+          <div class="dg-garden-workspace">
+            <div id="dgLawnSlot"></div>
+            <div class="dg-meadow-tools">
+              <button class="dg-btn-cream dg-btn-sm" onclick="DreamGardenWorld.setZoom(-0.15)" title="Zoom Out">➖</button>
+              <button class="dg-btn-cream dg-btn-sm" onclick="DreamGardenWorld.resetZoom()" title="Reset Zoom">Fit</button>
+              <button class="dg-btn-cream dg-btn-sm" onclick="DreamGardenWorld.setZoom(0.15)" title="Zoom In">➕</button>
+            </div>
           </div>
         </div>
         <div id="dgBottomDockSlot"></div>
@@ -215,6 +217,8 @@ const DreamWorld = {
   },
 
   renderSignboard() {
+    const rail = document.getElementById('dgLeftRail');
+    if (rail) rail.classList.toggle('collapsed', !!this.signCollapsed);
     const slot = document.getElementById('dgSignboardSlot');
     if (!slot) return;
     if (this.mode === 'mission') {
@@ -222,7 +226,7 @@ const DreamWorld = {
       return;
     }
 
-    // Creative Mode Compact Wood Signboard
+    // Creative Mode Compact Wood Signboard (with integrated mascot feedback & object inspector)
     const g = this.state.creativeGarden;
     const b = DreamGardenWorld.getStats(g);
     if (this.signCollapsed) {
@@ -240,9 +244,10 @@ const DreamWorld = {
       <aside class="dg-wood-signboard dg-pop">
         <div class="dg-sign-header">
           <span class="dg-sign-badge">🎨 Creative Meadow</span>
-          <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.toggleSignboard()">➖ Hide</button>
+          <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.toggleSignboard()" title="Hide guidance panel">➖ Hide</button>
         </div>
         <h4 class="dg-sign-title">Free Garden Sandbox</h4>
+        <div id="dgMascotSlot"></div>
         <div class="dg-sign-tasks">
           <div class="dg-task-chip done">🟩 Occupied: <strong>${b.occupiedArea} m²</strong> &nbsp;|&nbsp; Free: <strong>${b.remainingArea} m²</strong></div>
           <div class="dg-task-chip">🪵 Perimeter: <strong>${b.perimeter} m</strong> (${b.length}×${b.breadth})</div>
@@ -253,6 +258,7 @@ const DreamWorld = {
           <button class="dg-btn-gold dg-btn-sm" onclick="DreamWorld.toggleCreativeFence()">${g.fenceBuilt ? '🧹 Unfence' : '🪵 Fence'}</button>
           <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.resetCreative()">↺</button>
         </div>
+        <div id="dgContextMathSlot"></div>
       </aside>
     `;
   },
@@ -274,22 +280,31 @@ const DreamWorld = {
     const hideArea = !!(ses && ses.levelNum === 3 && !ses.triSolved && isTri);
     const askPeri = !!(ses && ses.levelNum === 3 && ses.triSolved && !ses.triPeriSolved && isTri);
 
+    const actionTip = hideArea
+      ? 'Adjust B/H or enter ½ × Base × Height above!'
+      : askPeri
+        ? 'Add all 3 edges above to build the wooden border!'
+        : 'Drag item on the grass to move it, rotate, or remove.';
+
     slot.innerHTML = `
       <div class="dg-context-math-pill dg-pop">
         <div class="dg-ctx-title">
-          <span>${def.icon} ${def.name}</span>
-          <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.dismissContextMath()">✕</button>
+          <span>Selected: ${def.icon} ${def.name}</span>
+          <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.dismissContextMath()" title="Close details">✕</button>
         </div>
         <div class="dg-ctx-calc">
-          <div>${hideArea ? '"Count the half-rectangle to find Area!"' : askPeri ? '"Add all 3 outer sides of the triangle!"' : '"Let’s calculate the space occupied!"'}</div>
           ${isTri ? `
             <div>Base = <strong>${item.w} m</strong> | Height = <strong>${item.h} m</strong></div>
+            <div>Step 1 (Rect Box): <strong>${item.w} × ${item.h} = ${item.w * item.h} m²</strong></div>
+            <div class="dg-ctx-formula">Formula: Area = ½ × Base × Height</div>
             <div class="dg-ctx-formula">Area = ½ × ${item.w} × ${item.h} = ${hideArea ? '? m²' : `${area} m²`}</div>
             ${askPeri ? `<div class="dg-ctx-formula">Perimeter = ${ses.triSlant} + ${ses.triSlant} + ${item.w} = ? m</div>` : ''}
           ` : `
-            <div>Length = <strong>${item.w} m</strong> | ${item.w === item.h ? 'Side' : 'Breadth'} = <strong>${item.h} m</strong></div>
+            <div>${item.w === item.h ? `Side = <strong>${item.w} m</strong> (Square)` : `Length = <strong>${item.w} m</strong> | Breadth = <strong>${item.h} m</strong>`}</div>
+            <div class="dg-ctx-formula">Formula: Area = ${item.w === item.h ? 'Side × Side' : 'Length × Breadth'}</div>
             <div class="dg-ctx-formula">Area = ${item.w} × ${item.h} = ${area} m²</div>
           `}
+          <div style="margin-top:4px; font-size:0.72rem; color:#475569; font-weight:700;">💡 ${actionTip}</div>
         </div>
         ${isTri ? `
           <div class="dg-inline-form">
@@ -438,7 +453,14 @@ const DreamWorld = {
   // =========================================================================
   // 3. INTERACTIONS
   // =========================================================================
-  toggleSignboard() { this.signCollapsed = !this.signCollapsed; this.renderSignboard(); },
+  toggleSignboard() {
+    this.signCollapsed = !this.signCollapsed;
+    this.renderSignboard();
+    if (!this.signCollapsed) {
+      this.renderMascot();
+      this.renderContextMath();
+    }
+  },
   toggleDock() { this.dockCollapsed = !this.dockCollapsed; this.renderBottomDock(); },
   dismissContextMath() { this.showContextMath = false; this.selectedUid = null; this.refreshLawn(); this.renderContextMath(); },
 
@@ -637,8 +659,17 @@ const DreamWorld = {
   selectObject(uid) {
     this.selectedUid = uid;
     this.showContextMath = !!uid;
+    if (uid && this.signCollapsed) {
+      this.signCollapsed = false;
+      this.renderSignboard();
+      this.renderMascot();
+    }
     this.refreshLawn();
     this.renderContextMath();
+    if (uid) {
+      const ctxEl = document.getElementById('dgContextMathSlot');
+      if (ctxEl) ctxEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   },
 
   rotateItem(uid) {
