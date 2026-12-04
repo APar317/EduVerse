@@ -13,6 +13,7 @@ const adaptiveQuiz = {
   TOTAL_QUESTIONS: 20,
   MARKS_PER_QUESTION: 5,
   TOTAL_MARKS: 100,
+  QUESTION_TIME_LIMIT: 60,
 
   sessionIndex: 0,
   sessionScore: 0,
@@ -20,7 +21,7 @@ const adaptiveQuiz = {
   sessionHistory: [],
   
   activeQuestion: null,
-  timerSeconds: 20,
+  timerSeconds: 60,
   timerInterval: null,
   startTime: 0,
   isAnswerSubmitted: false,
@@ -92,7 +93,7 @@ const adaptiveQuiz = {
     const qTitle = document.getElementById('qTitleText');
     const optionsContainer = document.getElementById('qOptionsContainer');
 
-    if (qTitle) qTitle.textContent = 'Selecting non-repeated adaptive question...';
+    if (qTitle) qTitle.textContent = 'Selecting next question...';
     if (optionsContainer) optionsContainer.innerHTML = '';
 
     try {
@@ -113,7 +114,7 @@ const adaptiveQuiz = {
       this.useLocalAdaptiveFallback();
     }
 
-    this.start20SecondTimer();
+    this.startQuestionTimer();
   },
 
   renderQuestion(q) {
@@ -183,8 +184,12 @@ const adaptiveQuiz = {
   },
 
   start20SecondTimer() {
+    this.startQuestionTimer();
+  },
+
+  startQuestionTimer() {
     clearInterval(this.timerInterval);
-    this.timerSeconds = 20;
+    this.timerSeconds = this.QUESTION_TIME_LIMIT;
     this.startTime = performance.now();
     this.updateTimerDisplay();
 
@@ -196,9 +201,9 @@ const adaptiveQuiz = {
       this.updateTimerDisplay();
 
       if (timerOval) {
-        if (this.timerSeconds <= 5) {
+        if (this.timerSeconds <= 10) {
           timerOval.classList.add('timer-critical');
-        } else if (this.timerSeconds <= 10) {
+        } else if (this.timerSeconds <= 20) {
           timerOval.classList.add('timer-warning');
         }
       }
@@ -233,7 +238,7 @@ const adaptiveQuiz = {
     this.isAnswerSubmitted = true;
     clearInterval(this.timerInterval);
 
-    const elapsed = Math.min(20.0, (performance.now() - this.startTime) / 1000.0);
+    const elapsed = Math.min(this.QUESTION_TIME_LIMIT, (performance.now() - this.startTime) / 1000.0);
     const studentName = this.getStudentName();
 
     try {
@@ -303,7 +308,7 @@ const adaptiveQuiz = {
 
     if (timeSpent) {
       if (isTimeout) {
-        timeSpent.textContent = 'Time Limit: 20.0s Reached';
+        timeSpent.textContent = `Time Limit: ${this.QUESTION_TIME_LIMIT.toFixed(1)}s Reached`;
       } else {
         timeSpent.textContent = 'Time: ' + timeTaken.toFixed(1) + 's' + (timeTaken <= 8.0 && isCorrect ? ' \u26A1 Super Fast!' : '');
       }
