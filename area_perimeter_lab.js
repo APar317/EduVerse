@@ -34,6 +34,8 @@ const mathLab = {
   },
 
   // Animation states
+  BASE_ANIM_DURATION: 1800,
+  animSpeedValue: 1, // 0 = Slow (0.45x), 1 = Normal (1.0x), 2 = Fast (2.5x)
   animating: false,
   animProgress: 0,
   animId: null,
@@ -49,6 +51,7 @@ const mathLab = {
         this.drawCanvas(1);
       });
     }
+    this.setAnimationSpeed(this.animSpeedValue, false);
     this.renderFormulasAndInputs();
     this.calculate();
   },
@@ -421,16 +424,60 @@ const mathLab = {
     `;
   },
 
+  getAnimSpeedInfo(val = this.animSpeedValue) {
+    const v = Math.max(0, Math.min(2, parseFloat(val) || 0));
+    // Smooth interpolation: 0 -> 0.45x (4000ms), 1 -> 1.0x (1800ms), 2 -> 2.5x (720ms)
+    const multiplier = v <= 1
+      ? 0.45 + (1.0 - 0.45) * v
+      : 1.0 + (2.5 - 1.0) * (v - 1);
+    let label = 'Normal';
+    let key = 'normal';
+    if (v < 0.7) {
+      label = 'Slow';
+      key = 'slow';
+    } else if (v > 1.35) {
+      label = 'Fast';
+      key = 'fast';
+    }
+    return {
+      value: v,
+      multiplier,
+      durationMs: this.BASE_ANIM_DURATION / multiplier,
+      label,
+      key
+    };
+  },
+
+  setAnimationSpeed(val, syncSlider = true) {
+    const parsed = parseFloat(val);
+    this.animSpeedValue = Number.isNaN(parsed) ? 1 : Math.max(0, Math.min(2, parsed));
+    const info = this.getAnimSpeedInfo(this.animSpeedValue);
+
+    const slider = document.getElementById('labAnimSpeedSlider');
+    if (slider && syncSlider) slider.value = String(this.animSpeedValue);
+
+    const badge = document.getElementById('labAnimSpeedBadge');
+    if (badge) badge.textContent = `${info.label} (${info.multiplier.toFixed(1)}x)`;
+
+    const slowMark = document.getElementById('speedMarkSlow');
+    const normMark = document.getElementById('speedMarkNormal');
+    const fastMark = document.getElementById('speedMarkFast');
+    if (slowMark) slowMark.classList.toggle('active', info.key === 'slow');
+    if (normMark) normMark.classList.toggle('active', info.key === 'normal');
+    if (fastMark) fastMark.classList.toggle('active', info.key === 'fast');
+  },
+
   startAnimation() {
     if (this.animId) cancelAnimationFrame(this.animId);
     this.animating = true;
     this.animProgress = 0;
-    const startTime = performance.now();
-    const duration = 1800; // 1.8s smooth animation
+    let lastTime = performance.now();
 
     const loop = (time) => {
-      const elapsed = time - startTime;
-      const progress = Math.min(1, elapsed / duration);
+      const dt = Math.max(0, Math.min(100, time - lastTime));
+      lastTime = time;
+      const duration = this.getAnimSpeedInfo().durationMs;
+      const progress = Math.min(1, this.animProgress + (dt / duration));
       this.animProgress = progress;
 
       // Reveal step cards progressively
