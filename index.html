@@ -220,7 +220,7 @@
                 </div>
                 <div class="f-pill">
                   <span class="f-dot"></span>
-                  <span>Adaptive Assessment Engine</span>
+                  <span>Smart Assessment Engine</span>
                 </div>
               </div>
             </div>
@@ -244,7 +244,7 @@
               <div class="subj-card-body">
                 <span class="subj-status-badge">1 Interactive Lab Ready</span>
                 <h2 class="subj-card-title">Mathematics</h2>
-                <p class="subj-card-desc">NCERT Ganita Prakash. Explore Chapter 6: Perimeter and Area with visual unit-grid models, dynamic formula simulations, and 20s speed quizzes.</p>
+                <p class="subj-card-desc">NCERT Ganita Prakash. Explore Chapter 6: Perimeter and Area with visual unit-grid models, dynamic formula simulations, and 60s interactive quizzes.</p>
                 <div class="subj-card-footer">
                   <span class="btn-subj-link">Select Subject &rarr;</span>
                 </div>
@@ -274,7 +274,7 @@
             <button class="btn-back-nav" onclick="app.goToSubjects()">&larr; Back to Subjects</button>
             <span class="view-tag-badge">CLASS 6 • MATHEMATICS</span>
             <h1 class="view-main-heading" id="chapterSelectHeaderTitle">Class 6 • Mathematics Chapters</h1>
-            <p class="view-sub-heading">Select a chapter below to access video micro-lessons, interactive geometry simulations, and adaptive post-tests.</p>
+            <p class="view-sub-heading">Select a chapter below to access video micro-lessons, interactive geometry simulations, Dream Garden challenges, and interactive quizzes.</p>
           </div>
 
           <div class="chapters-clean-container" id="chapterSelectContainer">
@@ -316,25 +316,25 @@
               </div>
             </div>
 
-            <!-- Option 3: Adaptive Quizzes -->
-            <div class="card-module-option" onclick="app.openModule('quizzes')">
-              <div class="mod-icon-badge mod-quiz-bg">📝</div>
-              <span class="mod-num-tag">MODULE 3 • ADAPTIVE ASSESSMENT</span>
-              <h2 class="mod-title">Adaptive Quizzes</h2>
-              <p class="mod-desc">20 smart questions with real-time adaptation, speed-accuracy scoring, and step-by-step visual solutions.</p>
-              <div class="mod-btn-action">
-                <span>Start Adaptive Quiz &rarr;</span>
-              </div>
-            </div>
-
-            <!-- Option 4: Dream Garden Interactive Game -->
+            <!-- Option 3: Dream Garden Interactive Game -->
             <div class="card-module-option active-glow" onclick="app.openModule('garden')">
               <div class="mod-icon-badge" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff;">🏡</div>
-              <span class="mod-num-tag" style="color: #10b981;">MODULE 4 • INTERACTIVE 2D GAME</span>
+              <span class="mod-num-tag" style="color: #10b981;">MODULE 3 • INTERACTIVE 2D GAME</span>
               <h2 class="mod-title">Dream Garden Project</h2>
               <p class="mod-desc">Build, Explore & Learn! Play 6 interactive Area & Perimeter garden games, solve challenges A–F & design your own dream garden.</p>
               <div class="mod-btn-action">
                 <span>Play Dream Garden &rarr;</span>
+              </div>
+            </div>
+
+            <!-- Option 4: Quizzes -->
+            <div class="card-module-option" onclick="app.openModule('quizzes')">
+              <div class="mod-icon-badge mod-quiz-bg">📝</div>
+              <span class="mod-num-tag">MODULE 4 • ASSESSMENT</span>
+              <h2 class="mod-title">Quizzes</h2>
+              <p class="mod-desc">20 smart questions with real-time progression, speed-accuracy scoring, and step-by-step visual solutions.</p>
+              <div class="mod-btn-action">
+                <span>Start Quiz &rarr;</span>
               </div>
             </div>
           </div>
@@ -409,7 +409,7 @@
                         <span>🔬 Launch Lab Simulation &rarr;</span>
                       </button>
                       <button class="btn-goto-quiz" onclick="app.openModule('quizzes')">
-                        <span>📝 Take Adaptive Quiz &rarr;</span>
+                        <span>📝 Take Quiz &rarr;</span>
                       </button>
                     </div>
                   </div>
@@ -571,13 +571,13 @@
         </section>
 
         <!-- ============================================================== -->
-        <!-- SCREEN 4C: QUIZZES (Adaptive 20s Post-Test • 20 Questions / 100 Marks) -->
+        <!-- SCREEN 4C: QUIZZES (60s Post-Test • 20 Questions / 100 Marks) -->
         <!-- ============================================================== -->
         <section class="view-screen hidden" id="screenModuleQuiz">
           <div class="view-screen-header">
             <button class="btn-back-nav" onclick="app.openChapter('Chapter 6: Perimeter and Area')">&larr; Back to Chapter Options</button>
             <div class="view-tag-row">
-              <span class="view-tag-badge">MODULE 3 • ADAPTIVE POST-TEST QUIZ</span>
+              <span class="view-tag-badge">MODULE 4 • QUIZZES</span>
               <span class="quiz-session-rule-tag">20 Questions • 100 Total Marks (+5 Correct / 0 Wrong)</span>
             </div>
           </div>
@@ -632,9 +632,9 @@
                       <span class="sketch-score-badge" id="quizScoreText">0 / 100</span>
                     </div>
 
-                    <!-- 20s Oval Countdown Badge (Matching Sketch) -->
+                    <!-- 60s Oval Countdown Badge (Matching Sketch) -->
                     <div class="sketch-timer-oval" id="quizTimerOval">
-                      <span class="sketch-timer-num" id="quizTimerText">20</span>
+                      <span class="sketch-timer-num" id="quizTimerText">60</span>
                       <span class="sketch-timer-unit">sec</span>
                     </div>
                   </div>
@@ -702,7 +702,7 @@
             <div class="quiz-scorecard-card hidden" id="quizScorecardContainer">
               <div class="scorecard-header-badge">
                 <span class="sc-icon">🏆</span>
-                <h2>Chapter 6 Adaptive Test Complete!</h2>
+                <h2>Chapter 6 Quiz Complete!</h2>
                 <p>20 Questions Attempted &bull; Comprehensive Performance & Mastery Report</p>
               </div>
 
@@ -747,7 +747,7 @@
 
               <div class="scorecard-actions">
                 <button class="btn-retake-quiz" onclick="adaptiveQuiz.restartSession()">
-                  <span>🔄 Retake 20-Question Adaptive Quiz</span>
+                  <span>🔄 Retake 20-Question Quiz</span>
                 </button>
                 <button class="btn-back-to-lab" onclick="app.openModule('animation')">
                   <span>🔬 Practice in Virtual Math Lab &rarr;</span>
@@ -770,7 +770,7 @@
   </div> <!-- /app-layout -->
 
   <!-- Scripts (Cache-Busted for Immediate Update) -->
-  <script src="adaptive_quiz.js?v=17.0"></script>
+  <script src="adaptive_quiz.js?v=18.0"></script>
   <script src="area_perimeter_lab.js?v=17.0"></script>
   <script src="dream-garden/js/geometry.js?v=4.5"></script>
   <script src="dream-garden/js/storage.js?v=4.5"></script>
@@ -779,6 +779,6 @@
   <script src="dream-garden/js/garden-world.js?v=4.5"></script>
   <script src="dream-garden/js/missions.js?v=4.5"></script>
   <script src="dream-garden/js/main.js?v=4.5"></script>
-  <script src="app.js?v=17.1"></script>
+  <script src="app.js?v=18.0"></script>
 </body>
 </html>
