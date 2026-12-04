@@ -118,10 +118,12 @@ const DreamMissions = {
       <aside class="dg-wood-signboard dg-pop">
         <div class="dg-sign-header">
           <span class="dg-sign-badge">Mission ${meta.num} of 5</span>
-          <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.toggleSignboard()" title="Hide signboard">➖ Hide</button>
+          <button class="dg-btn-cream dg-btn-sm" onclick="DreamWorld.toggleSignboard()" title="Hide guidance panel">➖ Hide</button>
         </div>
         <h4 class="dg-sign-title">${meta.title}</h4>
+        <div id="dgMascotSlot"></div>
         ${inner}
+        <div id="dgContextMathSlot"></div>
       </aside>
     `;
   },
@@ -538,7 +540,7 @@ const DreamMissions = {
       ` : !sizedOk ? `
         <div class="dg-sign-prompt">
           <strong>Expand triangle to Base = ${tB} m, Height = ${tH} m!</strong><br>
-          Use B &amp; H inputs on the right card or click below:
+          Use B &amp; H inputs in Selected Object below or click:
           <div style="margin-top:6px;">
             <button class="dg-btn-gold dg-btn-sm" style="width:100%;" onclick="DreamMissions.resizeM3Target()">📐 Resize to ${tB}m × ${tH}m</button>
           </div>
