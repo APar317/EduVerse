@@ -603,8 +603,19 @@ def serve_index():
     return send_from_directory(BASE_DIR, "index.html")
 
 
+@app.route("/dream-garden")
+@app.route("/dream-garden/")
+def serve_dream_garden():
+    return send_from_directory(os.path.join(BASE_DIR, "dream-garden"), "index.html")
+
+
 @app.route("/<path:path>")
 def serve_static(path):
+    full = os.path.join(BASE_DIR, path)
+    if os.path.isdir(full):
+        idx = os.path.join(full, "index.html")
+        if os.path.exists(idx):
+            return send_from_directory(full, "index.html")
     return send_from_directory(BASE_DIR, path)
 
 
@@ -691,7 +702,7 @@ def submit_answer():
     student_name = data.get("student_name", "Aarav")
     question_id = int(data.get("question_id", 0))
     selected_index = int(data.get("selected_index", -1))
-    time_taken = float(data.get("time_taken", 20.0))
+    time_taken = float(data.get("time_taken", 60.0))
 
     conn = get_db()
     cursor = conn.cursor()
@@ -742,7 +753,7 @@ def submit_answer():
     else:
         score_earned = 0  # 0 marks for wrong or timeout (do NOT add to score!)
         streak = 0
-        if selected_index == -1 or time_taken >= 20.0:
+        if selected_index == -1 or time_taken >= 60.0:
             feedback_type = "TIMEOUT"
         else:
             feedback_type = "WRONG"
