@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=17.0">
+  <link rel="stylesheet" href="styles.css?v=18.0">
   <link rel="stylesheet" href="dream-garden/css/style.css?v=4.5">
   <link rel="stylesheet" href="dream-garden/css/game.css?v=4.5">
   <link rel="stylesheet" href="dream-garden/css/animations.css?v=4.5">
@@ -526,6 +526,30 @@
                     <!-- Dynamic inputs populated via JS -->
                   </div>
 
+                  <!-- Animation Speed Control -->
+                  <div class="lab-speed-control">
+                    <div class="lab-speed-header">
+                      <label for="labAnimSpeedSlider" class="lab-speed-label">Animation Speed</label>
+                      <span class="lab-speed-value" id="labAnimSpeedBadge">Normal (1x)</span>
+                    </div>
+                    <input
+                      type="range"
+                      id="labAnimSpeedSlider"
+                      class="lab-speed-slider"
+                      min="0"
+                      max="2"
+                      step="0.05"
+                      value="1"
+                      aria-label="Animation Speed"
+                      oninput="mathLab.setAnimationSpeed(this.value)"
+                    >
+                    <div class="lab-speed-scale">
+                      <span class="speed-mark" id="speedMarkSlow" onclick="mathLab.setAnimationSpeed(0)">Slow</span>
+                      <span class="speed-mark active" id="speedMarkNormal" onclick="mathLab.setAnimationSpeed(1)">Normal</span>
+                      <span class="speed-mark" id="speedMarkFast" onclick="mathLab.setAnimationSpeed(2)">Fast</span>
+                    </div>
+                  </div>
+
                   <!-- Action Buttons -->
                   <div class="lab-actions-row">
                     <button class="btn-calc" onclick="mathLab.calculate()">
@@ -558,12 +582,6 @@
                 <!-- Calculation Steps List (Animated Step-by-Step) -->
                 <div class="steps-container" id="calculationStepsList">
                   <!-- Steps injected dynamically via mathLab.calculate() -->
-                </div>
-
-                <div class="lab-next-action">
-                  <button class="btn-main" onclick="app.switchTab(3)">
-                    Test Understanding in Post-Test &rarr;
-                  </button>
                 </div>
               </div>
             </div>
@@ -771,7 +789,7 @@
 
   <!-- Scripts (Cache-Busted for Immediate Update) -->
   <script src="adaptive_quiz.js?v=18.0"></script>
-  <script src="area_perimeter_lab.js?v=17.0"></script>
+  <script src="area_perimeter_lab.js?v=18.0"></script>
   <script src="dream-garden/js/geometry.js?v=4.5"></script>
   <script src="dream-garden/js/storage.js?v=4.5"></script>
   <script src="dream-garden/js/catalog.js?v=4.5"></script>
