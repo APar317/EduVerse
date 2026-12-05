@@ -77,12 +77,12 @@ const LAModulesPart2 = {
       const ghosts = st.saved.map((g, i) => {
         const gb = LAGeo.pointAt(pinBase, g.deg, 130);
         return `
-          <line x1="${pinBase.x}" y1="${pinBase.y}" x2="${gb.x}" y2="${gb.y}" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="4,4" opacity="0.55" />
-          <text x="${gb.x + 8}" y="${gb.y}" font-size="10.5" font-weight="700" fill="#7c3aed">Pos ${i + 1}: ${g.deg}°</text>
+          <line x1="${pinBase.x}" y1="${pinBase.y}" x2="${gb.x}" y2="${gb.y}" stroke="var(--la-purple)" stroke-width="1.8" stroke-dasharray="4,4" opacity="0.55" />
+          <text x="${gb.x + 8}" y="${gb.y}" font-size="10.5" font-weight="700" fill="var(--la-purple)">Pos ${i + 1}: ${g.deg}°</text>
         `;
       }).join('');
 
-      const badgeColor = st.slitResult === 'fit' ? '#059669' : (st.slitResult === 'no_fit' ? '#dc2626' : '#64748b');
+      const badgeColor = st.slitResult === 'fit' ? 'var(--la-green)' : (st.slitResult === 'no_fit' ? 'var(--la-rose)' : 'var(--la-muted)');
 
       return `
         <!-- Saved Snapshots -->
@@ -90,29 +90,29 @@ const LAModulesPart2 = {
 
         <!-- Virtual Cardboard Angle Slit (Right Side) -->
         <path d="M ${slitV.x - 18} ${slitV.y + 32} L ${slitV.x + 190} ${slitV.y + 32} L ${slitV.x + 190} ${slitV.y - 190} L ${slitV.x - 18} ${slitV.y - 190} Z"
-          fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" rx="8" />
-        ${LAGeo.svgAngleArc(slitV, 0, st.slitDeg, 168, '#7c3aed', 0.14, false)}
-        <line x1="${slitV.x}" y1="${slitV.y}" x2="${slitA.x}" y2="${slitA.y}" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6,4" />
-        <line x1="${slitV.x}" y1="${slitV.y}" x2="${slitB.x}" y2="${slitB.y}" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6,4" />
-        <text x="${slitV.x + 90}" y="102" text-anchor="middle" font-size="12" font-weight="800" fill="#6d28d9">Angle Slit Cutout = ${Math.round(st.slitDeg)}°</text>
+          fill="var(--la-cardboard-bg)" stroke="var(--la-cardboard-stroke)" stroke-width="1.5" rx="8" />
+        ${LAGeo.svgAngleArc(slitV, 0, st.slitDeg, 168, 'var(--la-purple)', 0.14, false)}
+        <line x1="${slitV.x}" y1="${slitV.y}" x2="${slitA.x}" y2="${slitA.y}" stroke="var(--la-purple)" stroke-width="3" stroke-dasharray="6,4" />
+        <line x1="${slitV.x}" y1="${slitV.y}" x2="${slitB.x}" y2="${slitB.y}" stroke="var(--la-purple)" stroke-width="3" stroke-dasharray="6,4" />
+        <text x="${slitV.x + 90}" y="102" text-anchor="middle" font-size="12" font-weight="800" fill="var(--la-purple)">Angle Slit Cutout = ${Math.round(st.slitDeg)}°</text>
 
         <!-- Moving Strip Arms -->
-        ${LAGeo.svgAngleArc(curV, 0, st.armDeg, 46, '#2563eb', 0.18, true)}
-        <line x1="${curV.x}" y1="${curV.y}" x2="${pA.x}" y2="${pA.y}" stroke="#2563eb" stroke-width="9" stroke-linecap="round" opacity="0.88" />
-        <line x1="${curV.x}" y1="${curV.y}" x2="${pB.x}" y2="${pB.y}" stroke="#ea580c" stroke-width="9" stroke-linecap="round" opacity="0.88" />
+        ${LAGeo.svgAngleArc(curV, 0, st.armDeg, 46, 'var(--la-blue)', 0.18, true)}
+        <line x1="${curV.x}" y1="${curV.y}" x2="${pA.x}" y2="${pA.y}" stroke="var(--la-blue)" stroke-width="9" stroke-linecap="round" opacity="0.88" />
+        <line x1="${curV.x}" y1="${curV.y}" x2="${pB.x}" y2="${pB.y}" stroke="var(--la-orange)" stroke-width="9" stroke-linecap="round" opacity="0.88" />
 
         <!-- Pin Rivet at Vertex O -->
-        <circle cx="${curV.x}" cy="${curV.y}" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="2.8" />
-        <circle cx="${curV.x}" cy="${curV.y}" r="3" fill="#7c3aed" />
-        ${LAGeo.svgPoint(pB, '', '#ea580c', 'rot_arm_b', false)}
+        <circle cx="${curV.x}" cy="${curV.y}" r="8" fill="var(--la-node-fill)" stroke="var(--la-ink)" stroke-width="2.8" />
+        <circle cx="${curV.x}" cy="${curV.y}" r="3" fill="var(--la-purple)" />
+        ${LAGeo.svgPoint(pB, '', 'var(--la-orange)', 'rot_arm_b', false)}
 
         ${app.showLabels ? `
-          <text x="${curV.x - 18}" y="${curV.y + 24}" font-size="12" font-weight="800" fill="#0f172a">Pin O</text>
-          <text x="${curV.x + 58}" y="${curV.y - 12}" font-size="13" font-weight="800" fill="#2563eb">${Math.round(st.armDeg)}°</text>
+          <text x="${curV.x - 18}" y="${curV.y + 24}" font-size="12" font-weight="800" fill="var(--la-ink)">Pin O</text>
+          <text x="${curV.x + 58}" y="${curV.y - 12}" font-size="13" font-weight="800" fill="var(--la-blue)">${Math.round(st.armDeg)}°</text>
         ` : ''}
 
         ${st.slitResult ? `
-          <rect x="200" y="28" width="260" height="30" rx="8" fill="#ffffff" stroke="${badgeColor}" stroke-width="2" />
+          <rect x="200" y="28" width="260" height="30" rx="8" fill="var(--la-card)" stroke="${badgeColor}" stroke-width="2" />
           <text x="330" y="48" text-anchor="middle" font-size="12.5" font-weight="800" fill="${badgeColor}">
             ${st.slitResult === 'fit' ? '✓ Slit Match! Arms Pass Through Cleanly' : '✗ Mismatch! Opening Differs from Slit'}
           </text>
@@ -149,7 +149,7 @@ const LAModulesPart2 = {
                 <span>Pos ${i + 1}: ${g.deg}°</span>
                 <span>${LAGeo.toCm(g.len)} cm</span>
               </div>
-            `).join('') : '<div style="font-size:0.74rem; color:#64748b;">No saved positions yet.</div>'}
+            `).join('') : '<div style="font-size:0.74rem; color:var(--la-muted);">No saved positions yet.</div>'}
           </div>
         </div>
       `;
@@ -237,34 +237,34 @@ const LAModulesPart2 = {
 
       // Complement reflex/smaller arc on the opposite side
       const oppSvg = (st.showComplement && st.deg > 0 && st.deg < 360)
-        ? LAGeo.svgAngleArc(origin, st.deg, 360 - st.deg, 40, '#ea580c', 0.12, false)
+        ? LAGeo.svgAngleArc(origin, st.deg, 360 - st.deg, 40, 'var(--la-orange)', 0.12, false)
         : '';
 
       const midMain = LAGeo.pointAt(origin, st.deg / 2, 92);
       const midOpp = LAGeo.pointAt(origin, st.deg + (360 - st.deg) / 2, 60);
 
       return `
-        <circle cx="${origin.x}" cy="${origin.y}" r="88" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4" />
+        <circle cx="${origin.x}" cy="${origin.y}" r="88" fill="none" stroke="var(--la-border)" stroke-width="1" stroke-dasharray="4,4" />
         ${oppSvg}
         ${LAGeo.svgAngleArc(origin, 0, st.deg, 78, cls.color, 0.2, true)}
 
-        <line x1="${origin.x}" y1="${origin.y}" x2="${pA.x}" y2="${pA.y}" stroke="#2563eb" stroke-width="3.8" marker-end="url(#laArr_blue)" />
-        <line x1="${origin.x}" y1="${origin.y}" x2="${pB.x}" y2="${pB.y}" stroke="#ea580c" stroke-width="3.8" marker-end="url(#laArr_orange)" />
+        <line x1="${origin.x}" y1="${origin.y}" x2="${pA.x}" y2="${pA.y}" stroke="var(--la-blue)" stroke-width="3.8" marker-end="url(#laArr_blue)" />
+        <line x1="${origin.x}" y1="${origin.y}" x2="${pB.x}" y2="${pB.y}" stroke="var(--la-orange)" stroke-width="3.8" marker-end="url(#laArr_orange)" />
 
         ${app.showLabels ? `
           <text x="${midMain.x}" y="${midMain.y + 4}" text-anchor="middle" font-size="14" font-weight="800" fill="${cls.color}"
-            style="paint-order:stroke;stroke:#ffffff;stroke-width:4px;">${Math.round(st.deg)}°</text>
+            style="paint-order:stroke;stroke:var(--la-halo);stroke-width:4px;">${Math.round(st.deg)}°</text>
           ${st.showComplement && st.deg > 10 && st.deg < 350 ? `
-            <text x="${midOpp.x}" y="${midOpp.y + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ea580c"
-              style="paint-order:stroke;stroke:#ffffff;stroke-width:4px;">${Math.round(360 - st.deg)}°</text>
+            <text x="${midOpp.x}" y="${midOpp.y + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--la-orange)"
+              style="paint-order:stroke;stroke:var(--la-halo);stroke-width:4px;">${Math.round(360 - st.deg)}°</text>
           ` : ''}
-          <rect x="20" y="20" width="210" height="30" rx="8" fill="#ffffff" stroke="${cls.color}" stroke-width="1.6" />
+          <rect x="20" y="20" width="210" height="30" rx="8" fill="var(--la-card)" stroke="${cls.color}" stroke-width="1.6" />
           <text x="125" y="40" text-anchor="middle" font-size="13" font-weight="800" fill="${cls.color}">${cls.name}</text>
         ` : ''}
 
-        ${LAGeo.svgPoint(origin, 'O', '#7c3aed', '', app.showLabels, { dx: -18, dy: 20 })}
-        ${LAGeo.svgPoint(pA, 'A', '#2563eb', '', app.showLabels, { dx: 10, dy: 4 })}
-        ${LAGeo.svgPoint(pB, 'B', '#ea580c', 'sp_b', app.showLabels, { dx: 10, dy: -10 })}
+        ${LAGeo.svgPoint(origin, 'O', 'var(--la-purple)', '', app.showLabels, { dx: -18, dy: 20 })}
+        ${LAGeo.svgPoint(pA, 'A', 'var(--la-blue)', '', app.showLabels, { dx: 10, dy: 4 })}
+        ${LAGeo.svgPoint(pB, 'B', 'var(--la-orange)', 'sp_b', app.showLabels, { dx: 10, dy: -10 })}
       `;
     },
 
@@ -393,19 +393,19 @@ const LAModulesPart2 = {
         : '';
 
       return `
-        ${LAGeo.svgAngleArc(v, st.baseTilt, st.targetDeg, 52, '#7c3aed', 0.16, true)}
-        <line x1="${v.x}" y1="${v.y}" x2="${pA.x}" y2="${pA.y}" stroke="#2563eb" stroke-width="3.6" marker-end="url(#laArr_blue)" />
-        <line x1="${v.x}" y1="${v.y}" x2="${pB.x}" y2="${pB.y}" stroke="#ea580c" stroke-width="3.6" marker-end="url(#laArr_orange)" />
+        ${LAGeo.svgAngleArc(v, st.baseTilt, st.targetDeg, 52, 'var(--la-purple)', 0.16, true)}
+        <line x1="${v.x}" y1="${v.y}" x2="${pA.x}" y2="${pA.y}" stroke="var(--la-blue)" stroke-width="3.6" marker-end="url(#laArr_blue)" />
+        <line x1="${v.x}" y1="${v.y}" x2="${pB.x}" y2="${pB.y}" stroke="var(--la-orange)" stroke-width="3.6" marker-end="url(#laArr_orange)" />
 
         ${app.showLabels ? `
           <text x="${LAGeo.pointAt(v, st.baseTilt + st.targetDeg / 2, 74).x}" y="${LAGeo.pointAt(v, st.baseTilt + st.targetDeg / 2, 74).y}"
-            text-anchor="middle" font-size="14" font-weight="800" fill="#7c3aed"
-            style="paint-order:stroke;stroke:#ffffff;stroke-width:4px;">${st.revealed ? `${st.targetDeg}°` : '?°'}</text>
+            text-anchor="middle" font-size="14" font-weight="800" fill="var(--la-purple)"
+            style="paint-order:stroke;stroke:var(--la-halo);stroke-width:4px;">${st.revealed ? `${st.targetDeg}°` : '?°'}</text>
         ` : ''}
 
-        ${LAGeo.svgPoint(v, 'O', '#7c3aed', '', app.showLabels, { dx: -20, dy: 20 })}
-        ${LAGeo.svgPoint(pA, 'A', '#2563eb', '', app.showLabels, { dx: 10, dy: 4 })}
-        ${LAGeo.svgPoint(pB, 'B', '#ea580c', '', app.showLabels, { dx: 8, dy: -12 })}
+        ${LAGeo.svgPoint(v, 'O', 'var(--la-purple)', '', app.showLabels, { dx: -20, dy: 20 })}
+        ${LAGeo.svgPoint(pA, 'A', 'var(--la-blue)', '', app.showLabels, { dx: 10, dy: 4 })}
+        ${LAGeo.svgPoint(pB, 'B', 'var(--la-orange)', '', app.showLabels, { dx: 8, dy: -12 })}
 
         ${protSvg}
       `;
@@ -578,16 +578,16 @@ const LAModulesPart2 = {
               const bDeg = LAGeo.angleDeg(st.vertex, st.freeB);
               const sweep = LAGeo.ccwDiff(baseDeg, bDeg);
               const pB = LAGeo.pointAt(st.vertex, bDeg, 220);
-              svg += LAGeo.svgAngleArc(st.vertex, baseDeg, sweep, 56, '#7c3aed', 0.16, true);
-              svg += `<line x1="${st.vertex.x}" y1="${st.vertex.y}" x2="${pB.x}" y2="${pB.y}" stroke="#ea580c" stroke-width="3.6" marker-end="url(#laArr_orange)" />`;
-              svg += LAGeo.svgPoint(st.freeB, 'B', '#ea580c', '', app.showLabels, { dx: 10, dy: -10 });
-              svg += `<text x="${LAGeo.pointAt(st.vertex, baseDeg + sweep / 2, 78).x}" y="${LAGeo.pointAt(st.vertex, baseDeg + sweep / 2, 78).y}" text-anchor="middle" font-size="14" font-weight="800" fill="#7c3aed">${Math.round(sweep)}°</text>`;
+              svg += LAGeo.svgAngleArc(st.vertex, baseDeg, sweep, 56, 'var(--la-purple)', 0.16, true);
+              svg += `<line x1="${st.vertex.x}" y1="${st.vertex.y}" x2="${pB.x}" y2="${pB.y}" stroke="var(--la-orange)" stroke-width="3.6" marker-end="url(#laArr_orange)" />`;
+              svg += LAGeo.svgPoint(st.freeB, 'B', 'var(--la-orange)', '', app.showLabels, { dx: 10, dy: -10 });
+              svg += `<text x="${LAGeo.pointAt(st.vertex, baseDeg + sweep / 2, 78).x}" y="${LAGeo.pointAt(st.vertex, baseDeg + sweep / 2, 78).y}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--la-purple)">${Math.round(sweep)}°</text>`;
             }
-            svg += `<line x1="${st.vertex.x}" y1="${st.vertex.y}" x2="${pA.x}" y2="${pA.y}" stroke="#2563eb" stroke-width="3.6" marker-end="url(#laArr_blue)" />`;
-            svg += LAGeo.svgPoint(st.freeA, 'A', '#2563eb', '', app.showLabels, { dx: 10, dy: 4 });
+            svg += `<line x1="${st.vertex.x}" y1="${st.vertex.y}" x2="${pA.x}" y2="${pA.y}" stroke="var(--la-blue)" stroke-width="3.6" marker-end="url(#laArr_blue)" />`;
+            svg += LAGeo.svgPoint(st.freeA, 'A', 'var(--la-blue)', '', app.showLabels, { dx: 10, dy: 4 });
             svg += LAGeo.svgProtractor(st.vertex.x, st.vertex.y, baseDeg, 165, { dragBodyId: '', showHandle: false, opacity: 0.78 });
           }
-          svg += LAGeo.svgPoint(st.vertex, 'O', '#7c3aed', '', app.showLabels, { dx: -18, dy: 20 });
+          svg += LAGeo.svgPoint(st.vertex, 'O', 'var(--la-purple)', '', app.showLabels, { dx: -18, dy: 20 });
         }
         return svg;
       }
@@ -597,11 +597,11 @@ const LAModulesPart2 = {
       let svg = '';
       if (st.step >= 2) {
         const pA = LAGeo.pointAt(v, 0, 230);
-        svg += `<line x1="${v.x}" y1="${v.y}" x2="${pA.x}" y2="${pA.y}" stroke="#2563eb" stroke-width="3.8" marker-end="url(#laArr_blue)" />`;
-        svg += LAGeo.svgPoint(v, 'O', '#7c3aed', '', app.showLabels, { dx: -20, dy: 20 });
-        svg += LAGeo.svgPoint(pA, 'A', '#2563eb', '', app.showLabels, { dx: 10, dy: 4 });
+        svg += `<line x1="${v.x}" y1="${v.y}" x2="${pA.x}" y2="${pA.y}" stroke="var(--la-blue)" stroke-width="3.8" marker-end="url(#laArr_blue)" />`;
+        svg += LAGeo.svgPoint(v, 'O', 'var(--la-purple)', '', app.showLabels, { dx: -20, dy: 20 });
+        svg += LAGeo.svgPoint(pA, 'A', 'var(--la-blue)', '', app.showLabels, { dx: 10, dy: 4 });
       } else {
-        svg += LAGeo.svgPoint(v, 'O (Start here)', '#7c3aed', '', true, { dx: -30, dy: 24 });
+        svg += LAGeo.svgPoint(v, 'O (Start here)', 'var(--la-purple)', '', true, { dx: -30, dy: 24 });
       }
 
       if (st.step >= 2) {
@@ -618,14 +618,14 @@ const LAModulesPart2 = {
         const dot = LAGeo.pointAt(v, st.markedDeg, 175);
         if (st.step === 4) {
           const pB = LAGeo.pointAt(v, st.markedDeg, 225);
-          svg += LAGeo.svgAngleArc(v, 0, st.markedDeg, 54, '#7c3aed', 0.18, true);
-          svg += `<line x1="${v.x}" y1="${v.y}" x2="${pB.x}" y2="${pB.y}" stroke="#ea580c" stroke-width="3.8" marker-end="url(#laArr_orange)" />`;
-          svg += LAGeo.svgPoint(pB, `B (${st.markedDeg}°)`, '#ea580c', '', app.showLabels, { dx: 10, dy: -10 });
+          svg += LAGeo.svgAngleArc(v, 0, st.markedDeg, 54, 'var(--la-purple)', 0.18, true);
+          svg += `<line x1="${v.x}" y1="${v.y}" x2="${pB.x}" y2="${pB.y}" stroke="var(--la-orange)" stroke-width="3.8" marker-end="url(#laArr_orange)" />`;
+          svg += LAGeo.svgPoint(pB, `B (${st.markedDeg}°)`, 'var(--la-orange)', '', app.showLabels, { dx: 10, dy: -10 });
           const m = LAGeo.pointAt(v, st.markedDeg / 2, 74);
-          svg += `<text x="${m.x}" y="${m.y}" text-anchor="middle" font-size="14" font-weight="800" fill="#7c3aed"
-            style="paint-order:stroke;stroke:#ffffff;stroke-width:4px;">${st.markedDeg}°</text>`;
+          svg += `<text x="${m.x}" y="${m.y}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--la-purple)"
+            style="paint-order:stroke;stroke:var(--la-halo);stroke-width:4px;">${st.markedDeg}°</text>`;
         } else {
-          svg += `<circle cx="${dot.x}" cy="${dot.y}" r="6" fill="#ea580c" stroke="#ffffff" stroke-width="2" />`;
+          svg += `<circle cx="${dot.x}" cy="${dot.y}" r="6" fill="var(--la-orange)" stroke="var(--la-halo)" stroke-width="2" />`;
         }
       }
       return svg;
@@ -754,10 +754,10 @@ const LAModulesPart2 = {
         subMode: 'rays', // 'rays' | 'dotgrid'
         vertex: { x: 330, y: 270 },
         rays: [
-          { label: 'A', deg: 0, color: '#2563eb' },
-          { label: 'B', deg: 45, color: '#7c3aed' },
-          { label: 'C', deg: 115, color: '#ea580c' },
-          { label: 'D', deg: 180, color: '#059669' }
+          { label: 'A', deg: 0, color: 'var(--la-blue)' },
+          { label: 'B', deg: 45, color: 'var(--la-purple)' },
+          { label: 'C', deg: 115, color: 'var(--la-orange)' },
+          { label: 'D', deg: 180, color: 'var(--la-green)' }
         ],
         selectedPair: [0, 1],
         dotPts: [
@@ -832,14 +832,14 @@ const LAModulesPart2 = {
         for (let r = 0; r < 6; r++) {
           for (let c = 0; c < 9; c++) {
             const pt = toXY({ col: c, row: r });
-            dots += `<circle cx="${pt.x}" cy="${pt.y}" r="5.5" fill="#cbd5e1" stroke="#64748b" stroke-width="1"
+            dots += `<circle cx="${pt.x}" cy="${pt.y}" r="5.5" fill="var(--la-dot-idle)" stroke="var(--la-dot-stroke)" stroke-width="1"
               data-dot="${c},${r}" style="cursor:pointer;" />`;
           }
         }
         let shape = '';
         if (st.dotPts.length >= 2) {
           const p1 = toXY(st.dotPts[0]), v = toXY(st.dotPts[1]);
-          shape += `<line x1="${v.x}" y1="${v.y}" x2="${p1.x}" y2="${p1.y}" stroke="#2563eb" stroke-width="3.6" marker-end="url(#laArr_blue)" />`;
+          shape += `<line x1="${v.x}" y1="${v.y}" x2="${p1.x}" y2="${p1.y}" stroke="var(--la-blue)" stroke-width="3.6" marker-end="url(#laArr_blue)" />`;
           if (st.dotPts.length === 3) {
             const p2 = toXY(st.dotPts[2]);
             const a1 = LAGeo.angleDeg(v, p1), a2 = LAGeo.angleDeg(v, p2);
@@ -847,16 +847,16 @@ const LAModulesPart2 = {
             const minor = ccw > 180 ? 360 - ccw : ccw;
             const start = st.dotReflex ? (ccw > 180 ? a1 : a2) : (ccw <= 180 ? a1 : a2);
             const sweep = st.dotReflex && minor > 0 ? 360 - minor : minor;
-            shape += LAGeo.svgAngleArc(v, start, sweep, 46, '#7c3aed', 0.2, true);
-            shape += `<line x1="${v.x}" y1="${v.y}" x2="${p2.x}" y2="${p2.y}" stroke="#ea580c" stroke-width="3.6" marker-end="url(#laArr_orange)" />`;
+            shape += LAGeo.svgAngleArc(v, start, sweep, 46, 'var(--la-purple)', 0.2, true);
+            shape += `<line x1="${v.x}" y1="${v.y}" x2="${p2.x}" y2="${p2.y}" stroke="var(--la-orange)" stroke-width="3.6" marker-end="url(#laArr_orange)" />`;
             const mid = LAGeo.pointAt(v, start + sweep / 2, 68);
-            shape += `<text x="${mid.x}" y="${mid.y}" text-anchor="middle" font-size="14" font-weight="800" fill="#7c3aed">${Math.round(sweep)}°</text>`;
-            shape += LAGeo.svgPoint(p2, 'C', '#ea580c', '', app.showLabels);
+            shape += `<text x="${mid.x}" y="${mid.y}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--la-purple)">${Math.round(sweep)}°</text>`;
+            shape += LAGeo.svgPoint(p2, 'C', 'var(--la-orange)', '', app.showLabels);
           }
-          shape += LAGeo.svgPoint(p1, 'A', '#2563eb', '', app.showLabels);
-          shape += LAGeo.svgPoint(v, 'B', '#7c3aed', '', app.showLabels, { dx: -16, dy: 20 });
+          shape += LAGeo.svgPoint(p1, 'A', 'var(--la-blue)', '', app.showLabels);
+          shape += LAGeo.svgPoint(v, 'B', 'var(--la-purple)', '', app.showLabels, { dx: -16, dy: 20 });
         } else if (st.dotPts.length === 1) {
-          shape += LAGeo.svgPoint(toXY(st.dotPts[0]), 'A', '#2563eb', '', true);
+          shape += LAGeo.svgPoint(toXY(st.dotPts[0]), 'A', 'var(--la-blue)', '', true);
         }
         return dots + shape;
       }
@@ -871,7 +871,7 @@ const LAModulesPart2 = {
         const ccw = LAGeo.ccwDiff(r1.deg, r2.deg);
         const start = ccw <= 180 ? r1.deg : r2.deg;
         const sweep = ccw <= 180 ? ccw : 360 - ccw;
-        arcSvg = LAGeo.svgAngleArc(v, start, sweep, 64, '#7c3aed', 0.22, true);
+        arcSvg = LAGeo.svgAngleArc(v, start, sweep, 64, 'var(--la-purple)', 0.22, true);
       }
 
       const rayLines = st.rays.map((ray, idx) => {
@@ -886,7 +886,7 @@ const LAModulesPart2 = {
       return `
         ${arcSvg}
         ${rayLines}
-        ${LAGeo.svgPoint(v, 'O', '#0f172a', '', app.showLabels, { dx: -18, dy: 22 })}
+        ${LAGeo.svgPoint(v, 'O', 'var(--la-ink)', '', app.showLabels, { dx: -18, dy: 22 })}
       `;
     },
 
@@ -1059,18 +1059,18 @@ const LAModulesPart2 = {
         let nums = '';
         for (let i = 1; i <= 12; i++) {
           const p = LAGeo.pointAt({ x: cx, y: cy }, 90 - i * 30, 128);
-          nums += `<text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">${i}</text>`;
+          nums += `<text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--la-ink)">${i}</text>`;
         }
         const hTip = LAGeo.pointAt({ x: cx, y: cy }, hMath, 85);
         const mTip = LAGeo.pointAt({ x: cx, y: cy }, mMath, 114);
         return `
-          <circle cx="${cx}" cy="${cy}" r="154" fill="#ffffff" stroke="#2563eb" stroke-width="4" />
-          ${LAGeo.svgAngleArc({ x: cx, y: cy }, start, sweep, 56, '#7c3aed', 0.2, true)}
+          <circle cx="${cx}" cy="${cy}" r="154" fill="var(--la-card)" stroke="var(--la-blue)" stroke-width="4" />
+          ${LAGeo.svgAngleArc({ x: cx, y: cy }, start, sweep, 56, 'var(--la-purple)', 0.2, true)}
           ${nums}
-          <line x1="${cx}" y1="${cy}" x2="${hTip.x}" y2="${hTip.y}" stroke="#ea580c" stroke-width="6" stroke-linecap="round" />
-          <line x1="${cx}" y1="${cy}" x2="${mTip.x}" y2="${mTip.y}" stroke="#2563eb" stroke-width="4" stroke-linecap="round" />
-          <circle cx="${cx}" cy="${cy}" r="6" fill="#0f172a" />
-          <text x="${cx}" y="398" text-anchor="middle" font-size="13" font-weight="800" fill="#7c3aed">Angle = ${Math.round(sweep)}°</text>
+          <line x1="${cx}" y1="${cy}" x2="${hTip.x}" y2="${hTip.y}" stroke="var(--la-orange)" stroke-width="6" stroke-linecap="round" />
+          <line x1="${cx}" y1="${cy}" x2="${mTip.x}" y2="${mTip.y}" stroke="var(--la-blue)" stroke-width="4" stroke-linecap="round" />
+          <circle cx="${cx}" cy="${cy}" r="6" fill="var(--la-ink)" />
+          <text x="${cx}" y="398" text-anchor="middle" font-size="13" font-weight="800" fill="var(--la-purple)">Angle = ${Math.round(sweep)}°</text>
         `;
       }
 
@@ -1079,13 +1079,13 @@ const LAModulesPart2 = {
         const frameEnd = { x: 460, y: 295 };
         const leafEnd = LAGeo.pointAt(hinge, st.doorDeg, 210);
         return `
-          <line x1="150" y1="295" x2="510" y2="295" stroke="#94a3b8" stroke-width="6" stroke-dasharray="10,6" />
-          <line x1="${hinge.x}" y1="${hinge.y}" x2="${frameEnd.x}" y2="${frameEnd.y}" stroke="#2563eb" stroke-width="5" />
-          ${LAGeo.svgAngleArc(hinge, 0, st.doorDeg, 80, '#7c3aed', 0.18, true)}
-          <line x1="${hinge.x}" y1="${hinge.y}" x2="${leafEnd.x}" y2="${leafEnd.y}" stroke="#ea580c" stroke-width="10" stroke-linecap="round" />
-          <circle cx="${hinge.x}" cy="${hinge.y}" r="8" fill="#0f172a" />
-          <text x="${hinge.x - 10}" y="${hinge.y + 26}" font-size="12.5" font-weight="800" fill="#0f172a">Hinge Vertex O</text>
-          <text x="330" y="70" text-anchor="middle" font-size="14" font-weight="800" fill="#7c3aed">Top View: Door Swing Opening = ${st.doorDeg}°</text>
+          <line x1="150" y1="295" x2="510" y2="295" stroke="var(--la-sub)" stroke-width="6" stroke-dasharray="10,6" />
+          <line x1="${hinge.x}" y1="${hinge.y}" x2="${frameEnd.x}" y2="${frameEnd.y}" stroke="var(--la-blue)" stroke-width="5" />
+          ${LAGeo.svgAngleArc(hinge, 0, st.doorDeg, 80, 'var(--la-purple)', 0.18, true)}
+          <line x1="${hinge.x}" y1="${hinge.y}" x2="${leafEnd.x}" y2="${leafEnd.y}" stroke="var(--la-orange)" stroke-width="10" stroke-linecap="round" />
+          <circle cx="${hinge.x}" cy="${hinge.y}" r="8" fill="var(--la-ink)" />
+          <text x="${hinge.x - 10}" y="${hinge.y + 26}" font-size="12.5" font-weight="800" fill="var(--la-ink)">Hinge Vertex O</text>
+          <text x="330" y="70" text-anchor="middle" font-size="14" font-weight="800" fill="var(--la-purple)">Top View: Door Swing Opening = ${st.doorDeg}°</text>
         `;
       }
 
@@ -1097,15 +1097,15 @@ const LAModulesPart2 = {
         const h1 = LAGeo.pointAt(pivot, 180 + half, 110);
         const h2 = LAGeo.pointAt(pivot, 180 - half, 110);
         return `
-          ${LAGeo.svgAngleArc(pivot, 360 - half, st.scissorsDeg, 65, '#ea580c', 0.18, true)}
-          ${LAGeo.svgAngleArc(pivot, 180 - half, st.scissorsDeg, 55, '#2563eb', 0.18, true)}
-          <line x1="${h1.x}" y1="${h1.y}" x2="${b1.x}" y2="${b1.y}" stroke="#475569" stroke-width="7" stroke-linecap="round" />
-          <line x1="${h2.x}" y1="${h2.y}" x2="${b2.x}" y2="${b2.y}" stroke="#475569" stroke-width="7" stroke-linecap="round" />
-          <circle cx="${h1.x}" cy="${h1.y}" r="20" fill="none" stroke="#2563eb" stroke-width="6" />
-          <circle cx="${h2.x}" cy="${h2.y}" r="20" fill="none" stroke="#2563eb" stroke-width="6" />
-          <circle cx="${pivot.x}" cy="${pivot.y}" r="7" fill="#ffffff" stroke="#0f172a" stroke-width="3" />
-          <text x="${pivot.x + 90}" y="${pivot.y + 4}" font-size="13" font-weight="800" fill="#ea580c">${st.scissorsDeg}° (Blades)</text>
-          <text x="${pivot.x - 100}" y="${pivot.y + 4}" text-anchor="middle" font-size="13" font-weight="800" fill="#2563eb">${st.scissorsDeg}° (Handles)</text>
+          ${LAGeo.svgAngleArc(pivot, 360 - half, st.scissorsDeg, 65, 'var(--la-orange)', 0.18, true)}
+          ${LAGeo.svgAngleArc(pivot, 180 - half, st.scissorsDeg, 55, 'var(--la-blue)', 0.18, true)}
+          <line x1="${h1.x}" y1="${h1.y}" x2="${b1.x}" y2="${b1.y}" stroke="var(--la-sub)" stroke-width="7" stroke-linecap="round" />
+          <line x1="${h2.x}" y1="${h2.y}" x2="${b2.x}" y2="${b2.y}" stroke="var(--la-sub)" stroke-width="7" stroke-linecap="round" />
+          <circle cx="${h1.x}" cy="${h1.y}" r="20" fill="none" stroke="var(--la-blue)" stroke-width="6" />
+          <circle cx="${h2.x}" cy="${h2.y}" r="20" fill="none" stroke="var(--la-blue)" stroke-width="6" />
+          <circle cx="${pivot.x}" cy="${pivot.y}" r="7" fill="var(--la-node-fill)" stroke="var(--la-ink)" stroke-width="3" />
+          <text x="${pivot.x + 90}" y="${pivot.y + 4}" font-size="13" font-weight="800" fill="var(--la-orange)">${st.scissorsDeg}° (Blades)</text>
+          <text x="${pivot.x - 100}" y="${pivot.y + 4}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--la-blue)">${st.scissorsDeg}° (Handles)</text>
         `;
       }
 
@@ -1114,12 +1114,12 @@ const LAModulesPart2 = {
         const pRight = LAGeo.pointAt(spine, 0, 175);
         const pLeft = LAGeo.pointAt(spine, st.bookDeg, 175);
         return `
-          ${LAGeo.svgAngleArc(spine, 0, st.bookDeg, 72, '#7c3aed', 0.18, true)}
-          <line x1="${spine.x}" y1="${spine.y}" x2="${pRight.x}" y2="${pRight.y}" stroke="#2563eb" stroke-width="9" stroke-linecap="round" />
-          <line x1="${spine.x}" y1="${spine.y}" x2="${pLeft.x}" y2="${pLeft.y}" stroke="#ea580c" stroke-width="9" stroke-linecap="round" />
-          <circle cx="${spine.x}" cy="${spine.y}" r="8" fill="#0f172a" />
-          <text x="${spine.x}" y="${spine.y + 26}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">Book Spine (Vertex)</text>
-          <text x="${spine.x}" y="80" text-anchor="middle" font-size="14" font-weight="800" fill="#7c3aed">Book Opening Angle = ${st.bookDeg}° (${LAGeo.classifyAngle(st.bookDeg).name})</text>
+          ${LAGeo.svgAngleArc(spine, 0, st.bookDeg, 72, 'var(--la-purple)', 0.18, true)}
+          <line x1="${spine.x}" y1="${spine.y}" x2="${pRight.x}" y2="${pRight.y}" stroke="var(--la-blue)" stroke-width="9" stroke-linecap="round" />
+          <line x1="${spine.x}" y1="${spine.y}" x2="${pLeft.x}" y2="${pLeft.y}" stroke="var(--la-orange)" stroke-width="9" stroke-linecap="round" />
+          <circle cx="${spine.x}" cy="${spine.y}" r="8" fill="var(--la-ink)" />
+          <text x="${spine.x}" y="${spine.y + 26}" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--la-ink)">Book Spine (Vertex)</text>
+          <text x="${spine.x}" y="80" text-anchor="middle" font-size="14" font-weight="800" fill="var(--la-purple)">Book Opening Angle = ${st.bookDeg}° (${LAGeo.classifyAngle(st.bookDeg).name})</text>
         `;
       }
 
@@ -1131,14 +1131,14 @@ const LAModulesPart2 = {
         const tip = LAGeo.pointAt({ x: cx, y: cy }, deg, r);
         const isBound = (i === 0 || i === st.chakraSpokeSpan);
         spokes += `<line x1="${cx}" y1="${cy}" x2="${tip.x}" y2="${tip.y}"
-          stroke="${isBound ? '#ea580c' : '#1e3a8a'}" stroke-width="${isBound ? 3.5 : 1.8}" />`;
+          stroke="${isBound ? 'var(--la-orange)' : 'var(--la-chakra-rim)'}" stroke-width="${isBound ? 3.5 : 1.8}" />`;
       }
       return `
-        ${LAGeo.svgAngleArc({ x: cx, y: cy }, 0, st.chakraSpokeSpan * 15, 118, '#ea580c', 0.24, true)}
-        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1e3a8a" stroke-width="7" />
+        ${LAGeo.svgAngleArc({ x: cx, y: cy }, 0, st.chakraSpokeSpan * 15, 118, 'var(--la-orange)', 0.24, true)}
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--la-chakra-rim)" stroke-width="7" />
         ${spokes}
-        <circle cx="${cx}" cy="${cy}" r="18" fill="#1e3a8a" />
-        <text x="${cx}" y="402" text-anchor="middle" font-size="13" font-weight="800" fill="#1e3a8a">
+        <circle cx="${cx}" cy="${cy}" r="18" fill="var(--la-chakra-fill)" />
+        <text x="${cx}" y="402" text-anchor="middle" font-size="13" font-weight="800" fill="var(--la-chakra-fill)">
           360° ÷ 24 Spokes = 15° each • ${st.chakraSpokeSpan} adjacent gaps = ${st.chakraSpokeSpan * 15}°
         </text>
       `;

@@ -20,7 +20,7 @@ const LAModulesPart1 = {
       'We use capital English letters (A, B, C, ...) to name distinct points.'
     ],
     steps: [
-      'Click anywhere on the white board to place a new point.',
+      'Click anywhere on the drawing board to place a new point.',
       'Switch to Drag mode or drag any dot to move its exact location.',
       'Select a point and rename its capital letter in the right panel.'
     ],
@@ -31,9 +31,9 @@ const LAModulesPart1 = {
         showCoords: true,
         selectedIdx: 0,
         pts: [
-          { x: 180, y: 150, label: 'A', color: '#2563eb' },
-          { x: 380, y: 240, label: 'B', color: '#ea580c' },
-          { x: 500, y: 120, label: 'C', color: '#7c3aed' }
+          { x: 180, y: 150, label: 'A', color: 'var(--la-blue)' },
+          { x: 380, y: 240, label: 'B', color: 'var(--la-orange)' },
+          { x: 500, y: 120, label: 'C', color: 'var(--la-purple)' }
         ]
       };
     },
@@ -55,7 +55,7 @@ const LAModulesPart1 = {
     },
 
     renderSVG(st, app) {
-      const cols = ['#2563eb', '#ea580c', '#7c3aed'];
+      const cols = ['var(--la-blue)', 'var(--la-orange)', 'var(--la-purple)'];
       const ptsSvg = st.pts.map((p, idx) => {
         const isSel = idx === st.selectedIdx;
         const coord = st.showCoords ? `(${Math.round(p.x)}, ${Math.round(p.y)})` : '';
@@ -63,7 +63,7 @@ const LAModulesPart1 = {
         return ring + LAGeo.svgPoint(p, p.label, p.color || cols[idx % 3], `pt_${idx}`, app.showLabels, { dx: 11, dy: -11 }, coord);
       }).join('');
       return `
-        <text x="18" y="26" font-size="12" font-weight="700" fill="#64748b">
+        <text x="18" y="26" font-size="12" font-weight="700" fill="var(--la-sub)">
           ${st.mode === 'add' ? 'Click open canvas to place new point • Drag existing point to move' : 'Drag any point to move its exact location'}
         </text>
         ${ptsSvg}
@@ -110,7 +110,7 @@ const LAModulesPart1 = {
       for (const ch of alpha) {
         if (!used.has(ch)) { next = ch; break; }
       }
-      const cols = ['#2563eb', '#ea580c', '#7c3aed'];
+      const cols = ['var(--la-blue)', 'var(--la-orange)', 'var(--la-purple)'];
       st.pts.push({ x: pos.x, y: pos.y, label: next, color: cols[st.pts.length % 3] });
       st.selectedIdx = st.pts.length - 1;
     },
@@ -170,7 +170,7 @@ const LAModulesPart1 = {
         pendingStart: null,
         showDetour: false,
         segs: [
-          { a: { x: 160, y: 240, label: 'A' }, b: { x: 480, y: 170, label: 'B' }, color: '#2563eb' }
+          { a: { x: 160, y: 240, label: 'A' }, b: { x: 480, y: 170, label: 'B' }, color: 'var(--la-blue)' }
         ],
         selectedSeg: 0
       };
@@ -212,23 +212,23 @@ const LAModulesPart1 = {
           const cx2 = s.a.x + dx * 0.65 - nx * 0.6, cy2 = s.a.y + dy * 0.65 - ny * 0.6;
           svg += `
             <path d="M ${s.a.x} ${s.a.y} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${s.b.x} ${s.b.y}"
-              fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="6,5" />
-            <text x="${mx + nx * 0.2}" y="${my + ny * 0.2 - 12}" text-anchor="middle" fill="#7c3aed" font-size="12" font-weight="800"
-              style="paint-order:stroke;stroke:#ffffff;stroke-width:4px;">Longer Curved Route (~${LAGeo.round1(lenCm * 1.38)} cm)</text>
+              fill="none" stroke="var(--la-purple)" stroke-width="2.5" stroke-dasharray="6,5" />
+            <text x="${mx + nx * 0.2}" y="${my + ny * 0.2 - 12}" text-anchor="middle" fill="var(--la-purple)" font-size="12" font-weight="800"
+              style="paint-order:stroke;stroke:var(--la-halo);stroke-width:4px;">Longer Curved Route (~${LAGeo.round1(lenCm * 1.38)} cm)</text>
           `;
         }
 
         svg += `<line x1="${s.a.x}" y1="${s.a.y}" x2="${s.b.x}" y2="${s.b.y}" stroke="${s.color}" stroke-width="${isSel ? 4.2 : 3}" stroke-linecap="round" />`;
         if (app.showLabels) {
-          svg += `<rect x="${mx - 32}" y="${my - 26}" width="64" height="20" rx="6" fill="#ffffff" stroke="${s.color}" stroke-width="1.2"/>
+          svg += `<rect x="${mx - 32}" y="${my - 26}" width="64" height="20" rx="6" fill="var(--la-card)" stroke="${s.color}" stroke-width="1.2"/>
                   <text x="${mx}" y="${my - 12}" text-anchor="middle" fill="${s.color}" font-size="11.5" font-weight="800">${lenCm} cm</text>`;
         }
         svg += LAGeo.svgPoint(s.a, s.a.label, s.color, `seg_${idx}_a`, app.showLabels, { dx: -16, dy: -10 });
-        svg += LAGeo.svgPoint(s.b, s.b.label, '#ea580c', `seg_${idx}_b`, app.showLabels, { dx: 10, dy: -10 });
+        svg += LAGeo.svgPoint(s.b, s.b.label, 'var(--la-orange)', `seg_${idx}_b`, app.showLabels, { dx: 10, dy: -10 });
       });
 
       if (st.pendingStart) {
-        svg += LAGeo.svgPoint(st.pendingStart, 'Start', '#7c3aed', '', true, { dx: 10, dy: -10 });
+        svg += LAGeo.svgPoint(st.pendingStart, 'Start', 'var(--la-purple)', '', true, { dx: 10, dy: -10 });
       }
       return svg;
     },
@@ -270,7 +270,7 @@ const LAModulesPart1 = {
       } else {
         const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
         const idxA = Math.min(24, st.segs.length * 2);
-        const cols = ['#2563eb', '#059669', '#7c3aed', '#ea580c'];
+        const cols = ['var(--la-blue)', 'var(--la-green)', 'var(--la-purple)', 'var(--la-orange)'];
         st.segs.push({
           a: { x: st.pendingStart.x, y: st.pendingStart.y, label: letters[idxA] },
           b: { x: pos.x, y: pos.y, label: letters[idxA + 1] },
@@ -329,7 +329,7 @@ const LAModulesPart1 = {
         showUniqueDemo: false,
         testPointP: { x: 420, y: 120 },
         lines: [
-          { a: { x: 180, y: 260, label: 'A' }, b: { x: 470, y: 170, label: 'B' }, color: '#2563eb' }
+          { a: { x: 180, y: 260, label: 'A' }, b: { x: 470, y: 170, label: 'B' }, color: 'var(--la-blue)' }
         ],
         selectedLine: 0
       };
@@ -364,17 +364,17 @@ const LAModulesPart1 = {
         if (st.showUniqueDemo && idx === st.selectedLine) {
           const altEdge = LAGeo.lineClip(ln.a, st.testPointP);
           svg += `<line x1="${altEdge.a.x}" y1="${altEdge.a.y}" x2="${altEdge.b.x}" y2="${altEdge.b.y}"
-            stroke="#059669" stroke-width="2.2" stroke-dasharray="6,4"
+            stroke="var(--la-green)" stroke-width="2.2" stroke-dasharray="6,4"
             marker-start="url(#laArr_emerald)" marker-end="url(#laArr_emerald)" />`;
-          svg += LAGeo.svgPoint(st.testPointP, 'P (off line)', '#059669', 'line_test_p', app.showLabels, { dx: 10, dy: -10 });
+          svg += LAGeo.svgPoint(st.testPointP, 'P (off line)', 'var(--la-green)', 'line_test_p', app.showLabels, { dx: 10, dy: -10 });
         }
 
         svg += LAGeo.svgPoint(ln.a, ln.a.label, ln.color, `ln_${idx}_a`, app.showLabels, { dx: -14, dy: -12 });
-        svg += LAGeo.svgPoint(ln.b, ln.b.label, '#7c3aed', `ln_${idx}_b`, app.showLabels, { dx: 10, dy: -12 });
+        svg += LAGeo.svgPoint(ln.b, ln.b.label, 'var(--la-purple)', `ln_${idx}_b`, app.showLabels, { dx: 10, dy: -12 });
       });
 
       if (st.pendingStart) {
-        svg += LAGeo.svgPoint(st.pendingStart, 'Pt 1', '#ea580c', '', true, { dx: 10, dy: -10 });
+        svg += LAGeo.svgPoint(st.pendingStart, 'Pt 1', 'var(--la-orange)', '', true, { dx: 10, dy: -10 });
       }
       return svg;
     },
@@ -416,7 +416,7 @@ const LAModulesPart1 = {
       } else {
         const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
         const idxA = Math.min(24, st.lines.length * 2);
-        const cols = ['#2563eb', '#ea580c'];
+        const cols = ['var(--la-blue)', 'var(--la-orange)'];
         st.lines.push({
           a: { x: st.pendingStart.x, y: st.pendingStart.y, label: letters[idxA] },
           b: { x: pos.x, y: pos.y, label: letters[idxA + 1] },
@@ -499,35 +499,35 @@ const LAModulesPart1 = {
         // 3 Clean Side-by-Side Comparison Rows
         return `
           <!-- Row 1: Line -->
-          <rect x="24" y="34" width="612" height="106" rx="10" fill="#eff6ff" stroke="#bfdbfe" />
-          <text x="42" y="60" font-size="13" font-weight="800" fill="#1d4ed8">1. LINE (PQ↔) — 0 Endpoints, Extends Infinitely in BOTH Directions</text>
-          <line x1="60" y1="100" x2="600" y2="100" stroke="#2563eb" stroke-width="3.5" marker-start="url(#laArr_blue)" marker-end="url(#laArr_blue)" />
-          ${LAGeo.svgPoint({ x: 220, y: 100 }, 'P', '#2563eb', '', app.showLabels, { dx: -4, dy: -14 })}
-          ${LAGeo.svgPoint({ x: 440, y: 100 }, 'Q', '#2563eb', '', app.showLabels, { dx: -4, dy: -14 })}
+          <rect x="24" y="34" width="612" height="106" rx="10" fill="var(--la-box-blue-bg)" stroke="var(--la-box-blue-border)" />
+          <text x="42" y="60" font-size="13" font-weight="800" fill="var(--la-blue)">1. LINE (PQ↔) — 0 Endpoints, Extends Infinitely in BOTH Directions</text>
+          <line x1="60" y1="100" x2="600" y2="100" stroke="var(--la-blue)" stroke-width="3.5" marker-start="url(#laArr_blue)" marker-end="url(#laArr_blue)" />
+          ${LAGeo.svgPoint({ x: 220, y: 100 }, 'P', 'var(--la-blue)', '', app.showLabels, { dx: -4, dy: -14 })}
+          ${LAGeo.svgPoint({ x: 440, y: 100 }, 'Q', 'var(--la-blue)', '', app.showLabels, { dx: -4, dy: -14 })}
 
           <!-- Row 2: Ray -->
-          <rect x="24" y="160" width="612" height="106" rx="10" fill="#f5f3ff" stroke="#ddd6fe" />
-          <text x="42" y="186" font-size="13" font-weight="800" fill="#6d28d9">2. RAY (XY→) — 1 Fixed Starting Point, Extends Infinitely in ONE Direction</text>
-          <line x1="120" y1="228" x2="600" y2="228" stroke="#7c3aed" stroke-width="3.5" marker-end="url(#laArr_purple)" />
-          ${LAGeo.svgPoint({ x: 120, y: 228 }, 'X (Start)', '#7c3aed', '', app.showLabels, { dx: -12, dy: -15 })}
-          ${LAGeo.svgPoint({ x: 370, y: 228 }, 'Y', '#7c3aed', '', app.showLabels, { dx: -4, dy: -15 })}
+          <rect x="24" y="160" width="612" height="106" rx="10" fill="var(--la-box-purple-bg)" stroke="var(--la-box-purple-border)" />
+          <text x="42" y="186" font-size="13" font-weight="800" fill="var(--la-purple)">2. RAY (XY→) — 1 Fixed Starting Point, Extends Infinitely in ONE Direction</text>
+          <line x1="120" y1="228" x2="600" y2="228" stroke="var(--la-purple)" stroke-width="3.5" marker-end="url(#laArr_purple)" />
+          ${LAGeo.svgPoint({ x: 120, y: 228 }, 'X (Start)', 'var(--la-purple)', '', app.showLabels, { dx: -12, dy: -15 })}
+          ${LAGeo.svgPoint({ x: 370, y: 228 }, 'Y', 'var(--la-purple)', '', app.showLabels, { dx: -4, dy: -15 })}
 
           <!-- Row 3: Line Segment -->
-          <rect x="24" y="286" width="612" height="106" rx="10" fill="#fff7ed" stroke="#fed7aa" />
-          <text x="42" y="312" font-size="13" font-weight="800" fill="#c2410c">3. LINE SEGMENT (MN̄) — 2 Fixed Endpoints, Finite Measurable Length</text>
-          <line x1="150" y1="354" x2="490" y2="354" stroke="#ea580c" stroke-width="3.5" stroke-linecap="round" />
-          ${LAGeo.svgPoint({ x: 150, y: 354 }, 'M', '#ea580c', '', app.showLabels, { dx: -6, dy: -14 })}
-          ${LAGeo.svgPoint({ x: 490, y: 354 }, 'N', '#ea580c', '', app.showLabels, { dx: -4, dy: -14 })}
-          <text x="320" y="376" text-anchor="middle" font-size="12" font-weight="800" fill="#c2410c">Fixed Length = 8.5 cm</text>
+          <rect x="24" y="286" width="612" height="106" rx="10" fill="var(--la-box-orange-bg)" stroke="var(--la-box-orange-border)" />
+          <text x="42" y="312" font-size="13" font-weight="800" fill="var(--la-orange)">3. LINE SEGMENT (MN̄) — 2 Fixed Endpoints, Finite Measurable Length</text>
+          <line x1="150" y1="354" x2="490" y2="354" stroke="var(--la-orange)" stroke-width="3.5" stroke-linecap="round" />
+          ${LAGeo.svgPoint({ x: 150, y: 354 }, 'M', 'var(--la-orange)', '', app.showLabels, { dx: -6, dy: -14 })}
+          ${LAGeo.svgPoint({ x: 490, y: 354 }, 'N', 'var(--la-orange)', '', app.showLabels, { dx: -4, dy: -14 })}
+          <text x="320" y="376" text-anchor="middle" font-size="12" font-weight="800" fill="var(--la-orange)">Fixed Length = 8.5 cm</text>
         `;
       }
 
       const end = LAGeo.rayClip(st.start, st.through, 18);
       return `
         <line x1="${st.start.x}" y1="${st.start.y}" x2="${end.x}" y2="${end.y}"
-          stroke="#2563eb" stroke-width="3.6" marker-end="url(#laArr_blue)" />
-        ${LAGeo.svgPoint(st.start, 'A (Start)', '#7c3aed', 'ray_start', app.showLabels, { dx: -24, dy: 22 })}
-        ${LAGeo.svgPoint(st.through, 'B', '#ea580c', 'ray_through', app.showLabels, { dx: 10, dy: -12 })}
+          stroke="var(--la-blue)" stroke-width="3.6" marker-end="url(#laArr_blue)" />
+        ${LAGeo.svgPoint(st.start, 'A (Start)', 'var(--la-purple)', 'ray_start', app.showLabels, { dx: -24, dy: 22 })}
+        ${LAGeo.svgPoint(st.through, 'B', 'var(--la-orange)', 'ray_through', app.showLabels, { dx: 10, dy: -12 })}
       `;
     },
 
@@ -622,27 +622,27 @@ const LAModulesPart1 = {
       const midPt = LAGeo.pointAt(st.vertex, st.baseDeg + st.angleDeg / 2, arcR + 24);
 
       return `
-        ${LAGeo.svgAngleArc(st.vertex, st.baseDeg, st.angleDeg, arcR, '#7c3aed', 0.18, true)}
+        ${LAGeo.svgAngleArc(st.vertex, st.baseDeg, st.angleDeg, arcR, 'var(--la-purple)', 0.18, true)}
 
         <!-- Base Arm OA (Blue) -->
         <line x1="${st.vertex.x}" y1="${st.vertex.y}" x2="${pA.x}" y2="${pA.y}"
-          stroke="#2563eb" stroke-width="${st.highlightParts ? 4.2 : 3.2}" marker-end="url(#laArr_blue)" />
+          stroke="var(--la-blue)" stroke-width="${st.highlightParts ? 4.2 : 3.2}" marker-end="url(#laArr_blue)" />
         <!-- Rotating Arm OB (Orange) -->
         <line x1="${st.vertex.x}" y1="${st.vertex.y}" x2="${pB.x}" y2="${pB.y}"
-          stroke="#ea580c" stroke-width="${st.highlightParts ? 4.2 : 3.2}" marker-end="url(#laArr_orange)" />
+          stroke="var(--la-orange)" stroke-width="${st.highlightParts ? 4.2 : 3.2}" marker-end="url(#laArr_orange)" />
 
         ${app.showLabels ? `
-          <text x="${midPt.x}" y="${midPt.y + 4}" text-anchor="middle" fill="#7c3aed" font-size="14" font-weight="800"
-            style="paint-order:stroke;stroke:#ffffff;stroke-width:4px;">${Math.round(st.angleDeg)}°</text>
+          <text x="${midPt.x}" y="${midPt.y + 4}" text-anchor="middle" fill="var(--la-purple)" font-size="14" font-weight="800"
+            style="paint-order:stroke;stroke:var(--la-halo);stroke-width:4px;">${Math.round(st.angleDeg)}°</text>
           ${st.highlightParts ? `
-            <text x="${(st.vertex.x + pA.x) / 2}" y="${(st.vertex.y + pA.y) / 2 + 20}" text-anchor="middle" fill="#2563eb" font-size="11.5" font-weight="800">Arm OA→</text>
-            <text x="${(st.vertex.x + pB.x) / 2 - 22}" y="${(st.vertex.y + pB.y) / 2 - 12}" text-anchor="middle" fill="#ea580c" font-size="11.5" font-weight="800">Arm OB→</text>
+            <text x="${(st.vertex.x + pA.x) / 2}" y="${(st.vertex.y + pA.y) / 2 + 20}" text-anchor="middle" fill="var(--la-blue)" font-size="11.5" font-weight="800">Arm OA→</text>
+            <text x="${(st.vertex.x + pB.x) / 2 - 22}" y="${(st.vertex.y + pB.y) / 2 - 12}" text-anchor="middle" fill="var(--la-orange)" font-size="11.5" font-weight="800">Arm OB→</text>
           ` : ''}
         ` : ''}
 
-        ${LAGeo.svgPoint(st.vertex, st.highlightParts ? 'Vertex O' : 'O', '#7c3aed', 'form_o', app.showLabels, { dx: -28, dy: 22 })}
-        ${LAGeo.svgPoint(pA, 'A', '#2563eb', 'form_a', app.showLabels, { dx: 12, dy: 4 })}
-        ${LAGeo.svgPoint(pB, 'B', '#ea580c', 'form_b', app.showLabels, { dx: 10, dy: -12 })}
+        ${LAGeo.svgPoint(st.vertex, st.highlightParts ? 'Vertex O' : 'O', 'var(--la-purple)', 'form_o', app.showLabels, { dx: -28, dy: 22 })}
+        ${LAGeo.svgPoint(pA, 'A', 'var(--la-blue)', 'form_a', app.showLabels, { dx: 12, dy: 4 })}
+        ${LAGeo.svgPoint(pB, 'B', 'var(--la-orange)', 'form_b', app.showLabels, { dx: 10, dy: -12 })}
       `;
     },
 
@@ -772,27 +772,27 @@ const LAModulesPart1 = {
 
       const circleOverlay = st.transparentCircle ? `
         <circle cx="${v2.x}" cy="${v2.y}" r="${Math.min(130, st.len2 * 0.72)}"
-          fill="rgba(255, 247, 237, 0.55)" stroke="#ea580c" stroke-width="1.8" stroke-dasharray="5,4" />
+          fill="var(--la-orange-soft)" stroke="var(--la-orange)" stroke-width="1.8" stroke-dasharray="5,4" />
       ` : '';
 
       return `
         <!-- Angle 1 (Blue) -->
-        ${LAGeo.svgAngleArc(v1, 0, st.deg1, 46, '#2563eb', 0.16, true)}
-        <line x1="${v1.x}" y1="${v1.y}" x2="${pA.x}" y2="${pA.y}" stroke="#2563eb" stroke-width="3.6" marker-end="url(#laArr_blue)" />
-        <line x1="${v1.x}" y1="${v1.y}" x2="${pB.x}" y2="${pB.y}" stroke="#2563eb" stroke-width="3.6" marker-end="url(#laArr_blue)" />
-        ${LAGeo.svgPoint(v1, 'O', '#2563eb', '', app.showLabels, { dx: -20, dy: 20 })}
-        ${LAGeo.svgPoint(pA, 'A', '#2563eb', '', app.showLabels, { dx: 10, dy: 4 })}
-        ${LAGeo.svgPoint(pB, 'B', '#2563eb', 'cmp_b', app.showLabels, { dx: 8, dy: -10 })}
+        ${LAGeo.svgAngleArc(v1, 0, st.deg1, 46, 'var(--la-blue)', 0.16, true)}
+        <line x1="${v1.x}" y1="${v1.y}" x2="${pA.x}" y2="${pA.y}" stroke="var(--la-blue)" stroke-width="3.6" marker-end="url(#laArr_blue)" />
+        <line x1="${v1.x}" y1="${v1.y}" x2="${pB.x}" y2="${pB.y}" stroke="var(--la-blue)" stroke-width="3.6" marker-end="url(#laArr_blue)" />
+        ${LAGeo.svgPoint(v1, 'O', 'var(--la-blue)', '', app.showLabels, { dx: -20, dy: 20 })}
+        ${LAGeo.svgPoint(pA, 'A', 'var(--la-blue)', '', app.showLabels, { dx: 10, dy: 4 })}
+        ${LAGeo.svgPoint(pB, 'B', 'var(--la-blue)', 'cmp_b', app.showLabels, { dx: 8, dy: -10 })}
 
         <!-- Angle 2 (Orange + Transparent Circle Cutout) -->
         <g opacity="${t > 0.05 ? 0.85 : 1}">
           ${circleOverlay}
-          ${LAGeo.svgAngleArc(v2, base2, st.deg2, 54, '#ea580c', 0.16, true)}
-          <line x1="${v2.x}" y1="${v2.y}" x2="${pP.x}" y2="${pP.y}" stroke="#ea580c" stroke-width="3.2" marker-end="url(#laArr_orange)" />
-          <line x1="${v2.x}" y1="${v2.y}" x2="${pR.x}" y2="${pR.y}" stroke="#ea580c" stroke-width="3.2" marker-end="url(#laArr_orange)" />
-          ${LAGeo.svgPoint(v2, t > 0.9 ? 'Q=O' : 'Q', '#ea580c', '', app.showLabels, { dx: -14, dy: 22 })}
-          ${LAGeo.svgPoint(pP, 'P', '#ea580c', '', app.showLabels, { dx: 10, dy: 8 })}
-          ${LAGeo.svgPoint(pR, 'R', '#ea580c', 'cmp_r', app.showLabels, { dx: 8, dy: -12 })}
+          ${LAGeo.svgAngleArc(v2, base2, st.deg2, 54, 'var(--la-orange)', 0.16, true)}
+          <line x1="${v2.x}" y1="${v2.y}" x2="${pP.x}" y2="${pP.y}" stroke="var(--la-orange)" stroke-width="3.2" marker-end="url(#laArr_orange)" />
+          <line x1="${v2.x}" y1="${v2.y}" x2="${pR.x}" y2="${pR.y}" stroke="var(--la-orange)" stroke-width="3.2" marker-end="url(#laArr_orange)" />
+          ${LAGeo.svgPoint(v2, t > 0.9 ? 'Q=O' : 'Q', 'var(--la-orange)', '', app.showLabels, { dx: -14, dy: 22 })}
+          ${LAGeo.svgPoint(pP, 'P', 'var(--la-orange)', '', app.showLabels, { dx: 10, dy: 8 })}
+          ${LAGeo.svgPoint(pR, 'R', 'var(--la-orange)', 'cmp_r', app.showLabels, { dx: 8, dy: -12 })}
         </g>
       `;
     },

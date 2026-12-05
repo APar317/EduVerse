@@ -1,33 +1,133 @@
 /* ==========================================================================
    LINES & ANGLES LAB — Class 6 Ganita Prakash, Chapter 2
-   Clean Light Academic Geometry Laboratory • Scoped Strictly to #laLab
-   Colors: White / Light Slate Background • Blue, Orange & Purple Geometry
+   Integrated EduVerse Theme (Dark High-Contrast Default + Light-Theme Sync)
+   Scoped Strictly to #laLab and body.la-standalone
    ========================================================================== */
 
-#laLab {
-  --la-bg: #f8fafc;
-  --la-card: #ffffff;
-  --la-surface: #f1f5f9;
-  --la-border: #cbd5e1;
-  --la-border-soft: #e2e8f0;
-  --la-ink: #0f172a;
-  --la-sub: #475569;
-  --la-muted: #64748b;
+#laLab,
+body.la-standalone {
+  --la-bg: var(--bg-dark, #080d1a);
+  --la-card: var(--bg-card, #101728);
+  --la-surface: var(--bg-card-elevated, #162035);
+  --la-hover: var(--bg-card-hover, #1c2944);
+  --la-canvas: var(--canvas-bg, #090e1a);
+  --la-input: var(--input-bg, #090e1c);
+  --la-border: var(--border-medium, rgba(255, 255, 255, 0.15));
+  --la-border-soft: var(--border-subtle, rgba(255, 255, 255, 0.08));
+  --la-border-cyan: var(--border-cyan, rgba(0, 229, 255, 0.4));
+  --la-ink: var(--text-main, #f8fafc);
+  --la-sub: var(--text-sub, #94a3b8);
+  --la-muted: var(--text-muted, #64748b);
+  --la-shadow: var(--shadow-card, 0 10px 30px -10px rgba(0, 0, 0, 0.5));
+
+  /* Harmonized Geometry Colors: Blue (Base), Orange (Rotating/Compare), Purple (Vertex/Angle) */
+  --la-blue: #38bdf8;
+  --la-blue-deep: #0284c7;
+  --la-blue-soft: rgba(56, 189, 248, 0.14);
+  --la-blue-text: #bae6fd;
+
+  --la-orange: #fb923c;
+  --la-orange-soft: rgba(251, 146, 60, 0.15);
+  --la-orange-text: #fed7aa;
+
+  --la-purple: #a78bfa;
+  --la-purple-soft: rgba(167, 139, 250, 0.16);
+  --la-purple-text: #ddd6fe;
+
+  --la-green: var(--accent-green, #10b981);
+  --la-rose: var(--accent-rose, #f43f5e);
+  --la-cyan: var(--accent-cyan, #00e5ff);
+
+  /* SVG Canvas & Component Tokens */
+  --la-grid-major: rgba(148, 163, 184, 0.12);
+  --la-grid-minor: rgba(148, 163, 184, 0.05);
+  --la-halo: #090e1a;
+  --la-node-fill: #101728;
+  --la-svg-box-bg: #162035;
+  --la-prot-body: rgba(16, 23, 40, 0.86);
+  --la-prot-core: rgba(9, 14, 26, 0.92);
+  --la-prot-tick-major: #e2e8f0;
+  --la-prot-tick-minor: #64748b;
+  --la-prot-label: #94a3b8;
+  --la-cardboard-bg: #162035;
+  --la-cardboard-stroke: rgba(148, 163, 184, 0.35);
+  --la-dot-idle: #334155;
+  --la-dot-stroke: #64748b;
+  --la-chakra-fill: #38bdf8;
+  --la-chakra-rim: #60a5fa;
+  --la-box-blue-bg: rgba(56, 189, 248, 0.09);
+  --la-box-blue-border: rgba(56, 189, 248, 0.32);
+  --la-box-purple-bg: rgba(167, 139, 250, 0.1);
+  --la-box-purple-border: rgba(167, 139, 250, 0.34);
+  --la-box-orange-bg: rgba(251, 146, 60, 0.09);
+  --la-box-orange-border: rgba(251, 146, 60, 0.34);
+}
+
+/* Auto-Sync when user toggles EduVerse Light Theme */
+body.light-theme #laLab {
   --la-blue: #2563eb;
+  --la-blue-deep: #1d4ed8;
   --la-blue-soft: rgba(37, 99, 235, 0.12);
+  --la-blue-text: #1e3a8a;
+
   --la-orange: #ea580c;
   --la-orange-soft: rgba(234, 88, 12, 0.13);
+  --la-orange-text: #7c2d12;
+
   --la-purple: #7c3aed;
   --la-purple-soft: rgba(124, 58, 237, 0.12);
-  --la-green: #059669;
+  --la-purple-text: #4c1d95;
 
+  --la-green: #059669;
+  --la-rose: #dc2626;
+  --la-cyan: #0284c7;
+
+  --la-grid-major: #e2e8f0;
+  --la-grid-minor: #f1f5f9;
+  --la-halo: #ffffff;
+  --la-node-fill: #ffffff;
+  --la-svg-box-bg: #ffffff;
+  --la-prot-body: rgba(239, 246, 255, 0.72);
+  --la-prot-core: rgba(255, 255, 255, 0.88);
+  --la-prot-tick-major: #0f172a;
+  --la-prot-tick-minor: #64748b;
+  --la-prot-label: #475569;
+  --la-cardboard-bg: #f1f5f9;
+  --la-cardboard-stroke: #cbd5e1;
+  --la-dot-idle: #cbd5e1;
+  --la-dot-stroke: #64748b;
+  --la-chakra-fill: #1e3a8a;
+  --la-chakra-rim: #1e3a8a;
+  --la-box-blue-bg: #eff6ff;
+  --la-box-blue-border: #bfdbfe;
+  --la-box-purple-bg: #f5f3ff;
+  --la-box-purple-border: #ddd6fe;
+  --la-box-orange-bg: #fff7ed;
+  --la-box-orange-border: #fed7aa;
+}
+
+body.la-standalone {
+  margin: 0;
+  padding: 18px;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: #080d1a;
+  background-image:
+    radial-gradient(circle at 10% 15%, rgba(0, 229, 255, 0.03) 0%, transparent 40%),
+    radial-gradient(circle at 90% 85%, rgba(139, 92, 246, 0.03) 0%, transparent 40%);
   color: var(--la-ink);
-  background: var(--la-bg);
-  border: 1px solid var(--la-border-soft);
-  border-radius: 16px;
-  padding: 14px;
-  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+#laStandaloneRoot {
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+#laLab {
+  font-family: var(--font-family, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif);
+  color: var(--la-ink);
+  background: transparent;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -41,14 +141,7 @@
   box-sizing: border-box;
 }
 
-body.la-standalone {
-  margin: 0;
-  padding: 16px;
-  background: #eef2ff;
-  min-height: 100vh;
-}
-
-/* Header Bar */
+/* Header Bar — matches EduVerse card header styling */
 #laLab .la-header {
   display: flex;
   align-items: center;
@@ -57,8 +150,9 @@ body.la-standalone {
   gap: 12px;
   background: var(--la-card);
   border: 1px solid var(--la-border-soft);
-  border-radius: 12px;
-  padding: 12px 16px;
+  border-radius: 14px;
+  padding: 12px 18px;
+  box-shadow: var(--la-shadow);
 }
 
 #laLab .la-title-group {
@@ -70,15 +164,20 @@ body.la-standalone {
 #laLab .la-brand-badge {
   width: 42px;
   height: 42px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #2563eb, #7c3aed);
-  color: #ffffff;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--la-cyan), var(--accent-violet, #8b5cf6));
+  color: #050a14;
   font-size: 20px;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(0, 229, 255, 0.22);
+}
+
+body.light-theme #laLab .la-brand-badge {
+  color: #ffffff;
 }
 
 #laLab .la-main-title {
@@ -104,31 +203,37 @@ body.la-standalone {
 }
 
 #laLab .la-tag {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
   font-size: 0.72rem;
-  font-weight: 800;
-  padding: 4px 10px;
+  font-weight: 700;
+  padding: 5px 12px;
   border-radius: 9999px;
-  background: var(--la-blue-soft);
-  color: var(--la-blue);
-  border: 1px solid rgba(37, 99, 235, 0.25);
+  background: rgba(0, 229, 255, 0.1);
+  color: var(--la-cyan);
+  border: 1px solid var(--la-border-cyan);
+}
+
+body.light-theme #laLab .la-tag {
+  background: rgba(2, 132, 199, 0.1);
 }
 
 /* 12-Module Selector Strip */
 #laLab .la-module-nav {
   display: flex;
-  gap: 6px;
+  gap: 7px;
   overflow-x: auto;
-  padding: 4px 2px 6px 2px;
+  padding: 2px 2px 8px 2px;
   scrollbar-width: thin;
+  scrollbar-color: var(--la-border) transparent;
 }
 
 #laLab .la-mod-tab {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 9px;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 10px;
   border: 1px solid var(--la-border-soft);
   background: var(--la-card);
   color: var(--la-sub);
@@ -141,16 +246,21 @@ body.la-standalone {
 }
 
 #laLab .la-mod-tab:hover {
-  border-color: var(--la-blue);
-  color: var(--la-blue);
-  background: #eff6ff;
+  border-color: var(--la-border-cyan);
+  color: var(--la-cyan);
+  background: var(--la-hover);
 }
 
 #laLab .la-mod-tab.active {
-  background: var(--la-blue);
-  border-color: var(--la-blue);
+  background: var(--la-cyan);
+  border-color: var(--la-cyan);
+  color: #050a14;
+  box-shadow: 0 4px 16px rgba(0, 229, 255, 0.28);
+}
+
+body.light-theme #laLab .la-mod-tab.active {
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
 }
 
 #laLab .la-mod-num {
@@ -160,33 +270,43 @@ body.la-standalone {
   width: 20px;
   height: 20px;
   border-radius: 6px;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
   font-size: 0.7rem;
   font-weight: 800;
-  background: rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.08);
   color: inherit;
 }
 
+body.light-theme #laLab .la-mod-num {
+  background: rgba(15, 23, 42, 0.08);
+}
+
 #laLab .la-mod-tab.active .la-mod-num {
+  background: rgba(5, 10, 20, 0.18);
+}
+
+body.light-theme #laLab .la-mod-tab.active .la-mod-num {
   background: rgba(255, 255, 255, 0.24);
 }
 
 /* 3-Panel Lab Grid (Left: Learning | Center: Workspace | Right: Controls) */
 #laLab .la-workspace-grid {
   display: grid;
-  grid-template-columns: 285px minmax(0, 1fr) 270px;
-  gap: 12px;
+  grid-template-columns: 285px minmax(0, 1fr) 275px;
+  gap: 14px;
   align-items: stretch;
 }
 
 #laLab .la-panel {
   background: var(--la-card);
   border: 1px solid var(--la-border-soft);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+  box-shadow: var(--la-shadow);
 }
 
 #laLab .la-panel-title {
@@ -194,10 +314,10 @@ body.la-standalone {
   font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.7px;
   color: var(--la-muted);
   border-bottom: 1px solid var(--la-border-soft);
-  padding-bottom: 6px;
+  padding-bottom: 7px;
 }
 
 /* Left Panel: Learning & Instructions */
@@ -216,13 +336,13 @@ body.la-standalone {
 }
 
 #laLab .la-def-box {
-  background: #eff6ff;
+  background: var(--la-box-blue-bg);
   border-left: 4px solid var(--la-blue);
   border-radius: 8px;
   padding: 9px 11px;
   font-size: 0.8rem;
   line-height: 1.45;
-  color: #1e3a8a;
+  color: var(--la-blue-text);
 }
 
 #laLab .la-def-box strong {
@@ -231,6 +351,7 @@ body.la-standalone {
   font-size: 0.74rem;
   text-transform: uppercase;
   letter-spacing: 0.4px;
+  color: var(--la-blue);
 }
 
 #laLab .la-points-list {
@@ -245,13 +366,13 @@ body.la-standalone {
 }
 
 #laLab .la-observe-box {
-  background: #f5f3ff;
-  border: 1px solid rgba(124, 58, 237, 0.25);
+  background: var(--la-box-purple-bg);
+  border: 1px solid var(--la-box-purple-border);
   border-radius: 8px;
   padding: 9px 11px;
   font-size: 0.79rem;
   line-height: 1.45;
-  color: #4c1d95;
+  color: var(--la-purple-text);
 }
 
 #laLab .la-observe-box strong {
@@ -263,13 +384,13 @@ body.la-standalone {
 }
 
 #laLab .la-steps-box {
-  background: #fff7ed;
-  border: 1px solid rgba(234, 88, 12, 0.25);
+  background: var(--la-box-orange-bg);
+  border: 1px solid var(--la-box-orange-border);
   border-radius: 8px;
   padding: 9px 11px;
   font-size: 0.79rem;
   line-height: 1.45;
-  color: #7c2d12;
+  color: var(--la-orange-text);
 }
 
 #laLab .la-steps-box strong {
@@ -284,12 +405,13 @@ body.la-standalone {
 #laLab .la-center-stage {
   background: var(--la-card);
   border: 1px solid var(--la-border-soft);
-  border-radius: 12px;
-  padding: 12px;
+  border-radius: 14px;
+  padding: 13px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+  box-shadow: var(--la-shadow);
 }
 
 #laLab .la-stage-topbar {
@@ -308,28 +430,33 @@ body.la-standalone {
 }
 
 #laLab .la-metric-pill {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.8rem;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.78rem;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 5px 11px;
   border-radius: 8px;
   background: var(--la-surface);
   color: var(--la-ink);
   border: 1px solid var(--la-border);
 }
 
-#laLab .la-metric-pill.blue { background: var(--la-blue-soft); color: var(--la-blue); border-color: rgba(37, 99, 235, 0.3); }
-#laLab .la-metric-pill.orange { background: var(--la-orange-soft); color: var(--la-orange); border-color: rgba(234, 88, 12, 0.3); }
-#laLab .la-metric-pill.purple { background: var(--la-purple-soft); color: var(--la-purple); border-color: rgba(124, 58, 237, 0.3); }
+#laLab .la-metric-pill.blue { background: var(--la-blue-soft); color: var(--la-blue); border-color: var(--la-box-blue-border); }
+#laLab .la-metric-pill.orange { background: var(--la-orange-soft); color: var(--la-orange); border-color: var(--la-box-orange-border); }
+#laLab .la-metric-pill.purple { background: var(--la-purple-soft); color: var(--la-purple); border-color: var(--la-box-purple-border); }
 
 #laLab .la-svg-wrap {
   position: relative;
   width: 100%;
-  background: #ffffff;
+  background: var(--la-canvas);
   border: 1.5px solid var(--la-border);
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   touch-action: none;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.25);
+}
+
+body.light-theme #laLab .la-svg-wrap {
+  box-shadow: none;
 }
 
 #laLab .la-svg-board {
@@ -342,12 +469,13 @@ body.la-standalone {
 }
 
 #laLab .la-stage-footer {
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   font-weight: 600;
   color: var(--la-sub);
   background: var(--la-surface);
-  border-radius: 8px;
-  padding: 7px 10px;
+  border: 1px solid var(--la-border-soft);
+  border-radius: 9px;
+  padding: 8px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -359,11 +487,11 @@ body.la-standalone {
 #laLab .la-ctrl-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   background: var(--la-surface);
   border: 1px solid var(--la-border-soft);
-  border-radius: 9px;
-  padding: 9px 10px;
+  border-radius: 10px;
+  padding: 10px 11px;
 }
 
 #laLab .la-ctrl-label {
@@ -376,15 +504,15 @@ body.la-standalone {
 }
 
 #laLab .la-ctrl-val {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
   font-size: 0.76rem;
   font-weight: 700;
-  color: var(--la-blue);
+  color: var(--la-cyan);
 }
 
 #laLab input[type="range"].la-slider {
   width: 100%;
-  accent-color: var(--la-blue);
+  accent-color: var(--la-cyan);
   cursor: pointer;
 }
 
@@ -392,14 +520,21 @@ body.la-standalone {
 #laLab input[type="text"].la-text-input,
 #laLab select.la-select {
   width: 100%;
-  padding: 6px 8px;
+  padding: 7px 9px;
   border: 1px solid var(--la-border);
-  border-radius: 7px;
-  background: #ffffff;
+  border-radius: 8px;
+  background: var(--la-input);
   color: var(--la-ink);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
   font-size: 0.82rem;
   font-weight: 700;
+  outline: none;
+}
+
+#laLab input[type="number"].la-num-input:focus,
+#laLab input[type="text"].la-text-input:focus,
+#laLab select.la-select:focus {
+  border-color: var(--la-cyan);
 }
 
 #laLab .la-btn-row {
@@ -413,7 +548,7 @@ body.la-standalone {
   padding: 7px 10px;
   border-radius: 8px;
   border: 1px solid var(--la-border);
-  background: #ffffff;
+  background: var(--la-card);
   color: var(--la-ink);
   font-family: inherit;
   font-size: 0.77rem;
@@ -424,31 +559,38 @@ body.la-standalone {
 }
 
 #laLab .la-btn:hover {
-  border-color: var(--la-blue);
-  color: var(--la-blue);
-  background: #eff6ff;
+  border-color: var(--la-border-cyan);
+  color: var(--la-cyan);
+  background: var(--la-hover);
 }
 
 #laLab .la-btn.primary {
   background: var(--la-blue);
   border-color: var(--la-blue);
-  color: #ffffff;
+  color: #050a14;
 }
 
 #laLab .la-btn.primary:hover {
-  background: #1d4ed8;
-  color: #ffffff;
+  opacity: 0.92;
+  color: #050a14;
 }
 
 #laLab .la-btn.orange {
   background: var(--la-orange);
   border-color: var(--la-orange);
-  color: #ffffff;
+  color: #050a14;
 }
 
 #laLab .la-btn.purple {
   background: var(--la-purple);
   border-color: var(--la-purple);
+  color: #050a14;
+}
+
+body.light-theme #laLab .la-btn.primary,
+body.light-theme #laLab .la-btn.orange,
+body.light-theme #laLab .la-btn.purple,
+body.light-theme #laLab .la-btn.primary:hover {
   color: #ffffff;
 }
 
@@ -468,6 +610,10 @@ body.la-standalone {
   cursor: pointer;
 }
 
+#laLab .la-toggle-line input[type="checkbox"] {
+  accent-color: var(--la-cyan);
+}
+
 #laLab .la-mini-list {
   display: flex;
   flex-direction: column;
@@ -482,11 +628,17 @@ body.la-standalone {
   justify-content: space-between;
   font-size: 0.75rem;
   font-weight: 700;
-  padding: 5px 8px;
+  padding: 6px 9px;
   border-radius: 7px;
   border: 1px solid var(--la-border-soft);
-  background: #ffffff;
+  background: var(--la-card);
+  color: var(--la-sub);
   cursor: pointer;
+}
+
+#laLab .la-mini-item:hover {
+  background: var(--la-hover);
+  color: var(--la-ink);
 }
 
 #laLab .la-mini-item.active {
@@ -505,7 +657,7 @@ body.la-standalone {
   padding: 6px 4px;
   border-radius: 7px;
   border: 1px solid var(--la-border-soft);
-  background: #ffffff;
+  background: var(--la-card);
   font-size: 0.7rem;
   font-weight: 700;
   color: var(--la-sub);
@@ -538,7 +690,6 @@ body.la-standalone {
 /* Mobile Layout (<= 768px) */
 @media (max-width: 768px) {
   #laLab {
-    padding: 8px;
     gap: 8px;
   }
   #laLab .la-workspace-grid {
@@ -546,7 +697,7 @@ body.la-standalone {
   }
   #laLab .la-center-stage {
     order: 1;
-    padding: 8px;
+    padding: 9px;
   }
   #laLab .la-right-controls {
     order: 2;
@@ -558,7 +709,7 @@ body.la-standalone {
   }
 }
 
-/* Integrated EduVerse Mount Adjustments (Sidebar occupies ~280px beside #laEduVerseMount) */
+/* Integrated EduVerse Mount Adjustments */
 @media (max-width: 1520px) {
   #laEduVerseMount #laLab .la-workspace-grid {
     grid-template-columns: 245px minmax(0, 1fr) 235px;
