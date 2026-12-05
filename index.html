@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="dream-garden/css/style.css?v=4.6">
   <link rel="stylesheet" href="dream-garden/css/game.css?v=4.6">
   <link rel="stylesheet" href="dream-garden/css/animations.css?v=4.6">
+  <link rel="stylesheet" href="lines-angles/css/lab.css?v=1.0">
 </head>
 <body class="dark-theme">
 
@@ -288,12 +289,12 @@
         <section class="view-screen hidden" id="screenChapterModules">
           <div class="view-screen-header">
             <button class="btn-back-nav" onclick="app.selectSubject('Maths')">&larr; Back to Chapters</button>
-            <span class="view-tag-badge">NCERT CHAPTER 6 • GANITA PRAKASH</span>
-            <h1 class="view-main-heading">Chapter 6: Perimeter and Area</h1>
-            <p class="view-sub-heading">Choose a learning module below to begin:</p>
+            <span class="view-tag-badge" id="chapterModBadge">NCERT CHAPTER 6 • GANITA PRAKASH</span>
+            <h1 class="view-main-heading" id="chapterModHeading">Chapter 6: Perimeter and Area</h1>
+            <p class="view-sub-heading" id="chapterModSub">Choose a learning module below to begin:</p>
           </div>
 
-          <div class="grid-modules-three">
+          <div class="grid-modules-three" id="chapterModulesGrid">
             <!-- Option 1: Concept Video -->
             <div class="card-module-option" onclick="app.openModule('video')">
               <div class="mod-icon-badge mod-video-bg">▶️</div>
@@ -783,6 +784,17 @@
           <div id="dg"></div>
         </section>
 
+        <!-- ============================================================== -->
+        <!-- SCREEN 4E: LINES & ANGLES LAB (Chapter 2 Simulation)           -->
+        <!-- ============================================================== -->
+        <section class="view-screen hidden" id="screenModuleLinesAngles">
+          <div class="view-screen-header" style="margin-bottom: 12px;">
+            <button class="btn-back-nav" onclick="app.openChapter('Chapter 2: Lines and Angles')">&larr; Back to Chapter Options</button>
+            <span class="view-tag-badge">MODULE 2 • CHAPTER 2 INTERACTIVE SIMULATION</span>
+          </div>
+          <div id="laEduVerseMount"></div>
+        </section>
+
       </main> <!-- /app-workspace-body -->
     </div> <!-- /app-main-content -->
   </div> <!-- /app-layout -->
@@ -797,6 +809,10 @@
   <script src="dream-garden/js/garden-world.js?v=4.6"></script>
   <script src="dream-garden/js/missions.js?v=4.6"></script>
   <script src="dream-garden/js/main.js?v=4.6"></script>
-  <script src="app.js?v=18.0"></script>
+  <script src="lines-angles/js/geo.js?v=1.0"></script>
+  <script src="lines-angles/js/modules_part1.js?v=1.0"></script>
+  <script src="lines-angles/js/modules_part2.js?v=1.0"></script>
+  <script src="lines-angles/js/app.js?v=1.0"></script>
+  <script src="app.js?v=19.0"></script>
 </body>
 </html>

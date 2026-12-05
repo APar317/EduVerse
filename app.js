@@ -444,8 +444,20 @@ const app = {
     const container = document.getElementById('chapterSelectContainer');
     if (container) {
       if (this.activeClass === 6 && subjectName === 'Maths') {
-        // ONLY REAL CHAPTER (Area & Perimeter) - All fake chapters removed!
         container.innerHTML = `
+          <div class="card-chapter-primary" onclick="app.openChapter('Chapter 2: Lines and Angles')">
+            <div class="ch-badge-row">
+              <span class="ch-badge-live">⚡ NCERT Chapter 2</span>
+              <span class="ch-badge-status">Simulation Lab Ready</span>
+            </div>
+            <h2 class="ch-primary-title">Chapter 2: Lines and Angles</h2>
+            <p class="ch-primary-desc">Ganita Prakash (NCERT Class 6). Hands-on exploration of points, line segments, lines, rays, angle formation, protractor measurement &amp; real-world geometry.</p>
+            <div class="ch-primary-footer">
+              <span class="ch-modules-count">4 Modules: Concept Video (Soon) • Animation (Simulation) • Game (Soon) • Quizzes (Soon)</span>
+              <span class="btn-open-ch">Open Chapter &rarr;</span>
+            </div>
+          </div>
+
           <div class="card-chapter-primary" onclick="app.openChapter('Chapter 6: Perimeter and Area')">
             <div class="ch-badge-row">
               <span class="ch-badge-live">⚡ NCERT Chapter 6</span>
@@ -493,22 +505,133 @@ const app = {
     this.activeChapter = chName;
     this.activeModule = 'modules';
 
+    const isCh2 = chName.includes('Lines and Angles');
+    const badge = document.getElementById('chapterModBadge');
+    const heading = document.getElementById('chapterModHeading');
+    const sub = document.getElementById('chapterModSub');
+    const grid = document.getElementById('chapterModulesGrid');
+
+    if (badge) badge.textContent = isCh2 ? 'NCERT CHAPTER 2 • GANITA PRAKASH' : 'NCERT CHAPTER 6 • GANITA PRAKASH';
+    if (heading) heading.textContent = chName;
+    if (sub) sub.textContent = isCh2
+      ? 'Explore Lines & Angles in the exact learning sequence (Simulation Lab live now; Videos, Game & Quizzes coming next):'
+      : 'Choose a learning module below to begin:';
+
+    if (grid) {
+      if (isCh2) {
+        grid.innerHTML = `
+          <div class="card-module-option" onclick="app.showChapter2ComingSoon('Concept Video')">
+            <div class="mod-icon-badge mod-video-bg">▶️</div>
+            <span class="mod-num-tag">OPTION 1 • COMING SOON</span>
+            <h2 class="mod-title">Concept Video</h2>
+            <p class="mod-desc">Chapter 2 micro-lecture videos on points, lines, rays, angles &amp; protractor measurement will be added next.</p>
+            <div class="mod-btn-action"><span>Video Lectures Coming Soon</span></div>
+          </div>
+
+          <div class="card-module-option active-glow" onclick="app.openModule('animation')">
+            <div class="mod-icon-badge mod-sim-bg">📐</div>
+            <span class="mod-num-tag">OPTION 2 • LIVE LAB</span>
+            <h2 class="mod-title">Animation (Simulation)</h2>
+            <p class="mod-desc">LINES &amp; ANGLES LAB! 12 hands-on geometry simulations covering points, rays, rotating arms, special angles, virtual protractor &amp; more.</p>
+            <div class="mod-btn-action"><span>Launch Lines &amp; Angles Lab &rarr;</span></div>
+          </div>
+
+          <div class="card-module-option" onclick="app.showChapter2ComingSoon('Interactive Game')">
+            <div class="mod-icon-badge" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff;">🎮</div>
+            <span class="mod-num-tag" style="color: #10b981;">MODULE 3 • COMING SOON</span>
+            <h2 class="mod-title">Angles Interactive Game</h2>
+            <p class="mod-desc">2D interactive geometry mission game for Lines &amp; Angles will follow after Simulation and Quizzes.</p>
+            <div class="mod-btn-action"><span>Game Coming Soon</span></div>
+          </div>
+
+          <div class="card-module-option" onclick="app.showChapter2ComingSoon('Quizzes')">
+            <div class="mod-icon-badge mod-quiz-bg">📝</div>
+            <span class="mod-num-tag">MODULE 4 • COMING SOON</span>
+            <h2 class="mod-title">Quizzes</h2>
+            <p class="mod-desc">Chapter 2 interactive 60-second assessment questions will be added next.</p>
+            <div class="mod-btn-action"><span>Quizzes Coming Soon</span></div>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = `
+          <div class="card-module-option" onclick="app.openModule('video')">
+            <div class="mod-icon-badge mod-video-bg">▶️</div>
+            <span class="mod-num-tag">OPTION 1</span>
+            <h2 class="mod-title">Concept Video</h2>
+            <p class="mod-desc">Watch visual video lectures on boundary length and tile surface area before launching the simulation.</p>
+            <div class="mod-btn-action"><span>Open Video Lectures &rarr;</span></div>
+          </div>
+
+          <div class="card-module-option active-glow" onclick="app.openModule('animation')">
+            <div class="mod-icon-badge mod-sim-bg">🔬</div>
+            <span class="mod-num-tag">OPTION 2 • LIVE LAB</span>
+            <h2 class="mod-title">Animation (Simulation)</h2>
+            <p class="mod-desc">Hands-on Virtual Math Lab! Input any dimensions, watch dynamic unit-grid scaling, and step-by-step formula derivations.</p>
+            <div class="mod-btn-action"><span>Launch Interactive Lab &rarr;</span></div>
+          </div>
+
+          <div class="card-module-option active-glow" onclick="app.openModule('garden')">
+            <div class="mod-icon-badge" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff;">🏡</div>
+            <span class="mod-num-tag" style="color: #10b981;">MODULE 3 • INTERACTIVE 2D GAME</span>
+            <h2 class="mod-title">Dream Garden Project</h2>
+            <p class="mod-desc">Build, Explore & Learn! Play 6 interactive Area &amp; Perimeter garden games, solve challenges A–F &amp; design your own dream garden.</p>
+            <div class="mod-btn-action"><span>Play Dream Garden &rarr;</span></div>
+          </div>
+
+          <div class="card-module-option" onclick="app.openModule('quizzes')">
+            <div class="mod-icon-badge mod-quiz-bg">📝</div>
+            <span class="mod-num-tag">MODULE 4 • ASSESSMENT</span>
+            <h2 class="mod-title">Quizzes</h2>
+            <p class="mod-desc">20 smart questions with real-time progression, speed-accuracy scoring, and step-by-step visual solutions.</p>
+            <div class="mod-btn-action"><span>Start Quiz &rarr;</span></div>
+          </div>
+        `;
+      }
+    }
+
     this.hideAllScreens();
     const scr = document.getElementById('screenChapterModules');
     if (scr) scr.classList.remove('hidden');
 
     this.renderLeftSidebar();
-    this.updateBreadcrumb(`Class ${this.activeClass} / ${this.activeSubject || 'Mathematics'} / Perimeter & Area`);
+    this.updateBreadcrumb(`Class ${this.activeClass} / ${this.activeSubject || 'Mathematics'} / ${isCh2 ? 'Lines & Angles' : 'Perimeter & Area'}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   },
 
+  showChapter2ComingSoon(partName) {
+    const sub = document.getElementById('chapterModSub');
+    if (sub) {
+      sub.innerHTML = `<strong style="color: var(--accent-cyan);">Chapter 2 ${partName}</strong> will be added soon! Click <strong>Animation (Simulation)</strong> below to explore <strong>LINES &amp; ANGLES LAB</strong> right now.`;
+    }
+  },
+
   // =========================================================================
-  // STEP 4: THE 3 MODULES (Concept Video, Animation, Quizzes)
+  // STEP 4: CHAPTER MODULES (Concept Video, Animation, Game, Quizzes)
   // =========================================================================
   openModule(moduleName) {
     this.activeModule = moduleName;
     this.closeMobileSidebar();
     this.hideAllScreens();
+
+    const isCh2 = (this.activeChapter || '').includes('Lines and Angles');
+
+    if (isCh2) {
+      if (moduleName === 'animation') {
+        const scr = document.getElementById('screenModuleLinesAngles');
+        if (scr) scr.classList.remove('hidden');
+        this.updateBreadcrumb(`Class ${this.activeClass} / Mathematics / Lines & Angles / Animation (Lines & Angles Lab)`);
+        if (window.LinesAnglesLab) {
+          LinesAnglesLab.init('#laEduVerseMount');
+        }
+      } else {
+        this.openChapter('Chapter 2: Lines and Angles');
+        this.showChapter2ComingSoon(moduleName === 'video' ? 'Concept Video' : moduleName === 'garden' ? 'Interactive Game' : 'Quizzes');
+        return;
+      }
+      this.renderLeftSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
 
     if (moduleName === 'video') {
       const scr = document.getElementById('screenModuleVideo');
@@ -663,8 +786,9 @@ const app = {
       `;
     }
 
-    // 3. CHAPTER LEVEL (Notebook Drawing 3)
+    // 3. CHAPTER LEVEL (Dynamic: Chapter 2 or Chapter 6)
     if (this.activeChapter) {
+      const isCh2 = this.activeChapter.includes('Lines and Angles');
       html += `
         <div class="sidebar-item-box active-chapter-box" onclick="app.openChapter('${this.activeChapter}')" title="Click to view 4 modules">
           <div class="box-header">
@@ -672,39 +796,39 @@ const app = {
             <span class="box-link">4 Modules</span>
           </div>
           <div class="box-content-row">
-            <span class="chapter-num-badge">1.</span>
+            <span class="chapter-num-badge">${isCh2 ? '2.' : '6.'}</span>
             <div class="box-titles">
-              <strong>Perimeter & Area</strong>
-              <span class="ch-badge-mini">NCERT Chapter 6</span>
+              <strong>${isCh2 ? 'Lines &amp; Angles' : 'Perimeter &amp; Area'}</strong>
+              <span class="ch-badge-mini">${isCh2 ? 'NCERT Chapter 2' : 'NCERT Chapter 6'}</span>
             </div>
           </div>
         </div>
       `;
 
-      // 4. CHAPTER MODULES SUBMENU (Concept Video, Animation, Dream Garden Project, Quizzes)
+      // 4. CHAPTER MODULES SUBMENU (Same Order: Concept Video, Animation, Game, Quizzes)
       html += `
         <div class="sidebar-modules-menu">
           <div class="menu-label">CHAPTER MODULES</div>
           <button class="side-module-btn ${this.activeModule === 'video' ? 'active' : ''}" onclick="app.openModule('video')">
             <span class="mod-num">1</span>
             <span class="icon">▶️</span>
-            <span>Concept Video</span>
+            <span>Concept Video${isCh2 ? ' (Soon)' : ''}</span>
           </button>
           <button class="side-module-btn ${this.activeModule === 'animation' ? 'active' : ''}" onclick="app.openModule('animation')">
             <span class="mod-num">2</span>
-            <span class="icon">🔬</span>
+            <span class="icon">${isCh2 ? '📐' : '🔬'}</span>
             <span>Animation (Lab)</span>
             <span class="active-pulse-mini"></span>
           </button>
           <button class="side-module-btn ${this.activeModule === 'garden' ? 'active' : ''}" onclick="app.openModule('garden')">
             <span class="mod-num">3</span>
-            <span class="icon">🏡</span>
-            <span>Dream Garden Project</span>
+            <span class="icon">${isCh2 ? '🎮' : '🏡'}</span>
+            <span>${isCh2 ? 'Angles Game (Soon)' : 'Dream Garden Project'}</span>
           </button>
           <button class="side-module-btn ${this.activeModule === 'quizzes' ? 'active' : ''}" onclick="app.openModule('quizzes')">
             <span class="mod-num">4</span>
             <span class="icon">📝</span>
-            <span>Quizzes</span>
+            <span>Quizzes${isCh2 ? ' (Soon)' : ''}</span>
           </button>
         </div>
       `;
@@ -725,7 +849,8 @@ const app = {
       'screenModuleVideo',
       'screenModuleAnimation',
       'screenModuleQuiz',
-      'screenModuleDreamGarden'
+      'screenModuleDreamGarden',
+      'screenModuleLinesAngles'
     ];
     screens.forEach(s => {
       const el = document.getElementById(s);

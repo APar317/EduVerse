@@ -1,0 +1,581 @@
+/* ==========================================================================
+   LINES & ANGLES LAB — Class 6 Ganita Prakash, Chapter 2
+   Clean Light Academic Geometry Laboratory • Scoped Strictly to #laLab
+   Colors: White / Light Slate Background • Blue, Orange & Purple Geometry
+   ========================================================================== */
+
+#laLab {
+  --la-bg: #f8fafc;
+  --la-card: #ffffff;
+  --la-surface: #f1f5f9;
+  --la-border: #cbd5e1;
+  --la-border-soft: #e2e8f0;
+  --la-ink: #0f172a;
+  --la-sub: #475569;
+  --la-muted: #64748b;
+  --la-blue: #2563eb;
+  --la-blue-soft: rgba(37, 99, 235, 0.12);
+  --la-orange: #ea580c;
+  --la-orange-soft: rgba(234, 88, 12, 0.13);
+  --la-purple: #7c3aed;
+  --la-purple-soft: rgba(124, 58, 237, 0.12);
+  --la-green: #059669;
+
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color: var(--la-ink);
+  background: var(--la-bg);
+  border: 1px solid var(--la-border-soft);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#laLab *,
+#laLab *::before,
+#laLab *::after {
+  box-sizing: border-box;
+}
+
+body.la-standalone {
+  margin: 0;
+  padding: 16px;
+  background: #eef2ff;
+  min-height: 100vh;
+}
+
+/* Header Bar */
+#laLab .la-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--la-card);
+  border: 1px solid var(--la-border-soft);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+#laLab .la-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#laLab .la-brand-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#laLab .la-main-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: var(--la-ink);
+}
+
+#laLab .la-subtitle {
+  margin: 2px 0 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--la-sub);
+}
+
+#laLab .la-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#laLab .la-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: var(--la-blue-soft);
+  color: var(--la-blue);
+  border: 1px solid rgba(37, 99, 235, 0.25);
+}
+
+/* 12-Module Selector Strip */
+#laLab .la-module-nav {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 2px 6px 2px;
+  scrollbar-width: thin;
+}
+
+#laLab .la-mod-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--la-border-soft);
+  background: var(--la-card);
+  color: var(--la-sub);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+#laLab .la-mod-tab:hover {
+  border-color: var(--la-blue);
+  color: var(--la-blue);
+  background: #eff6ff;
+}
+
+#laLab .la-mod-tab.active {
+  background: var(--la-blue);
+  border-color: var(--la-blue);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+#laLab .la-mod-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: rgba(15, 23, 42, 0.08);
+  color: inherit;
+}
+
+#laLab .la-mod-tab.active .la-mod-num {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* 3-Panel Lab Grid (Left: Learning | Center: Workspace | Right: Controls) */
+#laLab .la-workspace-grid {
+  display: grid;
+  grid-template-columns: 285px minmax(0, 1fr) 270px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+#laLab .la-panel {
+  background: var(--la-card);
+  border: 1px solid var(--la-border-soft);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+#laLab .la-panel-title {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--la-muted);
+  border-bottom: 1px solid var(--la-border-soft);
+  padding-bottom: 6px;
+}
+
+/* Left Panel: Learning & Instructions */
+#laLab .la-topic-heading {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--la-ink);
+}
+
+#laLab .la-short-expl {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--la-sub);
+}
+
+#laLab .la-def-box {
+  background: #eff6ff;
+  border-left: 4px solid var(--la-blue);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #1e3a8a;
+}
+
+#laLab .la-def-box strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+#laLab .la-points-list {
+  margin: 0;
+  padding-left: 17px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--la-sub);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#laLab .la-observe-box {
+  background: #f5f3ff;
+  border: 1px solid rgba(124, 58, 237, 0.25);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: #4c1d95;
+}
+
+#laLab .la-observe-box strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--la-purple);
+  margin-bottom: 3px;
+}
+
+#laLab .la-steps-box {
+  background: #fff7ed;
+  border: 1px solid rgba(234, 88, 12, 0.25);
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: #7c2d12;
+}
+
+#laLab .la-steps-box strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--la-orange);
+  margin-bottom: 3px;
+}
+
+/* Central Interactive Workspace */
+#laLab .la-center-stage {
+  background: var(--la-card);
+  border: 1px solid var(--la-border-soft);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+#laLab .la-stage-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#laLab .la-live-readout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#laLab .la-metric-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--la-surface);
+  color: var(--la-ink);
+  border: 1px solid var(--la-border);
+}
+
+#laLab .la-metric-pill.blue { background: var(--la-blue-soft); color: var(--la-blue); border-color: rgba(37, 99, 235, 0.3); }
+#laLab .la-metric-pill.orange { background: var(--la-orange-soft); color: var(--la-orange); border-color: rgba(234, 88, 12, 0.3); }
+#laLab .la-metric-pill.purple { background: var(--la-purple-soft); color: var(--la-purple); border-color: rgba(124, 58, 237, 0.3); }
+
+#laLab .la-svg-wrap {
+  position: relative;
+  width: 100%;
+  background: #ffffff;
+  border: 1.5px solid var(--la-border);
+  border-radius: 10px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#laLab .la-svg-board {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#laLab .la-stage-footer {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--la-sub);
+  background: var(--la-surface);
+  border-radius: 8px;
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Right Panel: Controls */
+#laLab .la-ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--la-surface);
+  border: 1px solid var(--la-border-soft);
+  border-radius: 9px;
+  padding: 9px 10px;
+}
+
+#laLab .la-ctrl-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--la-ink);
+}
+
+#laLab .la-ctrl-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--la-blue);
+}
+
+#laLab input[type="range"].la-slider {
+  width: 100%;
+  accent-color: var(--la-blue);
+  cursor: pointer;
+}
+
+#laLab input[type="number"].la-num-input,
+#laLab input[type="text"].la-text-input,
+#laLab select.la-select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--la-border);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--la-ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+#laLab .la-btn-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+#laLab .la-btn {
+  flex: 1 1 auto;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--la-border);
+  background: #ffffff;
+  color: var(--la-ink);
+  font-family: inherit;
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  text-align: center;
+}
+
+#laLab .la-btn:hover {
+  border-color: var(--la-blue);
+  color: var(--la-blue);
+  background: #eff6ff;
+}
+
+#laLab .la-btn.primary {
+  background: var(--la-blue);
+  border-color: var(--la-blue);
+  color: #ffffff;
+}
+
+#laLab .la-btn.primary:hover {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+#laLab .la-btn.orange {
+  background: var(--la-orange);
+  border-color: var(--la-orange);
+  color: #ffffff;
+}
+
+#laLab .la-btn.purple {
+  background: var(--la-purple);
+  border-color: var(--la-purple);
+  color: #ffffff;
+}
+
+#laLab .la-btn.active {
+  background: var(--la-blue-soft);
+  border-color: var(--la-blue);
+  color: var(--la-blue);
+}
+
+#laLab .la-toggle-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--la-sub);
+  cursor: pointer;
+}
+
+#laLab .la-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 155px;
+  overflow-y: auto;
+}
+
+#laLab .la-mini-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--la-border-soft);
+  background: #ffffff;
+  cursor: pointer;
+}
+
+#laLab .la-mini-item.active {
+  border-color: var(--la-purple);
+  background: var(--la-purple-soft);
+  color: var(--la-purple);
+}
+
+#laLab .la-gallery-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+#laLab .la-gallery-btn {
+  padding: 6px 4px;
+  border-radius: 7px;
+  border: 1px solid var(--la-border-soft);
+  background: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--la-sub);
+  cursor: pointer;
+  text-align: center;
+}
+
+#laLab .la-gallery-btn:hover,
+#laLab .la-gallery-btn.active {
+  border-color: var(--la-purple);
+  color: var(--la-purple);
+  background: var(--la-purple-soft);
+}
+
+/* Tablet Layout (769px - 1099px) */
+@media (max-width: 1099px) {
+  #laLab .la-workspace-grid {
+    grid-template-columns: 245px minmax(0, 1fr);
+  }
+  #laLab .la-right-controls {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+  #laLab .la-right-controls .la-panel-title {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Mobile Layout (<= 768px) */
+@media (max-width: 768px) {
+  #laLab {
+    padding: 8px;
+    gap: 8px;
+  }
+  #laLab .la-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+  #laLab .la-center-stage {
+    order: 1;
+    padding: 8px;
+  }
+  #laLab .la-right-controls {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+  }
+  #laLab .la-left-learning {
+    order: 3;
+  }
+}
+
+/* Integrated EduVerse Mount Adjustments (Sidebar occupies ~280px beside #laEduVerseMount) */
+@media (max-width: 1520px) {
+  #laEduVerseMount #laLab .la-workspace-grid {
+    grid-template-columns: 245px minmax(0, 1fr) 235px;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 1300px) and (min-width: 769px) {
+  #laEduVerseMount #laLab .la-workspace-grid {
+    grid-template-columns: 235px minmax(0, 1fr);
+  }
+  #laEduVerseMount #laLab .la-right-controls {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+  #laEduVerseMount #laLab .la-right-controls .la-panel-title {
+    grid-column: 1 / -1;
+  }
+}

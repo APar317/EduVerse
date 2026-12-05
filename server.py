@@ -609,6 +609,12 @@ def serve_dream_garden():
     return send_from_directory(os.path.join(BASE_DIR, "dream-garden"), "index.html")
 
 
+@app.route("/lines-angles")
+@app.route("/lines-angles/")
+def serve_lines_angles():
+    return send_from_directory(os.path.join(BASE_DIR, "lines-angles"), "index.html")
+
+
 @app.route("/<path:path>")
 def serve_static(path):
     full = os.path.join(BASE_DIR, path)
