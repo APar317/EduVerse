@@ -615,6 +615,15 @@ def serve_lines_angles():
     return send_from_directory(os.path.join(BASE_DIR, "lines-angles"), "index.html")
 
 
+@app.route("/chapters/ch<int:num>")
+@app.route("/chapters/ch<int:num>/")
+def serve_chapter_standalone(num):
+    folder = os.path.join(BASE_DIR, "chapters", f"ch{num}")
+    if os.path.exists(os.path.join(folder, "index.html")):
+        return send_from_directory(folder, "index.html")
+    return send_from_directory(BASE_DIR, "index.html")
+
+
 @app.route("/<path:path>")
 def serve_static(path):
     full = os.path.join(BASE_DIR, path)
@@ -622,7 +631,10 @@ def serve_static(path):
         idx = os.path.join(full, "index.html")
         if os.path.exists(idx):
             return send_from_directory(full, "index.html")
-    return send_from_directory(BASE_DIR, path)
+    if os.path.exists(full) and os.path.isfile(full):
+        return send_from_directory(BASE_DIR, path)
+    # Graceful fallback for unknown client routes
+    return send_from_directory(BASE_DIR, "index.html")
 
 
 # =========================================================================

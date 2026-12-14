@@ -22,6 +22,20 @@ const app = {
   activeChapter: null,
   activeModule: null,
   isSidebarOpenMobile: false,
+  loadedChapterScripts: {},
+
+  chapterCatalog: [
+    { num: 1, key: 'Chapter 1: Patterns in Mathematics', shortTitle: 'Patterns in Mathematics', icon: '🔢', kind: 'lab', desc: 'Discover, extend, create, and explain repeating, growing, sequence, array, triangular, and square patterns.', modulesCount: '9 Interactive Modules' },
+    { num: 2, key: 'Chapter 2: Lines and Angles', shortTitle: 'Lines & Angles', icon: '📐', kind: 'ch2', desc: 'Hands-on exploration of points, line segments, lines, rays, angle formation, protractor measurement & angle figures.', modulesCount: 'Completed Lab (11 Modules)' },
+    { num: 3, key: 'Chapter 3: Number Play', shortTitle: 'Number Play', icon: '🎲', kind: 'lab', desc: 'Explore ordering, supercells, number lines, digit puzzles, palindromes, Kaprekar 6174, Collatz, clock/calendar & estimation.', modulesCount: '12 Interactive Modules' },
+    { num: 4, key: 'Chapter 4: Data Handling and Presentation', shortTitle: 'Data Handling', icon: '📊', kind: 'lab', desc: 'Collect observations, organise frequency tables, design pictographs, construct scaled bar graphs & spot misleading charts.', modulesCount: '6 Interactive Modules' },
+    { num: 5, key: 'Chapter 5: Prime Time', shortTitle: 'Prime Time', icon: '🧩', kind: 'lab', desc: 'Experiment with factors, multiples, primes & composites, Sieve of Eratosthenes, co-primes, factor trees & divisibility.', modulesCount: '7 Interactive Modules' },
+    { num: 6, key: 'Chapter 6: Perimeter and Area', shortTitle: 'Perimeter & Area', icon: '🏡', kind: 'ch6', desc: 'Visual discovery of boundary fencing vs inner surface tile covering for Rectangles, Squares, and Triangles.', modulesCount: 'Completed Lab (4 Sections)' },
+    { num: 7, key: 'Chapter 7: Fractions', shortTitle: 'Fractions', icon: '🍕', kind: 'lab', desc: 'Explore equal shares, parts of a whole, measuring strips, fraction number lines, mixed, equivalent, comparing & +/- fractions.', modulesCount: '9 Interactive Modules' },
+    { num: 8, key: 'Chapter 8: Playing with Constructions', shortTitle: 'Constructions', icon: '🧭', kind: 'lab', desc: 'Use an interactive ruler, straightedge & compass to draw artwork, squares, rectangles, diagonals & perpendicular bisectors.', modulesCount: '7 Interactive Modules' },
+    { num: 9, key: 'Chapter 9: Symmetry', shortTitle: 'Symmetry', icon: '🦋', kind: 'lab', desc: 'Test mirror fold lines, construct exact reflections, count symmetry lines, rotate polygons & build symmetric rangoli patterns.', modulesCount: '6 Interactive Modules' },
+    { num: 10, key: 'Chapter 10: The Other Side of Zero', shortTitle: 'Other Side of Zero', icon: '🌡️', kind: 'lab', desc: "Ride Bela's elevator, cancel +1/-1 token zero pairs, inspect sea level/temperature, compare, add & subtract integers.", modulesCount: '9 Interactive Modules' }
+  ],
 
   init() {
     this.applySavedTheme();
@@ -36,7 +50,9 @@ const app = {
       this.studentEmail = sessionStorage.getItem('eduverse_email') || 'apar@eduverse.org';
       this.activeClass = parseInt(sessionStorage.getItem('eduverse_class'), 10) || 6;
       this.updateUserProfile();
-      this.goToSubjects();
+      if (!this.applyRouteFromUrl()) {
+        this.goToSubjects();
+      }
     } else {
       const isAuth = sessionStorage.getItem('eduverse_auth');
       if (isAuth === 'true') {
@@ -58,6 +74,115 @@ const app = {
     }
     if (window.adaptiveQuiz) {
       adaptiveQuiz.refreshTelemetry();
+    }
+    window.addEventListener('hashchange', () => {
+      if (this.bypassLoginForTesting) this.applyRouteFromUrl(true);
+    });
+  },
+
+  syncUrlRoute() {
+    try {
+      if (!this.activeChapter) {
+        if (window.location.hash && !window.location.hash.startsWith('#ch=')) return;
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        return;
+      }
+      const ch = this.chapterCatalog.find(c => c.key === this.activeChapter);
+      if (!ch) return;
+      const mod = (ch.kind === 'lab' && window.MathLabCore && MathLabCore.activeModId) ? `&mod=${encodeURIComponent(MathLabCore.activeModId)}` : (this.activeModule ? `&mod=${encodeURIComponent(this.activeModule)}` : '');
+      const targetHash = `#ch=${ch.num}${mod}`;
+      if (window.location.hash !== targetHash) {
+        window.history.replaceState(null, '', targetHash);
+      }
+    } catch (_) {}
+  },
+
+  applyRouteFromUrl(fromEvent = false) {
+    const urlParams = new URLSearchParams(window.location.search || '');
+    const hashStr = (window.location.hash || '').replace(/^#/, '');
+    const hashParams = new URLSearchParams(hashStr.includes('=') ? hashStr : '');
+    const pathMatch = (window.location.pathname || '').match(/\/(?:chapters\/ch|ch)(\d+)/i);
+    const rawCh = urlParams.get('ch') || hashParams.get('ch') || (pathMatch ? pathMatch[1] : null);
+    const modParam = urlParams.get('mod') || hashParams.get('mod') || null;
+    if (!rawCh) {
+      if (fromEvent) this.goToSubjects();
+      return false;
+    }
+    const chNum = parseInt(rawCh, 10);
+    const entry = this.chapterCatalog.find(c => c.num === chNum);
+    if (!entry) {
+      this.activeClass = 6;
+      this.selectSubject('Maths');
+      const hdr = document.getElementById('chapterSelectHeaderTitle');
+      if (hdr) hdr.textContent = `Chapter "${rawCh}" was not found — showing all Class 6 Mathematics chapters`;
+      return true;
+    }
+    this.activeClass = 6;
+    this.activeSubject = 'Maths';
+    if (entry.kind === 'lab') {
+      this.openChapterLab(chNum, modParam);
+    } else if (entry.kind === 'ch2') {
+      this.openChapter(entry.key);
+      if (modParam === 'animation') this.openModule('animation');
+    } else if (entry.kind === 'ch6') {
+      this.openChapter(entry.key);
+      if (modParam) this.openModule(modParam);
+    }
+    return true;
+  },
+
+  loadChapterScript(chNum) {
+    if (window.MathLabCore && window.MathLabCore.chapters && window.MathLabCore.chapters[String(chNum)]) {
+      return Promise.resolve();
+    }
+    if (this.loadedChapterScripts[chNum]) {
+      return this.loadedChapterScripts[chNum];
+    }
+    this.loadedChapterScripts[chNum] = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = `math-labs/chapters/ch${chNum}.js?v=1.0`;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error(`Failed to load Chapter ${chNum} simulation`));
+      document.body.appendChild(s);
+    });
+    return this.loadedChapterScripts[chNum];
+  },
+
+  async openChapterLab(chNum, initialModId = null) {
+    const entry = this.chapterCatalog.find(c => c.num === Number(chNum));
+    if (!entry || entry.kind !== 'lab') return;
+
+    this.closeMobileSidebar();
+    this.activeSubject = 'Maths';
+    this.activeChapter = entry.key;
+    this.activeModule = 'animation';
+    this.hideAllScreens();
+
+    const scr = document.getElementById('screenModuleChapterLab');
+    const mount = document.getElementById('mlEduVerseMount');
+    if (scr) scr.classList.remove('hidden');
+    if (mount) {
+      mount.innerHTML = `<div style="padding:36px;text-align:center;color:var(--text-sub);font-weight:700;">Loading Chapter ${chNum} Simulation Laboratory...</div>`;
+    }
+
+    try {
+      await this.loadChapterScript(chNum);
+      if (window.MathLabCore && mount) {
+        MathLabCore.mount(mount, chNum, initialModId, {
+          onBack: () => {
+            if (window.MathLabCore) MathLabCore.unmount();
+            this.selectSubject('Maths');
+          }
+        });
+      }
+      this.renderLeftSidebar();
+      this.updateBreadcrumb(`Class 6 / Mathematics / Chapter ${chNum}: ${entry.shortTitle}`);
+      this.syncUrlRoute();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      if (mount) {
+        mount.innerHTML = `<div class="card-chapter-empty"><h3>Unable to load Chapter ${chNum} Simulation</h3><p>${err.message}</p><button class="btn-back-inline" onclick="app.selectSubject('Maths')">&larr; Back to Mathematics Chapters</button></div>`;
+      }
     }
   },
 
@@ -445,30 +570,29 @@ const app = {
     if (container) {
       if (this.activeClass === 6 && subjectName === 'Maths') {
         container.innerHTML = `
-          <div class="card-chapter-primary" onclick="app.openChapter('Chapter 2: Lines and Angles')">
-            <div class="ch-badge-row">
-              <span class="ch-badge-live">⚡ NCERT Chapter 2</span>
-              <span class="ch-badge-status">Simulation Lab Ready</span>
-            </div>
-            <h2 class="ch-primary-title">Chapter 2: Lines and Angles</h2>
-            <p class="ch-primary-desc">Ganita Prakash (NCERT Class 6). Hands-on exploration of points, line segments, lines, rays, angle formation, protractor measurement &amp; angle figures.</p>
-            <div class="ch-primary-footer">
-              <span class="ch-modules-count">4 Modules: Concept Video (Soon) • Animation (Simulation) • Game (Soon) • Quizzes (Soon)</span>
-              <span class="btn-open-ch">Open Chapter &rarr;</span>
-            </div>
-          </div>
-
-          <div class="card-chapter-primary" onclick="app.openChapter('Chapter 6: Perimeter and Area')">
-            <div class="ch-badge-row">
-              <span class="ch-badge-live">⚡ NCERT Chapter 6</span>
-              <span class="ch-badge-status">Interactive Laboratory Ready</span>
-            </div>
-            <h2 class="ch-primary-title">Chapter 6: Perimeter and Area</h2>
-            <p class="ch-primary-desc">Ganita Prakash (NCERT Class 6). Visual discovery of boundary fencing vs inner surface tile covering for Rectangles, Squares, and Triangles.</p>
-            <div class="ch-primary-footer">
-              <span class="ch-modules-count">4 Modules: Concept Video • Animation • Dream Garden • Quizzes</span>
-              <span class="btn-open-ch">Open Chapter &rarr;</span>
-            </div>
+          <div class="chapters-hub-grid">
+            ${this.chapterCatalog.map(ch => {
+              const isExisting = ch.kind !== 'lab';
+              const clickExpr = ch.kind === 'lab'
+                ? `app.openChapterLab(${ch.num})`
+                : `app.openChapter('${ch.key}')`;
+              const statusTxt = isExisting ? ch.modulesCount : ch.modulesCount;
+              const actionTxt = ch.kind === 'lab' ? 'Open Simulation Lab &rarr;' : 'Open Chapter &rarr;';
+              return `
+                <div class="card-chapter-primary" onclick="${clickExpr}">
+                  <div class="ch-badge-row">
+                    <span class="ch-badge-live">${ch.icon} NCERT Chapter ${ch.num}</span>
+                    <span class="ch-badge-status">${statusTxt}</span>
+                  </div>
+                  <h2 class="ch-primary-title">${ch.key}</h2>
+                  <p class="ch-primary-desc">${ch.desc}</p>
+                  <div class="ch-primary-footer">
+                    <span class="ch-modules-count">${isExisting ? 'Existing Complete Chapter' : 'Interactive Math Simulation Lab'}</span>
+                    <span class="btn-open-ch">${actionTxt}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
         `;
       } else if (this.activeClass !== 6) {
@@ -493,6 +617,7 @@ const app = {
     }
 
     this.renderLeftSidebar();
+    this.syncUrlRoute();
     this.updateBreadcrumb(`Class ${this.activeClass} / ${subjectName}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   },
@@ -786,52 +911,86 @@ const app = {
       `;
     }
 
-    // 3. CHAPTER LEVEL (Dynamic: Chapter 2 or Chapter 6)
+    // 3. CHAPTER LEVEL (Dynamic across all 10 chapters)
     if (this.activeChapter) {
+      const chEntry = this.chapterCatalog.find(c => c.key === this.activeChapter);
       const isCh2 = this.activeChapter.includes('Lines and Angles');
-      html += `
-        <div class="sidebar-item-box active-chapter-box" onclick="app.openChapter('${this.activeChapter}')" title="Click to view 4 modules">
-          <div class="box-header">
-            <span class="box-step-tag">CHAPTER</span>
-            <span class="box-link">4 Modules</span>
-          </div>
-          <div class="box-content-row">
-            <span class="chapter-num-badge">${isCh2 ? '2.' : '6.'}</span>
-            <div class="box-titles">
-              <strong>${isCh2 ? 'Lines &amp; Angles' : 'Perimeter &amp; Area'}</strong>
-              <span class="ch-badge-mini">${isCh2 ? 'NCERT Chapter 2' : 'NCERT Chapter 6'}</span>
+      const isCh6 = this.activeChapter.includes('Perimeter and Area');
+
+      if (chEntry && chEntry.kind === 'lab') {
+        const chObj = window.MathLabCore && MathLabCore.chapters[String(chEntry.num)];
+        const mods = (chObj && chObj.modules) || [];
+        html += `
+          <div class="sidebar-item-box active-chapter-box" onclick="app.openChapterLab(${chEntry.num})" title="Chapter ${chEntry.num}">
+            <div class="box-header">
+              <span class="box-step-tag">CHAPTER</span>
+              <span class="box-link">${mods.length || ''} Modules</span>
+            </div>
+            <div class="box-content-row">
+              <span class="chapter-num-badge">${chEntry.num}.</span>
+              <div class="box-titles">
+                <strong>${chEntry.shortTitle}</strong>
+                <span class="ch-badge-mini">NCERT Chapter ${chEntry.num}</span>
+              </div>
             </div>
           </div>
-        </div>
-      `;
+          ${mods.length ? `
+            <div class="sidebar-modules-menu">
+              <div class="menu-label">SIMULATION MODULES</div>
+              ${mods.map(m => `
+                <button class="side-module-btn ${window.MathLabCore && MathLabCore.activeModId === m.id ? 'active' : ''}" onclick="MathLabCore.selectModule('${m.id}')">
+                  <span class="mod-num">${m.num}</span>
+                  <span>${m.shortTitle || m.title}</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        `;
+      } else {
+        html += `
+          <div class="sidebar-item-box active-chapter-box" onclick="app.openChapter('${this.activeChapter}')" title="Click to view 4 modules">
+            <div class="box-header">
+              <span class="box-step-tag">CHAPTER</span>
+              <span class="box-link">4 Modules</span>
+            </div>
+            <div class="box-content-row">
+              <span class="chapter-num-badge">${isCh2 ? '2.' : '6.'}</span>
+              <div class="box-titles">
+                <strong>${isCh2 ? 'Lines &amp; Angles' : 'Perimeter &amp; Area'}</strong>
+                <span class="ch-badge-mini">${isCh2 ? 'NCERT Chapter 2' : 'NCERT Chapter 6'}</span>
+              </div>
+            </div>
+          </div>
+        `;
 
-      // 4. CHAPTER MODULES SUBMENU (Same Order: Concept Video, Animation, Game, Quizzes)
-      html += `
-        <div class="sidebar-modules-menu">
-          <div class="menu-label">CHAPTER MODULES</div>
-          <button class="side-module-btn ${this.activeModule === 'video' ? 'active' : ''}" onclick="app.openModule('video')">
-            <span class="mod-num">1</span>
-            <span class="icon">▶️</span>
-            <span>Concept Video${isCh2 ? ' (Soon)' : ''}</span>
-          </button>
-          <button class="side-module-btn ${this.activeModule === 'animation' ? 'active' : ''}" onclick="app.openModule('animation')">
-            <span class="mod-num">2</span>
-            <span class="icon">${isCh2 ? '📐' : '🔬'}</span>
-            <span>Animation (Lab)</span>
-            <span class="active-pulse-mini"></span>
-          </button>
-          <button class="side-module-btn ${this.activeModule === 'garden' ? 'active' : ''}" onclick="app.openModule('garden')">
-            <span class="mod-num">3</span>
-            <span class="icon">${isCh2 ? '🎮' : '🏡'}</span>
-            <span>${isCh2 ? 'Angles Game (Soon)' : 'Dream Garden Project'}</span>
-          </button>
-          <button class="side-module-btn ${this.activeModule === 'quizzes' ? 'active' : ''}" onclick="app.openModule('quizzes')">
-            <span class="mod-num">4</span>
-            <span class="icon">📝</span>
-            <span>Quizzes${isCh2 ? ' (Soon)' : ''}</span>
-          </button>
-        </div>
-      `;
+        // 4. CHAPTER MODULES SUBMENU (Same Order: Concept Video, Animation, Game, Quizzes)
+        html += `
+          <div class="sidebar-modules-menu">
+            <div class="menu-label">CHAPTER MODULES</div>
+            <button class="side-module-btn ${this.activeModule === 'video' ? 'active' : ''}" onclick="app.openModule('video')">
+              <span class="mod-num">1</span>
+              <span class="icon">▶️</span>
+              <span>Concept Video${isCh2 ? ' (Soon)' : ''}</span>
+            </button>
+            <button class="side-module-btn ${this.activeModule === 'animation' ? 'active' : ''}" onclick="app.openModule('animation')">
+              <span class="mod-num">2</span>
+              <span class="icon">${isCh2 ? '📐' : '🔬'}</span>
+              <span>Animation (Lab)</span>
+              <span class="active-pulse-mini"></span>
+            </button>
+            <button class="side-module-btn ${this.activeModule === 'garden' ? 'active' : ''}" onclick="app.openModule('garden')">
+              <span class="mod-num">3</span>
+              <span class="icon">${isCh2 ? '🎮' : '🏡'}</span>
+              <span>${isCh2 ? 'Angles Game (Soon)' : 'Dream Garden Project'}</span>
+            </button>
+            <button class="side-module-btn ${this.activeModule === 'quizzes' ? 'active' : ''}" onclick="app.openModule('quizzes')">
+              <span class="mod-num">4</span>
+              <span class="icon">📝</span>
+              <span>Quizzes${isCh2 ? ' (Soon)' : ''}</span>
+            </button>
+          </div>
+        `;
+      }
     }
 
     container.innerHTML = html;
@@ -841,6 +1000,9 @@ const app = {
   },
 
   hideAllScreens() {
+    if (window.MathLabCore && this.activeModule !== 'animation') {
+      MathLabCore.cancelTimers();
+    }
     const screens = [
       'screenLogin',
       'screenSubjectSelect',
@@ -850,7 +1012,8 @@ const app = {
       'screenModuleAnimation',
       'screenModuleQuiz',
       'screenModuleDreamGarden',
-      'screenModuleLinesAngles'
+      'screenModuleLinesAngles',
+      'screenModuleChapterLab'
     ];
     screens.forEach(s => {
       const el = document.getElementById(s);
