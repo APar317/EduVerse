@@ -29,8 +29,7 @@ const LinesAnglesLab = {
       p2.special_angles,
       p2.measure,
       p2.draw_angle,
-      p2.figures,
-      p2.real_world
+      p2.figures
     ].filter(Boolean);
   },
 
@@ -137,7 +136,7 @@ const LinesAnglesLab = {
           </div>
         </header>
 
-        <!-- 12-Module Tab Bar -->
+        <!-- 11-Module Tab Bar -->
         <nav class="la-module-nav" aria-label="Lines and Angles Modules">
           ${mods.map(m => `
             <button class="la-mod-tab ${m.id === mod.id ? 'active' : ''}" onclick="LinesAnglesLab.selectModule('${m.id}')">

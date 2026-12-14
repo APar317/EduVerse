@@ -217,7 +217,7 @@ body.light-theme #laLab .la-tag {
   background: rgba(2, 132, 199, 0.1);
 }
 
-/* 12-Module Selector Strip */
+/* 11-Module Selector Strip */
 #laLab .la-module-nav {
   display: flex;
   gap: 7px;

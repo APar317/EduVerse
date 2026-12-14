@@ -451,7 +451,7 @@ const app = {
               <span class="ch-badge-status">Simulation Lab Ready</span>
             </div>
             <h2 class="ch-primary-title">Chapter 2: Lines and Angles</h2>
-            <p class="ch-primary-desc">Ganita Prakash (NCERT Class 6). Hands-on exploration of points, line segments, lines, rays, angle formation, protractor measurement &amp; real-world geometry.</p>
+            <p class="ch-primary-desc">Ganita Prakash (NCERT Class 6). Hands-on exploration of points, line segments, lines, rays, angle formation, protractor measurement &amp; angle figures.</p>
             <div class="ch-primary-footer">
               <span class="ch-modules-count">4 Modules: Concept Video (Soon) • Animation (Simulation) • Game (Soon) • Quizzes (Soon)</span>
               <span class="btn-open-ch">Open Chapter &rarr;</span>
