@@ -712,11 +712,89 @@ body.light-theme .ml-btn.green {
 .ml-tile.purple { background: var(--ml-purple-soft); border-color: var(--ml-purple); color: var(--ml-purple); }
 .ml-tile.green { background: var(--ml-green-soft); border-color: var(--ml-green); color: var(--ml-green); }
 
-/* Chapter Hub Grid for 10 Chapters */
+/* Chapter Hub Grid for 10 Chapters (Cl 6) & Part I/II (Cl 7) */
 .chapters-hub-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 16px;
+}
+
+.ml-parts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.ml-part-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: rgba(16, 23, 40, 0.45);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+body.light-theme .ml-part-section {
+  background: rgba(255, 255, 255, 0.65);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.ml-part-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+}
+
+body.light-theme .ml-part-header {
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+
+.ml-part-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ml-part-badge {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(0, 229, 255, 0.14);
+  color: var(--accent-cyan, #00e5ff);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+}
+
+.ml-part-badge.part2 {
+  background: rgba(167, 139, 250, 0.16);
+  color: #a78bfa;
+  border-color: rgba(167, 139, 250, 0.4);
+}
+
+body.light-theme .ml-part-badge.part2 {
+  color: #6d28d9;
+  border-color: rgba(109, 40, 217, 0.35);
+}
+
+.ml-part-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-main, #f8fafc);
+}
+
+.ml-part-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-sub, #94a3b8);
 }
 
 /* Responsive Breakpoints */

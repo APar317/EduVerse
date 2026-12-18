@@ -147,6 +147,33 @@
       };
     },
 
+    formatIndian(n) {
+      const num = Math.trunc(Number(n));
+      if (!Number.isFinite(num)) return String(n);
+      const neg = num < 0 ? '-' : '';
+      const s = String(Math.abs(num));
+      if (s.length <= 3) return neg + s;
+      const last3 = s.slice(-3);
+      const rest = s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+      return neg + rest + ',' + last3;
+    },
+
+    formatIntl(n) {
+      const num = Math.trunc(Number(n));
+      if (!Number.isFinite(num)) return String(n);
+      return num.toLocaleString('en-US');
+    },
+
+    lineIntersection(a1, a2, b1, b2) {
+      const x1 = a1.x, y1 = a1.y, x2 = a2.x, y2 = a2.y;
+      const x3 = b1.x, y3 = b1.y, x4 = b2.x, y4 = b2.y;
+      const denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+      if (Math.abs(denom) < 1e-6) return null;
+      const px = ((x1 * y2 - y1 * x2) * (x3 - x4) - (x1 - x2) * (x3 * y4 - y3 * x4)) / denom;
+      const py = ((x1 * y2 - y1 * x2) * (y3 - y4) - (y1 - y2) * (x3 * y4 - y3 * x4)) / denom;
+      return { x: px, y: py };
+    },
+
     escapeHtml(str) {
       return String(str == null ? '' : str)
         .replace(/&/g, '&amp;')
@@ -509,20 +536,23 @@
       const mod = this.getModule();
       if (!ch || !mod) return;
 
+      const gradeNum = ch.grade || 6;
+      const partTxt = ch.part === 1 ? ' • Part I' : ch.part === 2 ? ' • Part II' : '';
+
       this.mountEl.innerHTML = `
-        <div class="ml-root" id="mlLabRoot" data-chapter="${ch.num}">
+        <div class="ml-root" id="mlLabRoot" data-chapter="${ch.num}" data-grade="${gradeNum}">
           <header class="ml-header">
             <div class="ml-title-group">
               <div class="ml-brand-badge" aria-hidden="true">${ch.icon || ch.num}</div>
               <div>
-                <div class="ml-ch-kicker">NCERT Class 6 • Ganita Prakash • Chapter ${ch.num}</div>
+                <div class="ml-ch-kicker">NCERT Class ${gradeNum} • Ganita Prakash${partTxt} • Chapter ${ch.num}</div>
                 <h1 class="ml-main-title">${MathLabHelpers.escapeHtml(ch.title)}</h1>
                 <p class="ml-subtitle">${MathLabHelpers.escapeHtml(ch.subtitle)}</p>
               </div>
             </div>
             <div class="ml-header-actions">
               <span class="ml-tag">${ch.modules.length} Interactive Modules</span>
-              ${this.onBackCallback ? `<button class="ml-btn" id="mlBackBtn" onclick="MathLabCore.goBack()" aria-label="Back to Chapters">&larr; Chapters</button>` : `<a class="ml-btn" href="/" style="text-decoration:none;">&larr; EduVerse Hub</a>`}
+              ${this.onBackCallback ? `<button class="ml-btn" id="mlBackBtn" onclick="MathLabCore.goBack()" aria-label="Back to Chapters">&larr; Chapters</button>` : `<a class="ml-btn" href="${gradeNum === 7 ? '/?grade=7&subj=Maths' : '/'}" style="text-decoration:none;">&larr; EduVerse Hub</a>`}
             </div>
           </header>
 

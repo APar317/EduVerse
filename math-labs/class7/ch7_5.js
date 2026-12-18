@@ -1,0 +1,342 @@
+/**
+ * Class 7 — Part I, Chapter 5: Parallel and Intersecting Lines (NCERT Ganita Prakash)
+ * 4 Interactive Simulation Modules
+ */
+(function (global) {
+  'use strict';
+
+  function angleDiffDeg(a, b) {
+    let d = Math.abs((a - b) % 180);
+    if (d > 180) d -= 180;
+    return Math.round(d * 10) / 10;
+  }
+
+  const Ch7_5 = {
+    num: 5,
+    grade: 7,
+    part: 1,
+    title: 'Parallel and Intersecting Lines',
+    subtitle: 'Investigate linear pairs, vertically opposite angles, perpendiculars, parallel lines, transversals & illusions',
+    icon: '🛤️',
+    modules: [
+      {
+        id: '7.5.1',
+        num: '5.1',
+        shortTitle: 'Intersecting Lines',
+        title: '5.1 Intersecting Lines: Linear Pairs & Vertically Opposite Angles',
+        explore: 'When two straight lines cross, they form four angles around the intersection point: adjacent linear pairs sum to 180°, and vertically opposite angles are always equal.',
+        keyTerms: 'Intersecting Lines, Linear Pair (180°), Vertically Opposite Angles, Perpendicular (90°).',
+        instruction: 'Drag handle P or use sliders to rotate Line 1 and Line 2, or snap them perpendicular (90°).',
+        supportsUndo: true,
+        initState() {
+          return { a1: 15, a2: 125 };
+        },
+        angles(st) {
+          const d = angleDiffDeg(st.a2, st.a1) || 0;
+          const acute = Math.min(d, 180 - d);
+          const obt = 180 - acute;
+          return { a: acute, b: obt, c: acute, d: obt };
+        },
+        getReadout(st) {
+          const ag = this.angles(st);
+          return [
+            { cls: 'blue', text: `∠a = ∠c = ${ag.a}°` },
+            { cls: 'orange', text: `∠b = ∠d = ${ag.b}°` },
+            { cls: 'green', text: `Linear Pair: ${ag.a}° + ${ag.b}° = 180°` }
+          ];
+        },
+        getObservation(st) {
+          const ag = this.angles(st);
+          if (Math.abs(ag.a - 90) < 0.6) return 'All four angles equal 90°! Lines intersecting at 90° are called Perpendicular Lines (l ⊥ m).';
+          return `∠a and ∠c are vertically opposite (${ag.a}° = ${ag.c}°). Adjacent angles ∠a and ∠b form a Linear Pair (${ag.a}° + ${ag.b}° = 180°).`;
+        },
+        renderSVG(st, core, H) {
+          const cx = 340, cy = 210, len = 210;
+          const p1A = H.pointAt({ x: cx, y: cy }, st.a1, len);
+          const p1B = H.pointAt({ x: cx, y: cy }, st.a1 + 180, len);
+          const p2A = H.pointAt({ x: cx, y: cy }, st.a2, len);
+          const p2B = H.pointAt({ x: cx, y: cy }, st.a2 + 180, len);
+          const ag = this.angles(st);
+          return `
+            <line x1="${p1B.x}" y1="${p1B.y}" x2="${p1A.x}" y2="${p1A.y}" stroke="var(--ml-blue)" stroke-width="3" marker-start="url(#mlArr_blue)" marker-end="url(#mlArr_blue)" />
+            <line x1="${p2B.x}" y1="${p2B.y}" x2="${p2A.x}" y2="${p2A.y}" stroke="var(--ml-orange)" stroke-width="3" marker-start="url(#mlArr_orange)" marker-end="url(#mlArr_orange)" />
+            <circle cx="${cx}" cy="${cy}" r="6" fill="var(--ml-purple)" />
+            <text x="${cx + 42}" y="${cy - 18}" font-size="13" font-weight="800" fill="var(--ml-blue)">∠a = ${ag.a}°</text>
+            <text x="${cx - 88}" y="${cy + 26}" font-size="13" font-weight="800" fill="var(--ml-blue)">∠c = ${ag.c}°</text>
+            <text x="${cx - 82}" y="${cy - 24}" font-size="13" font-weight="800" fill="var(--ml-orange)">∠b = ${ag.b}°</text>
+            <text x="${cx + 32}" y="${cy + 30}" font-size="13" font-weight="800" fill="var(--ml-orange)">∠d = ${ag.d}°</text>
+            ${H.svgPoint(H.pointAt({ x: cx, y: cy }, st.a2, 145), 'Drag Line 2', 'var(--ml-orange)', 'rot2', core.showLabels)}
+          `;
+        },
+        onDrag(st, dragId, pos, core, H) {
+          if (dragId === 'rot2') st.a2 = Math.round(H.angleDeg({ x: 340, y: 210 }, pos));
+        },
+        renderControls(st) {
+          return `
+            <div class="ml-ctrl-group">
+              <div class="ml-ctrl-label">Line 1 Angle: ${st.a1}°</div>
+              <input type="range" min="0" max="179" value="${st.a1}" oninput="MathLabCore.act('a1',this.value)">
+              <div class="ml-ctrl-label">Line 2 Angle: ${st.a2}°</div>
+              <input type="range" min="0" max="359" value="${st.a2}" oninput="MathLabCore.act('a2',this.value)">
+              <button class="ml-btn" onclick="MathLabCore.act('perp')">Make Perpendicular (90°)</button>
+            </div>
+          `;
+        },
+        action(st, name, val) {
+          if (name === 'a1') st.a1 = Number(val);
+          if (name === 'a2') st.a2 = Number(val);
+          if (name === 'perp') st.a2 = (st.a1 + 90) % 360;
+        }
+      },
+
+      {
+        id: '7.5.2',
+        num: '5.2',
+        shortTitle: 'Parallel vs Intersect',
+        title: '5.2 Parallel Lines (Constrained vs Free Tilt)',
+        explore: 'Parallel lines maintain a constant perpendicular distance everywhere and never meet even if extended infinitely. Slightly tilted lines look parallel locally but always intersect!',
+        keyTerms: 'Parallel Lines (l ∥ m), Perpendicular Distance, Unbounded Extension.',
+        instruction: 'Compare Locked Parallel mode (equal perpendicular distance) with Free Tilt mode to see where slightly tilted lines intersect.',
+        initState() {
+          return { parallel: true, tiltDeg: 0, distPx: 90 };
+        },
+        getIntersectionX(st) {
+          if (st.parallel || Math.abs(st.tiltDeg) < 0.05) return null;
+          const p1 = { x: 40, y: 165 }, p2 = { x: 640, y: 165 };
+          const cy = 165 + st.distPx;
+          const rad = (st.tiltDeg * Math.PI) / 180;
+          const q1 = { x: 340 - 300 * Math.cos(rad), y: cy - 300 * Math.sin(rad) };
+          const q2 = { x: 340 + 300 * Math.cos(rad), y: cy + 300 * Math.sin(rad) };
+          return Math.round(340 - st.distPx / Math.tan(rad));
+        },
+        getReadout(st) {
+          const ix = this.getIntersectionX(st);
+          return [
+            { cls: ix === null ? 'green' : 'rose', text: ix === null ? 'Parallel (l ∥ m): Never Intersect' : `Tilt ${st.tiltDeg}° → Intersects!` },
+            { cls: 'blue', text: `Distance at centre: ${(st.distPx / 40).toFixed(2)} cm` }
+          ];
+        },
+        getObservation(st) {
+          if (st.parallel || st.tiltDeg === 0) return `Perpendicular witness segments everywhere along l and m measure ${(st.distPx / 40).toFixed(2)} cm — lines l and m never meet!`;
+          const ix = this.getIntersectionX(st);
+          return `A tiny ${st.tiltDeg}° tilt means perpendicular gap changes continuously; the extended lines cross near x = ${ix} px!`;
+        },
+        renderSVG(st, core, H) {
+          const y1 = 155, cy2 = y1 + st.distPx;
+          const rad = ((st.parallel ? 0 : st.tiltDeg) * Math.PI) / 180;
+          const q1 = { x: 60, y: cy2 + (340 - 60) * Math.tan(rad) };
+          const q2 = { x: 620, y: cy2 - (620 - 340) * Math.tan(rad) };
+          const inter = H.lineIntersection({ x: 60, y: y1 }, { x: 620, y: y1 }, q1, q2);
+          let out = `
+            <line x1="60" y1="${y1}" x2="620" y2="${y1}" stroke="var(--ml-blue)" stroke-width="3" marker-start="url(#mlArr_blue)" marker-end="url(#mlArr_blue)" />
+            <line x1="${q1.x}" y1="${q1.y}" x2="${q2.x}" y2="${q2.y}" stroke="var(--ml-orange)" stroke-width="3" marker-start="url(#mlArr_orange)" marker-end="url(#mlArr_orange)" />
+          `;
+          // Witness perpendicular distances at left & right
+          [160, 520].forEach(px => {
+            const py2 = cy2 - (px - 340) * Math.tan(rad);
+            const h = Math.abs(py2 - y1);
+            out += `<line x1="${px}" y1="${y1}" x2="${px}" y2="${py2}" stroke="var(--ml-purple)" stroke-width="1.6" stroke-dasharray="4,3" />
+                    <rect x="${px}" y="${y1}" width="8" height="8" fill="none" stroke="var(--ml-purple)" stroke-width="1.2" />
+                    <text x="${px + 10}" y="${(y1 + py2) / 2}" font-size="11.5" font-weight="800" fill="var(--ml-purple)">${(h / 40).toFixed(2)} cm</text>`;
+          });
+          if (inter && inter.x > 40 && inter.x < 640) {
+            out += `<circle cx="${inter.x}" cy="${inter.y}" r="7" fill="var(--ml-rose)" />
+                    <text x="${inter.x}" y="${inter.y - 14}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ml-rose)">Intersection!</text>`;
+          }
+          return out;
+        },
+        renderControls(st) {
+          return `
+            <div class="ml-ctrl-group">
+              <div class="ml-ctrl-label">Constraint Mode</div>
+              <div class="ml-btn-row">
+                <button class="ml-btn ${st.parallel ? 'active' : ''}" onclick="MathLabCore.act('par',true)">Constrained Parallel</button>
+                <button class="ml-btn ${!st.parallel ? 'active' : ''}" onclick="MathLabCore.act('par',false)">Free Tilt Mode</button>
+              </div>
+              <label style="font-size:0.75rem;color:var(--ml-sub);">Spacing: ${(st.distPx / 40).toFixed(1)} cm
+                <input type="range" min="40" max="150" value="${st.distPx}" oninput="MathLabCore.act('dist',this.value)">
+              </label>
+              ${!st.parallel ? `
+                <label style="font-size:0.75rem;color:var(--ml-sub);">Tilt Angle: ${st.tiltDeg}°
+                  <input type="range" min="-25" max="25" value="${st.tiltDeg}" oninput="MathLabCore.act('tilt',this.value)">
+                </label>
+              ` : ''}
+            </div>
+          `;
+        },
+        action(st, name, val) {
+          if (name === 'par') { st.parallel = !!val; st.tiltDeg = st.parallel ? 0 : 8; }
+          if (name === 'dist') st.distPx = Number(val);
+          if (name === 'tilt') st.tiltDeg = Number(val);
+        }
+      },
+
+      {
+        id: '7.5.3',
+        num: '5.3',
+        shortTitle: 'Transversal Angles',
+        title: '5.3 Transversal Explorer: Corresponding, Alternate & Interior Angles',
+        explore: 'When a transversal t crosses parallel lines l ∥ m, corresponding angles are equal, alternate interior angles are equal, and same-side interior angles sum to 180°.',
+        keyTerms: 'Transversal, Corresponding Angles, Alternate Interior Angles, Co-Interior Angles (180°).',
+        instruction: 'Rotate transversal angle or switch between Parallel and Non-Parallel lines while inspecting angle pairs.',
+        initState() {
+          return { transDeg: 62, isParallel: true, pairType: 'corr' };
+        },
+        getReadout(st) {
+          const a = st.transDeg;
+          const b = 180 - a;
+          const b2 = st.isParallel ? a : a + 18;
+          if (st.pairType === 'corr') return [{ cls: st.isParallel ? 'green' : 'rose', text: `Corresponding: ∠2 = ${a}°, ∠6 = ${b2}°` }];
+          if (st.pairType === 'alt') return [{ cls: st.isParallel ? 'green' : 'rose', text: `Alternate Interior: ∠3 = ${a}°, ∠5 = ${b2}°` }];
+          return [{ cls: st.isParallel ? 'green' : 'rose', text: `Co-Interior: ∠4 (${b}°) + ∠5 (${b2}°) = ${b + b2}°` }];
+        },
+        getObservation(st) {
+          if (!st.isParallel) return 'Lines are NOT parallel! Notice corresponding and alternate interior angles are unequal, and same-side interior angles do not sum to 180°.';
+          if (st.pairType === 'corr') return `Since l ∥ m, Corresponding Angles ∠2 and ∠6 are equal (${st.transDeg}° = ${st.transDeg}°)!`;
+          if (st.pairType === 'alt') return `Since l ∥ m, Alternate Interior Angles ∠3 and ∠5 are equal (${st.transDeg}° = ${st.transDeg}°)!`;
+          return `Since l ∥ m, Same-Side Interior Angles ∠4 (${180 - st.transDeg}°) + ∠5 (${st.transDeg}°) always sum to 180°!`;
+        },
+        renderSVG(st) {
+          const y1 = 135, y2 = 275;
+          const tilt2 = st.isParallel ? 0 : 18;
+          const radT = (st.transDeg * Math.PI) / 180;
+          const dx = 180 / Math.tan(radT);
+          const pTop = { x: 340 + dx * 0.7, y: 45 }, pBot = { x: 340 - dx * 0.7, y: 375 };
+          const tiltRad = (tilt2 * Math.PI) / 180;
+          const a = st.transDeg, b = 180 - a;
+          const a2 = st.isParallel ? a : a + 18;
+          const i1x = 340 + (210 - y1) / Math.tan(radT);
+          const i2x = 340 + (210 - y2) / Math.tan(radT);
+          return `
+            <line x1="80" y1="${y1}" x2="600" y2="${y1}" stroke="var(--ml-blue)" stroke-width="3" />
+            <line x1="80" y1="${y2 + Math.tan(tiltRad) * 180}" x2="600" y2="${y2 - Math.tan(tiltRad) * 180}" stroke="var(--ml-blue)" stroke-width="3" />
+            <line x1="${pTop.x}" y1="${pTop.y}" x2="${pBot.x}" y2="${pBot.y}" stroke="var(--ml-orange)" stroke-width="3" />
+            <text x="580" y="${y1 - 10}" font-size="13" font-weight="800" fill="var(--ml-blue)">l</text>
+            <text x="580" y="${y2 - 20}" font-size="13" font-weight="800" fill="var(--ml-blue)">m</text>
+            <text x="${pTop.x + 12}" y="${pTop.y + 12}" font-size="13" font-weight="800" fill="var(--ml-orange)">t</text>
+            <circle cx="${i1x + 28}" cy="${y1 - 18}" r="18" fill="${st.pairType === 'corr' ? 'var(--ml-green-soft)' : 'transparent'}" />
+            <text x="${i1x + 28}" y="${y1 - 13}" text-anchor="middle" font-size="12" font-weight="800" fill="${st.pairType === 'corr' ? 'var(--ml-green)' : 'var(--ml-sub)'}">∠2=${a}°</text>
+            <circle cx="${i1x - 28}" cy="${y1 + 22}" r="18" fill="${st.pairType === 'alt' ? 'var(--ml-purple-soft)' : 'transparent'}" />
+            <text x="${i1x - 28}" y="${y1 + 27}" text-anchor="middle" font-size="12" font-weight="800" fill="${st.pairType === 'alt' ? 'var(--ml-purple)' : 'var(--ml-sub)'}">∠3=${a}°</text>
+            <circle cx="${i1x + 28}" cy="${y1 + 22}" r="18" fill="${st.pairType === 'co' ? 'var(--ml-orange-soft)' : 'transparent'}" />
+            <text x="${i1x + 28}" y="${y1 + 27}" text-anchor="middle" font-size="12" font-weight="800" fill="${st.pairType === 'co' ? 'var(--ml-orange)' : 'var(--ml-sub)'}">∠4=${b}°</text>
+            <circle cx="${i2x + 28}" cy="${y2 - 18}" r="18" fill="var(--ml-cyan)" fill-opacity="0.18" />
+            <text x="${i2x + 28}" y="${y2 - 13}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ml-cyan)">∠5/6=${a2}°</text>
+          `;
+        },
+        renderControls(st) {
+          return `
+            <div class="ml-ctrl-group">
+              <div class="ml-ctrl-label">Highlight Angle Relation</div>
+              <button class="ml-btn ${st.pairType === 'corr' ? 'active' : ''}" onclick="MathLabCore.act('pt','corr')">Corresponding (∠2, ∠6)</button>
+              <button class="ml-btn ${st.pairType === 'alt' ? 'active' : ''}" onclick="MathLabCore.act('pt','alt')">Alternate Interior (∠3, ∠5)</button>
+              <button class="ml-btn ${st.pairType === 'co' ? 'active' : ''}" onclick="MathLabCore.act('pt','co')">Same-Side Interior (∠4, ∠5)</button>
+            </div>
+            <div class="ml-ctrl-group">
+              <div class="ml-ctrl-label">Transversal Tilt: ${st.transDeg}°</div>
+              <input type="range" min="35" max="140" value="${st.transDeg}" oninput="MathLabCore.act('deg',this.value)">
+              <label class="ml-toggle-line">
+                <span>Lines l &amp; m Parallel (l ∥ m)</span>
+                <input type="checkbox" ${st.isParallel ? 'checked' : ''} onchange="MathLabCore.act('par',this.checked)">
+              </label>
+            </div>
+          `;
+        },
+        action(st, name, val) {
+          if (name === 'pt') st.pairType = val;
+          if (name === 'deg') st.transDeg = Number(val);
+          if (name === 'par') st.isParallel = !!val;
+        }
+      },
+
+      {
+        id: '7.5.4',
+        num: '5.4',
+        shortTitle: 'Set-Square & Illusions',
+        title: '5.4 Sliding Set-Square Construction & Parallel Illusions',
+        explore: 'Follow NCERT’s Set-Square + Ruler construction of a line through A parallel to l, and test optical Parallel Illusions where diagonal lines fool the eye!',
+        keyTerms: 'Set-Square & Ruler Slide, Corresponding 90° Angles, Optical Illusion.',
+        instruction: 'Step through the Set-Square parallel construction or toggle diagonal hatches on the parallel rails illusion.',
+        initState() {
+          return { mode: 'construct', step: 1, showHatch: true };
+        },
+        getReadout(st) {
+          return st.mode === 'construct'
+            ? [{ cls: 'blue', text: `Construction Step ${st.step} of 3` }]
+            : [{ cls: 'green', text: 'Horizontal Rails: 100% Strictly Parallel' }];
+        },
+        getObservation(st) {
+          if (st.mode === 'illusion') return 'Toggle the diagonal cross-ticks off and back on — the horizontal blue lines never tilt; only the slanted ticks fool our visual perception!';
+          const msgs = [
+            'Step 1: Align one leg of the Set-Square flat along line l.',
+            'Step 2: Hold the vertical Ruler firmly against the Set-Square edge and slide up to Point A.',
+            'Step 3: Draw line m along the Set-Square through A. Equal corresponding 90° angles prove m ∥ l!'
+          ];
+          return msgs[st.step - 1];
+        },
+        renderSVG(st) {
+          if (st.mode === 'illusion') {
+            let out = '';
+            [115, 175, 235, 295].forEach((y, row) => {
+              out += `<line x1="90" y1="${y}" x2="590" y2="${y}" stroke="var(--ml-blue)" stroke-width="3" />`;
+              if (st.showHatch) {
+                const dir = row % 2 === 0 ? 1 : -1;
+                for (let x = 110; x <= 570; x += 26) {
+                  out += `<line x1="${x - 10}" y1="${y - 16 * dir}" x2="${x + 10}" y2="${y + 16 * dir}" stroke="var(--ml-orange)" stroke-width="2" />`;
+                }
+              }
+            });
+            return out;
+          }
+          const baseY = 290, ay = 135;
+          const sqY = st.step === 1 ? baseY : ay;
+          let out = `<line x1="100" y1="${baseY}" x2="580" y2="${baseY}" stroke="var(--ml-blue)" stroke-width="3" />
+                     <text x="588" y="${baseY + 4}" font-size="13" font-weight="800" fill="var(--ml-blue)">l</text>
+                     <circle cx="380" cy="${ay}" r="5" fill="var(--ml-orange)" />
+                     <text x="390" y="${ay - 8}" font-size="13" font-weight="800" fill="var(--ml-orange)">A</text>`;
+          if (st.step >= 2) {
+            out += `<rect x="210" y="75" width="30" height="255" rx="4" fill="var(--ml-surface)" stroke="var(--ml-purple)" stroke-width="2" />`;
+          }
+          out += `<polygon points="240,${sqY} 430,${sqY} 240,${sqY - 90}" fill="var(--ml-cyan)" fill-opacity="0.22" stroke="var(--ml-cyan)" stroke-width="2" />`;
+          if (st.step === 3) {
+            out += `<line x1="100" y1="${ay}" x2="580" y2="${ay}" stroke="var(--ml-green)" stroke-width="3" />
+                    <text x="588" y="${ay + 4}" font-size="13" font-weight="800" fill="var(--ml-green)">m ∥ l</text>`;
+          }
+          return out;
+        },
+        renderControls(st) {
+          return `
+            <div class="ml-ctrl-group">
+              <div class="ml-ctrl-label">Activity Mode</div>
+              <button class="ml-btn ${st.mode === 'construct' ? 'active' : ''}" onclick="MathLabCore.act('mode','construct')">Set-Square Construction</button>
+              <button class="ml-btn ${st.mode === 'illusion' ? 'active' : ''}" onclick="MathLabCore.act('mode','illusion')">Parallel Optical Illusion</button>
+            </div>
+            ${st.mode === 'construct' ? `
+              <div class="ml-ctrl-group">
+                <div class="ml-ctrl-label">Construction Step</div>
+                <div class="ml-btn-row">
+                  ${[1, 2, 3].map(s => `<button class="ml-btn ${st.step === s ? 'active' : ''}" onclick="MathLabCore.act('step',${s})">Step ${s}</button>`).join('')}
+                </div>
+              </div>
+            ` : `
+              <div class="ml-ctrl-group">
+                <label class="ml-toggle-line">
+                  <span>Show Illusion Slanted Ticks</span>
+                  <input type="checkbox" ${st.showHatch ? 'checked' : ''} onchange="MathLabCore.act('hatch',this.checked)">
+                </label>
+              </div>
+            `}
+          `;
+        },
+        action(st, name, val) {
+          if (name === 'mode') st.mode = val;
+          if (name === 'step') st.step = Number(val);
+          if (name === 'hatch') st.showHatch = !!val;
+        }
+      }
+    ]
+  };
+
+  if (global.MathLabCore) MathLabCore.registerChapter('7-5', Ch7_5);
+  if (typeof module !== 'undefined' && module.exports) module.exports = Ch7_5;
+})(typeof window !== 'undefined' ? window : globalThis);

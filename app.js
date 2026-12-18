@@ -37,6 +37,28 @@ const app = {
     { num: 10, key: 'Chapter 10: The Other Side of Zero', shortTitle: 'Other Side of Zero', icon: '🌡️', kind: 'lab', desc: "Ride Bela's elevator, cancel +1/-1 token zero pairs, inspect sea level/temperature, compare, add & subtract integers.", modulesCount: '9 Interactive Modules' }
   ],
 
+  chapterCatalogClass7: [
+    // PART I (Chapters 1–8)
+    { num: 1, part: 1, key: 'Class 7 • Ch 1: Large Numbers Around Us', title: 'Large Numbers Around Us', icon: '🌌', desc: 'Explore lakhs, crores, Indian vs American place-value systems, large number comparison, number lines, rounding & product patterns.', modulesCount: '6 Interactive Modules' },
+    { num: 2, part: 1, key: 'Class 7 • Ch 2: Arithmetic Expressions', title: 'Arithmetic Expressions', icon: '🧮', desc: 'Build expressions, identify terms, evaluate brackets and groupings, and apply number properties without guessing.', modulesCount: '5 Interactive Modules' },
+    { num: 3, part: 1, key: 'Class 7 • Ch 3: A Peek Beyond the Point', title: 'A Peek Beyond the Point', icon: '📏', desc: 'Investigate tenths, hundredths, decimal place value, zero placeholders, zoomable number lines & column addition/subtraction.', modulesCount: '5 Interactive Modules' },
+    { num: 4, part: 1, key: 'Class 7 • Ch 4: Expressions Using Letter-Numbers', title: 'Expressions Using Letter-Numbers', icon: '🔤', desc: 'Substitute values for letter-numbers, simplify like terms, explore rectangle area models & generalise matchstick/grid rules.', modulesCount: '4 Interactive Modules' },
+    { num: 5, part: 1, key: 'Class 7 • Ch 5: Parallel and Intersecting Lines', title: 'Parallel and Intersecting Lines', icon: '🛤️', desc: 'Manipulate linear pairs, vertically opposite angles, perpendiculars, transversals, parallel constructions & geometric illusions.', modulesCount: '4 Interactive Modules' },
+    { num: 6, part: 1, key: 'Class 7 • Ch 6: Number Play', title: 'Number Play', icon: '✨', desc: 'Experiment with heights puzzles, parity of sums & switches, 3×3 & 4×4 magic squares, Virahāṅka–Fibonacci numbers & cryptarithms.', modulesCount: '5 Interactive Modules' },
+    { num: 7, part: 1, key: 'Class 7 • Ch 7: A Tale of Three Intersecting Lines', title: 'A Tale of Three Intersecting Lines', icon: '🔺', desc: 'Test triangle inequality with compass arcs, SAS/ASA conditions, 180° angle-sum proof, exterior angles & triangle altitudes.', modulesCount: '4 Interactive Modules' },
+    { num: 8, part: 1, key: 'Class 7 • Ch 8: Working with Fractions', title: 'Working with Fractions', icon: '🍰', desc: 'Visualise fraction multiplication on a unit square, fraction division via reciprocals & classic textbook problem contexts.', modulesCount: '4 Interactive Modules' },
+    // PART II (Chapters 9–15)
+    { num: 9, part: 2, key: 'Class 7 • Ch 9: Geometric Twins', title: 'Geometric Twins', icon: '🪞', desc: 'Test congruence by dragging, rotating & flipping overlays, match vertex correspondence, SSS/SAS/ASA/RHS vs SSA & isosceles triangles.', modulesCount: '4 Interactive Modules' },
+    { num: 10, part: 2, key: 'Class 7 • Ch 10: Operations with Integers', title: 'Operations with Integers', icon: '🪙', desc: 'Strike Carrom coins on the number line, model integer multiplication with zero-pair token bags, explore sign rules & division.', modulesCount: '4 Interactive Modules' },
+    { num: 11, part: 2, key: 'Class 7 • Ch 11: Finding Common Ground', title: 'Finding Common Ground', icon: '🧱', desc: "Tile Sameeksha's floor for HCF, align cloth torans for LCM, compare prime factorisations, properties & the common division ladder.", modulesCount: '4 Interactive Modules' },
+    { num: 12, part: 2, key: 'Class 7 • Ch 12: Another Peek Beyond the Point', title: 'Another Peek Beyond the Point', icon: '🔬', desc: 'Multiply decimals using area models, shift digits across powers of 10, scale divisors to divide decimals & inspect repeating quotients.', modulesCount: '4 Interactive Modules' },
+    { num: 13, part: 2, key: 'Class 7 • Ch 13: Connecting the Dots...', title: 'Connecting the Dots...', icon: '📈', desc: 'Build dot plots to read range & clusters, balance Mean vs Median under outliers, inspect clustered bar graphs & detective datasets.', modulesCount: '4 Interactive Modules' },
+    { num: 14, part: 2, key: 'Class 7 • Ch 14: Constructions and Tilings', title: 'Constructions and Tilings', icon: '🧭', desc: 'Construct perpendicular/angle bisectors, arches, hexagons & flower motifs; arrange 7-piece tangrams & test 2×1 domino grid tilings.', modulesCount: '4 Interactive Modules' },
+    { num: 15, part: 2, key: 'Class 7 • Ch 15: Finding the Unknown', title: 'Finding the Unknown', icon: '⚖️', desc: 'Balance LHS = RHS pans, isolate unknowns systematically with substitution checks, mend equation mistakes & explore Bījagaṇita.', modulesCount: '4 Interactive Modules' }
+  ],
+
+  loadedClass7Scripts: {},
+
   init() {
     this.applySavedTheme();
 
@@ -83,8 +105,23 @@ const app = {
   syncUrlRoute() {
     try {
       if (!this.activeChapter) {
-        if (window.location.hash && !window.location.hash.startsWith('#ch=')) return;
+        if (this.activeClass === 7 && this.activeSubject) {
+          const gHash = `#grade=7&subj=${encodeURIComponent(this.activeSubject)}`;
+          if (window.location.hash !== gHash) window.history.replaceState(null, '', gHash);
+          return;
+        }
+        if (window.location.hash && !window.location.hash.startsWith('#ch=') && !window.location.hash.startsWith('#grade=')) return;
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        return;
+      }
+      if (this.activeClass === 7) {
+        const ch7 = this.chapterCatalogClass7.find(c => c.key === this.activeChapter);
+        if (!ch7) return;
+        const mod = (window.MathLabCore && MathLabCore.activeModId) ? `&mod=${encodeURIComponent(MathLabCore.activeModId)}` : '';
+        const targetHash = `#grade=7&ch=${ch7.num}${mod}`;
+        if (window.location.hash !== targetHash) {
+          window.history.replaceState(null, '', targetHash);
+        }
         return;
       }
       const ch = this.chapterCatalog.find(c => c.key === this.activeChapter);
@@ -101,9 +138,35 @@ const app = {
     const urlParams = new URLSearchParams(window.location.search || '');
     const hashStr = (window.location.hash || '').replace(/^#/, '');
     const hashParams = new URLSearchParams(hashStr.includes('=') ? hashStr : '');
-    const pathMatch = (window.location.pathname || '').match(/\/(?:chapters\/ch|ch)(\d+)/i);
-    const rawCh = urlParams.get('ch') || hashParams.get('ch') || (pathMatch ? pathMatch[1] : null);
+    const pathC7Match = (window.location.pathname || '').match(/\/class7\/ch(\d+)/i);
+    const pathC6Match = (window.location.pathname || '').match(/\/(?:chapters\/ch|ch)(\d+)/i);
+
+    const rawGrade = urlParams.get('grade') || hashParams.get('grade') || (pathC7Match ? '7' : null);
+    const rawCh = urlParams.get('ch') || hashParams.get('ch') || (pathC7Match ? pathC7Match[1] : (pathC6Match ? pathC6Match[1] : null));
     const modParam = urlParams.get('mod') || hashParams.get('mod') || null;
+    const subjParam = urlParams.get('subj') || hashParams.get('subj') || null;
+
+    if (rawGrade === '7') {
+      this.activeClass = 7;
+      sessionStorage.setItem('eduverse_class', '7');
+      if (!rawCh) {
+        if (subjParam) this.selectSubject(subjParam);
+        else this.goToSubjects();
+        return true;
+      }
+      const chNum = parseInt(rawCh, 10);
+      const entry7 = this.chapterCatalogClass7.find(c => c.num === chNum);
+      if (!entry7) {
+        this.selectSubject('Maths');
+        const hdr = document.getElementById('chapterSelectHeaderTitle');
+        if (hdr) hdr.textContent = `Class 7 – Ganita Prakash (Chapter "${rawCh}" not found — showing all 15 chapters)`;
+        return true;
+      }
+      this.activeSubject = 'Maths';
+      this.openClass7Lab(chNum, modParam);
+      return true;
+    }
+
     if (!rawCh) {
       if (fromEvent) this.goToSubjects();
       return false;
@@ -129,6 +192,64 @@ const app = {
       if (modParam) this.openModule(modParam);
     }
     return true;
+  },
+
+  loadClass7Script(chNum) {
+    const key = `7-${chNum}`;
+    if (window.MathLabCore && window.MathLabCore.chapters && window.MathLabCore.chapters[key]) {
+      return Promise.resolve();
+    }
+    if (this.loadedClass7Scripts[chNum]) {
+      return this.loadedClass7Scripts[chNum];
+    }
+    this.loadedClass7Scripts[chNum] = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = `math-labs/class7/ch7_${chNum}.js?v=1.0`;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error(`Failed to load Class 7 Chapter ${chNum} simulation`));
+      document.body.appendChild(s);
+    });
+    return this.loadedClass7Scripts[chNum];
+  },
+
+  async openClass7Lab(chNum, initialModId = null) {
+    const entry = this.chapterCatalogClass7.find(c => c.num === Number(chNum));
+    if (!entry) return;
+
+    this.closeMobileSidebar();
+    this.activeClass = 7;
+    sessionStorage.setItem('eduverse_class', '7');
+    this.activeSubject = 'Maths';
+    this.activeChapter = entry.key;
+    this.activeModule = 'animation';
+    this.hideAllScreens();
+
+    const scr = document.getElementById('screenModuleChapterLab');
+    const mount = document.getElementById('mlEduVerseMount');
+    if (scr) scr.classList.remove('hidden');
+    if (mount) {
+      mount.innerHTML = `<div style="padding:36px;text-align:center;color:var(--text-sub);font-weight:700;">Loading Class 7 Chapter ${chNum}: ${entry.title}...</div>`;
+    }
+
+    try {
+      await this.loadClass7Script(chNum);
+      if (window.MathLabCore && mount) {
+        MathLabCore.mount(mount, `7-${chNum}`, initialModId, {
+          onBack: () => {
+            if (window.MathLabCore) MathLabCore.unmount();
+            this.selectSubject('Maths');
+          }
+        });
+      }
+      this.renderLeftSidebar();
+      this.updateBreadcrumb(`Class 7 / Mathematics / Part ${entry.part === 1 ? 'I' : 'II'} / ${chNum}. ${entry.title}`);
+      this.syncUrlRoute();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      if (mount) {
+        mount.innerHTML = `<div class="card-chapter-empty"><h3>Unable to load Chapter ${chNum} Simulation</h3><p>${err.message}</p><button class="btn-back-inline" onclick="app.selectSubject('Maths')">&larr; Back to Class 7 – Ganita Prakash</button></div>`;
+      }
+    }
   },
 
   loadChapterScript(chNum) {
@@ -537,7 +658,42 @@ const app = {
     const scr = document.getElementById('screenSubjectSelect');
     if (scr) scr.classList.remove('hidden');
 
+    const badge = document.getElementById('subjScreenBadge');
+    const heading = document.getElementById('subjScreenHeading');
+    const mathsStatus = document.getElementById('subjMathsStatusBadge');
+    const mathsDesc = document.getElementById('subjMathsDesc');
+    const mathsBtn = document.getElementById('subjMathsBtn');
+    if (this.activeClass === 7) {
+      if (badge) badge.textContent = 'CLASS 7 CBSE • GANITA PRAKASH (PART I + PART II)';
+      if (heading) heading.textContent = 'Class 7 Subjects';
+      if (mathsStatus) {
+        mathsStatus.textContent = '15 Interactive Labs Ready';
+        mathsStatus.classList.remove('badge-soon');
+      }
+      if (mathsDesc) mathsDesc.textContent = 'NCERT Class 7 Ganita Prakash (Part I & Part II). Explore all 15 hands-on interactive mathematics simulation laboratories across numbers, algebra, geometry, fractions, decimals & data.';
+      if (mathsBtn) mathsBtn.innerHTML = 'Open Class 7 – Ganita Prakash &rarr;';
+    } else if (this.activeClass === 6) {
+      if (badge) badge.textContent = 'CLASS 6 CBSE • GANITA PRAKASH';
+      if (heading) heading.textContent = 'Class 6 Subjects';
+      if (mathsStatus) {
+        mathsStatus.textContent = '10 Interactive Labs Ready';
+        mathsStatus.classList.remove('badge-soon');
+      }
+      if (mathsDesc) mathsDesc.textContent = 'NCERT Ganita Prakash. Explore interactive simulation laboratories, dynamic geometric models, Dream Garden Project, and 60s interactive quizzes.';
+      if (mathsBtn) mathsBtn.innerHTML = 'Select Subject &rarr;';
+    } else {
+      if (badge) badge.textContent = `CLASS ${this.activeClass} CBSE • NCERT`;
+      if (heading) heading.textContent = `Class ${this.activeClass} Subjects`;
+      if (mathsStatus) {
+        mathsStatus.textContent = 'Coming Soon';
+        mathsStatus.classList.add('badge-soon');
+      }
+      if (mathsDesc) mathsDesc.textContent = `Class ${this.activeClass} Mathematics interactive modules are currently in preparation. Explore Class 6 and Class 7 Ganita Prakash labs now.`;
+      if (mathsBtn) mathsBtn.innerHTML = 'View Status &rarr;';
+    }
+
     this.renderLeftSidebar();
+    this.syncUrlRoute();
     this.updateBreadcrumb(`Class ${this.activeClass} / Subjects`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   },
@@ -561,14 +717,70 @@ const app = {
     const scr = document.getElementById('screenChapterSelect');
     if (scr) scr.classList.remove('hidden');
 
+    const tagEl = document.getElementById('chapterSelectTagBadge');
     const titleEl = document.getElementById('chapterSelectHeaderTitle');
-    if (titleEl) {
-      titleEl.textContent = `Class ${this.activeClass} • ${subjectName === 'Maths' ? 'Mathematics' : subjectName}`;
-    }
+    const subEl = document.getElementById('chapterSelectSubHeading');
 
     const container = document.getElementById('chapterSelectContainer');
     if (container) {
-      if (this.activeClass === 6 && subjectName === 'Maths') {
+      if (this.activeClass === 7 && subjectName === 'Maths') {
+        if (tagEl) tagEl.textContent = 'CLASS 7 • GANITA PRAKASH • PART I + PART II';
+        if (titleEl) titleEl.textContent = 'Class 7 – Ganita Prakash';
+        if (subEl) subEl.textContent = 'All 15 NCERT Class 7 Mathematics simulation laboratories organised in textbook order across Part I (Chapters 1–8) and Part II (Chapters 9–15).';
+
+        const renderCard7 = ch => `
+          <div class="card-chapter-primary" role="button" tabindex="0"
+            onclick="app.openClass7Lab(${ch.num})"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();app.openClass7Lab(${ch.num});}">
+            <div class="ch-badge-row">
+              <span class="ch-badge-live">${ch.icon} Chapter ${ch.num}</span>
+              <span class="ch-badge-status">${ch.modulesCount}</span>
+            </div>
+            <h3 class="ch-primary-title">${ch.num}. ${ch.title}</h3>
+            <p class="ch-primary-desc">${ch.desc}</p>
+            <div class="ch-primary-footer">
+              <span class="ch-modules-count">Part ${ch.part === 1 ? 'I' : 'II'} • Interactive Simulation Lab</span>
+              <span class="btn-open-ch">Open Simulation &rarr;</span>
+            </div>
+          </div>
+        `;
+
+        const part1 = this.chapterCatalogClass7.filter(c => c.part === 1);
+        const part2 = this.chapterCatalogClass7.filter(c => c.part === 2);
+
+        container.innerHTML = `
+          <div class="ml-parts-stack">
+            <section class="ml-part-section" aria-label="Part I Chapters 1 to 8">
+              <div class="ml-part-header">
+                <div class="ml-part-title-wrap">
+                  <span class="ml-part-badge">Part I</span>
+                  <h2 class="ml-part-title">Part I — Chapters 1 to 8</h2>
+                </div>
+                <span class="ml-part-count">8 Simulation Laboratories</span>
+              </div>
+              <div class="chapters-hub-grid">
+                ${part1.map(renderCard7).join('')}
+              </div>
+            </section>
+
+            <section class="ml-part-section" aria-label="Part II Chapters 9 to 15">
+              <div class="ml-part-header">
+                <div class="ml-part-title-wrap">
+                  <span class="ml-part-badge part2">Part II</span>
+                  <h2 class="ml-part-title">Part II — Chapters 9 to 15</h2>
+                </div>
+                <span class="ml-part-count">7 Simulation Laboratories</span>
+              </div>
+              <div class="chapters-hub-grid">
+                ${part2.map(renderCard7).join('')}
+              </div>
+            </section>
+          </div>
+        `;
+      } else if (this.activeClass === 6 && subjectName === 'Maths') {
+        if (tagEl) tagEl.textContent = 'CLASS 6 • MATHEMATICS';
+        if (titleEl) titleEl.textContent = 'Class 6 • Mathematics Chapters';
+        if (subEl) subEl.textContent = 'Select a chapter below to access video micro-lessons, interactive geometry simulations, Dream Garden challenges, and interactive quizzes.';
         container.innerHTML = `
           <div class="chapters-hub-grid">
             ${this.chapterCatalog.map(ch => {
@@ -595,21 +807,28 @@ const app = {
             }).join('')}
           </div>
         `;
-      } else if (this.activeClass !== 6) {
+      } else if (this.activeClass > 7) {
+        if (tagEl) tagEl.textContent = `CLASS ${this.activeClass} • ${subjectName.toUpperCase()}`;
+        if (titleEl) titleEl.textContent = `Class ${this.activeClass} • ${subjectName === 'Maths' ? 'Mathematics' : subjectName}`;
         container.innerHTML = `
           <div class="card-chapter-empty">
             <div class="empty-icon">📚</div>
             <h3>Class ${this.activeClass} Curriculum in Preparation</h3>
-            <p>Class ${this.activeClass} interactive modules will be added soon. Class 6 Ganita Prakash is fully live!</p>
-            <button class="btn-back-inline" onclick="app.switchClass(6)">&larr; Switch to Live Class 6 Lab</button>
+            <p>Class ${this.activeClass} interactive modules will be added soon. Class 6 and Class 7 Ganita Prakash are live!</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+              <button class="btn-back-inline" onclick="app.switchClass(6)">&larr; Class 6 Lab</button>
+              <button class="btn-back-inline" onclick="app.switchClass(7)">Class 7 – Ganita Prakash &rarr;</button>
+            </div>
           </div>
         `;
       } else {
+        if (tagEl) tagEl.textContent = `CLASS ${this.activeClass} • SCIENCE`;
+        if (titleEl) titleEl.textContent = `Class ${this.activeClass} • Science`;
         container.innerHTML = `
           <div class="card-chapter-empty">
             <div class="empty-icon">🔬</div>
             <h3>Science Modules Coming Soon</h3>
-            <p>Class 6 Science (Curiosity) interactive chapters are currently in preparation.</p>
+            <p>Class ${this.activeClass} Science (Curiosity) interactive chapters are currently in preparation.</p>
             <button class="btn-back-inline" onclick="app.selectSubject('Maths')">&larr; Switch to Mathematics</button>
           </div>
         `;
@@ -886,7 +1105,7 @@ const app = {
           <span class="class-num-badge">${this.activeClass}</span>
           <div class="box-titles">
             <strong>Class ${this.activeClass}</strong>
-            <span>CBSE • ${this.activeClass === 6 ? 'Ganita Prakash' : 'NCERT'}</span>
+            <span>CBSE • ${(this.activeClass === 6 || this.activeClass === 7) ? 'Ganita Prakash' : 'NCERT'}</span>
           </div>
         </div>
       </div>
@@ -911,8 +1130,43 @@ const app = {
       `;
     }
 
-    // 3. CHAPTER LEVEL (Dynamic across all 10 chapters)
+    // 3. CHAPTER LEVEL (Dynamic across Class 6 & Class 7)
     if (this.activeChapter) {
+      const ch7Entry = this.activeClass === 7 ? this.chapterCatalogClass7.find(c => c.key === this.activeChapter) : null;
+      if (ch7Entry) {
+        const chObj = window.MathLabCore && MathLabCore.chapters[`7-${ch7Entry.num}`];
+        const mods = (chObj && chObj.modules) || [];
+        html += `
+          <div class="sidebar-item-box active-chapter-box" onclick="app.openClass7Lab(${ch7Entry.num})" title="Chapter ${ch7Entry.num}">
+            <div class="box-header">
+              <span class="box-step-tag">PART ${ch7Entry.part === 1 ? 'I' : 'II'} • CH ${ch7Entry.num}</span>
+              <span class="box-link">${mods.length || ''} Modules</span>
+            </div>
+            <div class="box-content-row">
+              <span class="chapter-num-badge">${ch7Entry.num}.</span>
+              <div class="box-titles">
+                <strong>${ch7Entry.title}</strong>
+                <span class="ch-badge-mini">Class 7 Ganita Prakash</span>
+              </div>
+            </div>
+          </div>
+          ${mods.length ? `
+            <div class="sidebar-modules-menu">
+              <div class="menu-label">SIMULATION MODULES</div>
+              ${mods.map(m => `
+                <button class="side-module-btn ${window.MathLabCore && MathLabCore.activeModId === m.id ? 'active' : ''}" onclick="MathLabCore.selectModule('${m.id}')">
+                  <span class="mod-num">${m.num}</span>
+                  <span>${m.shortTitle || m.title}</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        `;
+        container.innerHTML = html;
+        this.updateUserProfile();
+        return;
+      }
+
       const chEntry = this.chapterCatalog.find(c => c.key === this.activeChapter);
       const isCh2 = this.activeChapter.includes('Lines and Angles');
       const isCh6 = this.activeChapter.includes('Perimeter and Area');

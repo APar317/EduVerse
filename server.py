@@ -624,6 +624,15 @@ def serve_chapter_standalone(num):
     return send_from_directory(BASE_DIR, "index.html")
 
 
+@app.route("/class7/ch<int:num>")
+@app.route("/class7/ch<int:num>/")
+def serve_class7_chapter_standalone(num):
+    folder = os.path.join(BASE_DIR, "class7", f"ch{num}")
+    if os.path.exists(os.path.join(folder, "index.html")):
+        return send_from_directory(folder, "index.html")
+    return send_from_directory(BASE_DIR, "index.html")
+
+
 @app.route("/<path:path>")
 def serve_static(path):
     full = os.path.join(BASE_DIR, path)

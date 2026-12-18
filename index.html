@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="dream-garden/css/game.css?v=4.6">
   <link rel="stylesheet" href="dream-garden/css/animations.css?v=4.6">
   <link rel="stylesheet" href="lines-angles/css/lab.css?v=1.2">
-  <link rel="stylesheet" href="math-labs/css/labs.css?v=1.0">
+  <link rel="stylesheet" href="math-labs/css/labs.css?v=1.1">
 </head>
 <body class="dark-theme">
 
@@ -228,9 +228,9 @@
         <!-- ============================================================== -->
         <section class="view-screen hidden" id="screenSubjectSelect">
           <div class="view-screen-header">
-            <span class="view-tag-badge">CLASS 6 CBSE • GANITA PRAKASH</span>
-            <h1 class="view-main-heading">Class 6 Subjects</h1>
-            <p class="view-sub-heading">Select a subject below to explore its chapters and interactive laboratories.</p>
+            <span class="view-tag-badge" id="subjScreenBadge">CLASS 6 CBSE • GANITA PRAKASH</span>
+            <h1 class="view-main-heading" id="subjScreenHeading">Class 6 Subjects</h1>
+            <p class="view-sub-heading" id="subjScreenSub">Select a subject below to explore its chapters and interactive laboratories.</p>
           </div>
 
           <div class="grid-subjects-modern">
@@ -238,11 +238,11 @@
             <div class="card-subject-modern active-maths" onclick="app.selectSubject('Maths')">
               <div class="subj-card-icon">📐</div>
               <div class="subj-card-body">
-                <span class="subj-status-badge">1 Interactive Lab Ready</span>
+                <span class="subj-status-badge" id="subjMathsStatusBadge">10 Interactive Labs Ready</span>
                 <h2 class="subj-card-title">Mathematics</h2>
-                <p class="subj-card-desc">NCERT Ganita Prakash. Explore Chapter 6: Perimeter and Area with visual unit-grid models, dynamic formula simulations, and 60s interactive quizzes.</p>
+                <p class="subj-card-desc" id="subjMathsDesc">NCERT Ganita Prakash. Explore interactive simulation laboratories, dynamic geometric constructions, visual models, and step-by-step mathematical reasoning.</p>
                 <div class="subj-card-footer">
-                  <span class="btn-subj-link">Select Subject &rarr;</span>
+                  <span class="btn-subj-link" id="subjMathsBtn">Select Subject &rarr;</span>
                 </div>
               </div>
             </div>
@@ -253,7 +253,7 @@
               <div class="subj-card-body">
                 <span class="subj-status-badge badge-soon">Coming Soon</span>
                 <h2 class="subj-card-title">Science</h2>
-                <p class="subj-card-desc">NCERT Curiosity. Interactive physical science, chemistry reactions, and biological observation laboratories.</p>
+                <p class="subj-card-desc" id="subjScienceDesc">NCERT Curiosity. Interactive physical science, chemistry reactions, and biological observation laboratories.</p>
                 <div class="subj-card-footer">
                   <span class="btn-subj-link">View Status &rarr;</span>
                 </div>
@@ -268,9 +268,9 @@
         <section class="view-screen hidden" id="screenChapterSelect">
           <div class="view-screen-header">
             <button class="btn-back-nav" onclick="app.goToSubjects()">&larr; Back to Subjects</button>
-            <span class="view-tag-badge">CLASS 6 • MATHEMATICS</span>
+            <span class="view-tag-badge" id="chapterSelectTagBadge">CLASS 6 • MATHEMATICS</span>
             <h1 class="view-main-heading" id="chapterSelectHeaderTitle">Class 6 • Mathematics Chapters</h1>
-            <p class="view-sub-heading">Select a chapter below to access video micro-lessons, interactive geometry simulations, Dream Garden challenges, and interactive quizzes.</p>
+            <p class="view-sub-heading" id="chapterSelectSubHeading">Select a chapter below to access video micro-lessons, interactive geometry simulations, Dream Garden challenges, and interactive quizzes.</p>
           </div>
 
           <div class="chapters-clean-container" id="chapterSelectContainer">
@@ -815,7 +815,7 @@
   <script src="lines-angles/js/modules_part1.js?v=1.2"></script>
   <script src="lines-angles/js/modules_part2.js?v=1.2"></script>
   <script src="lines-angles/js/app.js?v=1.2"></script>
-  <script src="math-labs/js/core.js?v=1.0"></script>
-  <script src="app.js?v=21.0"></script>
+  <script src="math-labs/js/core.js?v=1.1"></script>
+  <script src="app.js?v=22.0"></script>
 </body>
 </html>
