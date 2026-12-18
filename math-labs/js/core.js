@@ -548,21 +548,22 @@
 
       const gradeNum = ch.grade || 6;
       const partTxt = ch.part === 1 ? ' • Part I' : ch.part === 2 ? ' • Part II' : '';
+      const dispNum = ch.displayNum || ch.num;
 
       this.mountEl.innerHTML = `
         <div class="ml-root" id="mlLabRoot" data-chapter="${ch.num}" data-grade="${gradeNum}">
           <header class="ml-header">
             <div class="ml-title-group">
-              <div class="ml-brand-badge" aria-hidden="true">${ch.icon || ch.num}</div>
+              <div class="ml-brand-badge" aria-hidden="true">${ch.icon || dispNum}</div>
               <div>
-                <div class="ml-ch-kicker">NCERT Class ${gradeNum} • Ganita Prakash${partTxt} • Chapter ${ch.num}</div>
+                <div class="ml-ch-kicker">NCERT Class ${gradeNum} • Ganita Prakash${partTxt} • Chapter ${dispNum}</div>
                 <h1 class="ml-main-title">${MathLabHelpers.escapeHtml(ch.title)}</h1>
                 <p class="ml-subtitle">${MathLabHelpers.escapeHtml(ch.subtitle)}</p>
               </div>
             </div>
             <div class="ml-header-actions">
               <span class="ml-tag">${ch.modules.length} Interactive Modules</span>
-              ${this.onBackCallback ? `<button class="ml-btn" id="mlBackBtn" onclick="MathLabCore.goBack()" aria-label="Back to Chapters">&larr; Chapters</button>` : `<a class="ml-btn" href="${gradeNum === 7 ? '/?grade=7&subj=Maths' : '/'}" style="text-decoration:none;">&larr; EduVerse Hub</a>`}
+              ${this.onBackCallback ? `<button class="ml-btn" id="mlBackBtn" onclick="MathLabCore.goBack()" aria-label="Back to Chapters">&larr; Chapters</button>` : `<a class="ml-btn" href="${gradeNum >= 7 ? '/?grade=' + gradeNum + '&subj=Maths' : '/'}" style="text-decoration:none;">&larr; EduVerse Hub</a>`}
             </div>
           </header>
 
