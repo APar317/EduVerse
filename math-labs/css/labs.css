@@ -279,12 +279,36 @@ body.light-theme .ml-mod-tab.active .ml-mod-num {
   background: rgba(255, 255, 255, 0.24);
 }
 
-/* Main 3-Column Grid */
+/* Main 3-Column Grid (with adjustable/collapsible Learning Guide & Controls on Desktop) */
 .ml-grid {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr) 275px;
   gap: 14px;
   align-items: start;
+}
+
+.ml-grid.learn-collapsed {
+  grid-template-columns: 112px minmax(0, 1fr) 275px;
+}
+
+.ml-grid.ctrl-collapsed {
+  grid-template-columns: 280px minmax(0, 1fr) 112px;
+}
+
+.ml-grid.learn-collapsed.ctrl-collapsed {
+  grid-template-columns: 112px minmax(0, 1fr) 112px;
+}
+
+.ml-panel.collapsed .ml-panel-body {
+  display: none !important;
+}
+
+.ml-panel.collapsed .ml-panel-head {
+  border-bottom: none;
+  padding-bottom: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 .ml-panel {
@@ -318,15 +342,21 @@ body.light-theme .ml-mod-tab.active .ml-mod-num {
 }
 
 .ml-collapse-btn {
-  display: none;
+  display: inline-block;
   padding: 3px 8px;
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: 0.7rem;
+  font-weight: 800;
   border-radius: 6px;
   border: 1px solid var(--ml-border);
   background: var(--ml-surface);
-  color: var(--ml-sub);
+  color: var(--ml-cyan);
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.ml-collapse-btn:hover {
+  border-color: var(--ml-cyan);
+  background: var(--ml-hover);
 }
 
 /* Learning Panel */
@@ -847,6 +877,15 @@ body.light-theme .ml-part-badge.part2 {
   #mlEduVerseMount .ml-grid {
     grid-template-columns: 240px minmax(0, 1fr) 235px;
     gap: 10px;
+  }
+  #mlEduVerseMount .ml-grid.learn-collapsed {
+    grid-template-columns: 108px minmax(0, 1fr) 235px;
+  }
+  #mlEduVerseMount .ml-grid.ctrl-collapsed {
+    grid-template-columns: 240px minmax(0, 1fr) 108px;
+  }
+  #mlEduVerseMount .ml-grid.learn-collapsed.ctrl-collapsed {
+    grid-template-columns: 108px minmax(0, 1fr) 108px;
   }
 }
 

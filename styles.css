@@ -98,7 +98,7 @@ body.light-theme {
    1. EXPANDED LEFT SIDEBAR NAVIGATION (Spacious 380px for Classes 6 to 10)
    ========================================================================== */
 .app-sidebar {
-  width: 380px;
+  width: var(--sidebar-width, 320px);
   flex-shrink: 0;
   background: var(--bg-card);
   border-right: 1px solid var(--border-subtle);
@@ -108,8 +108,43 @@ body.light-theme {
   top: 0;
   height: 100vh;
   z-index: 200;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-x: hidden;
+  transition: width 0.2s ease, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 6px 0 30px rgba(0, 0, 0, 0.2);
+}
+
+.sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 30;
+  background: transparent;
+  transition: background-color 0.15s ease;
+}
+
+.sidebar-resizer:hover,
+.sidebar-resizer.dragging {
+  background: rgba(0, 229, 255, 0.45);
+}
+
+body.sidebar-resizing .app-sidebar {
+  transition: none !important;
+  user-select: none;
+}
+
+@media (min-width: 1025px) {
+  body.sidebar-collapsed .app-sidebar {
+    width: 0 !important;
+    min-width: 0 !important;
+    border-right: none;
+    box-shadow: none;
+  }
+  body.sidebar-collapsed .sidebar-resizer {
+    display: none;
+  }
 }
 
 .sidebar-header {
@@ -553,7 +588,9 @@ body.on-login-view .nav-logout-btn {
 }
 
 .mobile-sidebar-toggle {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: var(--bg-card-elevated);
   border: 1px solid var(--border-medium);
   color: var(--text-main);
@@ -561,6 +598,12 @@ body.on-login-view .nav-logout-btn {
   border-radius: 8px;
   font-size: 16px;
   cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.mobile-sidebar-toggle:hover {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
 }
 
 .nav-breadcrumb {
@@ -769,12 +812,17 @@ body.light-theme .welcome-hero-banner {
 
 @media (max-width: 1024px) {
   .app-sidebar {
+    width: 320px;
     position: fixed;
     left: 0;
     top: 0;
     transform: translateX(-100%);
     box-shadow: 10px 0 30px rgba(0, 0, 0, 0.6);
     z-index: 200;
+  }
+
+  .sidebar-resizer {
+    display: none;
   }
 
   .app-sidebar.mobile-open {

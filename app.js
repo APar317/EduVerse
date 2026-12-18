@@ -97,6 +97,7 @@ const app = {
     if (window.adaptiveQuiz) {
       adaptiveQuiz.refreshTelemetry();
     }
+    this.initAdjustableSidebar();
     window.addEventListener('hashchange', () => {
       if (this.bypassLoginForTesting) this.applyRouteFromUrl(true);
     });
@@ -1328,6 +1329,17 @@ const app = {
   },
 
   toggleSidebar() {
+    if (window.innerWidth > 1024) {
+      const collapsed = document.body.classList.toggle('sidebar-collapsed');
+      localStorage.setItem('eduverse_sidebar_collapsed', collapsed ? '1' : '0');
+      setTimeout(() => {
+        if (window.mathLab && mathLab.adjustCanvasSize) {
+          mathLab.adjustCanvasSize();
+          if (mathLab.drawCanvas) mathLab.drawCanvas(mathLab.animProgress || 1);
+        }
+      }, 220);
+      return;
+    }
     const s = document.getElementById('appSidebar');
     const backdrop = document.getElementById('sidebarBackdrop');
     if (s) {
@@ -1337,6 +1349,49 @@ const app = {
         else backdrop.classList.remove('active');
       }
     }
+  },
+
+  initAdjustableSidebar() {
+    const savedW = parseInt(localStorage.getItem('eduverse_sidebar_width'), 10);
+    if (Number.isFinite(savedW) && savedW >= 200 && savedW <= 440) {
+      document.documentElement.style.setProperty('--sidebar-width', `${savedW}px`);
+    }
+    if (localStorage.getItem('eduverse_sidebar_collapsed') === '1' && window.innerWidth > 1024) {
+      document.body.classList.add('sidebar-collapsed');
+    }
+
+    const resizer = document.getElementById('sidebarResizer');
+    if (!resizer) return;
+    let dragging = false;
+
+    const onMove = (e) => {
+      if (!dragging) return;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const nextW = Math.max(200, Math.min(440, Math.round(clientX)));
+      document.documentElement.style.setProperty('--sidebar-width', `${nextW}px`);
+    };
+
+    const onUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      resizer.classList.remove('dragging');
+      document.body.classList.remove('sidebar-resizing');
+      const cur = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-width'), 10);
+      if (Number.isFinite(cur)) localStorage.setItem('eduverse_sidebar_width', String(cur));
+      if (window.mathLab && mathLab.adjustCanvasSize) {
+        mathLab.adjustCanvasSize();
+        if (mathLab.drawCanvas) mathLab.drawCanvas(mathLab.animProgress || 1);
+      }
+    };
+
+    resizer.onpointerdown = (e) => {
+      e.preventDefault();
+      dragging = true;
+      resizer.classList.add('dragging');
+      document.body.classList.add('sidebar-resizing');
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
   }
 };
 

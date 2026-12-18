@@ -488,6 +488,16 @@
       const sel = which === 'learn' ? '.ml-learn-col' : '.ml-controls-col';
       const el = this.mountEl && this.mountEl.querySelector(sel);
       if (el) el.classList.toggle('collapsed', which === 'learn' ? this.learnCollapsed : this.ctrlCollapsed);
+      const grid = this.mountEl && this.mountEl.querySelector('.ml-grid');
+      if (grid) {
+        grid.classList.toggle('learn-collapsed', !!this.learnCollapsed);
+        grid.classList.toggle('ctrl-collapsed', !!this.ctrlCollapsed);
+      }
+      const btn = el && el.querySelector('.ml-collapse-btn');
+      if (btn) {
+        const isCol = which === 'learn' ? this.learnCollapsed : this.ctrlCollapsed;
+        btn.textContent = isCol ? '» Show' : '« Hide';
+      }
     },
 
     cancelTimers() {
@@ -568,11 +578,11 @@
             `).join('')}
           </nav>
 
-          <div class="ml-grid">
+          <div class="ml-grid ${this.learnCollapsed ? 'learn-collapsed' : ''} ${this.ctrlCollapsed ? 'ctrl-collapsed' : ''}">
             <aside class="ml-panel ml-learn-col ${this.learnCollapsed ? 'collapsed' : ''}" id="mlLearnPanel">
               <div class="ml-panel-head">
                 <h2 class="ml-panel-title">Learning Guide</h2>
-                <button class="ml-collapse-btn" onclick="MathLabCore.togglePanel('learn')" aria-label="Toggle Learning Guide">Show / Hide</button>
+                <button class="ml-collapse-btn" onclick="MathLabCore.togglePanel('learn')" aria-label="Toggle Learning Guide">${this.learnCollapsed ? '» Show' : '« Hide'}</button>
               </div>
               <div class="ml-panel-body" id="mlLearnBody" style="display:flex;flex-direction:column;gap:10px;"></div>
             </aside>
@@ -590,7 +600,7 @@
             <aside class="ml-panel ml-controls-col ${this.ctrlCollapsed ? 'collapsed' : ''}" id="mlControlsPanel">
               <div class="ml-panel-head">
                 <h2 class="ml-panel-title">Controls &amp; Tools</h2>
-                <button class="ml-collapse-btn" onclick="MathLabCore.togglePanel('ctrl')" aria-label="Toggle Controls Panel">Show / Hide</button>
+                <button class="ml-collapse-btn" onclick="MathLabCore.togglePanel('ctrl')" aria-label="Toggle Controls Panel">${this.ctrlCollapsed ? '» Show' : '« Hide'}</button>
               </div>
               <div class="ml-panel-body" id="mlControlsBody" style="display:flex;flex-direction:column;gap:10px;"></div>
             </aside>

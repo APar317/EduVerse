@@ -7,12 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=18.0">
+  <link rel="stylesheet" href="styles.css?v=19.0">
   <link rel="stylesheet" href="dream-garden/css/style.css?v=4.6">
   <link rel="stylesheet" href="dream-garden/css/game.css?v=4.6">
   <link rel="stylesheet" href="dream-garden/css/animations.css?v=4.6">
   <link rel="stylesheet" href="lines-angles/css/lab.css?v=1.2">
-  <link rel="stylesheet" href="math-labs/css/labs.css?v=1.1">
+  <link rel="stylesheet" href="math-labs/css/labs.css?v=1.2">
 </head>
 <body class="dark-theme">
 
@@ -59,6 +59,7 @@
           <span>🚪 Logout</span>
         </button>
       </div>
+      <div class="sidebar-resizer" id="sidebarResizer" role="separator" aria-orientation="vertical" aria-label="Drag to adjust left sidebar width" title="Drag to resize left panel"></div>
     </aside>
     <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="app.toggleSidebar()"></div>
 
@@ -70,7 +71,7 @@
       <!-- Top Navigation Bar -->
       <header class="navbar">
         <div class="nav-left-group">
-          <button class="mobile-sidebar-toggle" onclick="app.toggleSidebar()" title="Toggle Left Navigation">
+          <button class="mobile-sidebar-toggle" id="sidebarToggleBtn" onclick="app.toggleSidebar()" title="Show / Hide Left Navigation Panel" aria-label="Toggle Left Navigation">
             <span>☰</span>
           </button>
           <div class="nav-breadcrumb" id="breadcrumbNav">
@@ -815,7 +816,7 @@
   <script src="lines-angles/js/modules_part1.js?v=1.2"></script>
   <script src="lines-angles/js/modules_part2.js?v=1.2"></script>
   <script src="lines-angles/js/app.js?v=1.2"></script>
-  <script src="math-labs/js/core.js?v=1.1"></script>
-  <script src="app.js?v=22.0"></script>
+  <script src="math-labs/js/core.js?v=1.2"></script>
+  <script src="app.js?v=23.0"></script>
 </body>
 </html>
