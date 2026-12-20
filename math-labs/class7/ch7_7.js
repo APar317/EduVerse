@@ -41,43 +41,102 @@
           if (ok) return `${st.a} + ${st.b} = ${st.a + st.b} > ${st.c} (and all 3 pair checks pass): the two circles intersect above BC to form vertex A!`;
           return `Notice ${Math.min(st.a + st.b, st.a + st.c, st.b + st.c)} ≤ largest side: the shorter arms cannot reach each other to enclose a triangle!`;
         },
-        renderSVG(st) {
-          const px = 40;
-          const bx = 340 - (st.c * px) / 2, cx = 340 + (st.c * px) / 2, y = 275;
+        renderSVG(st, core, H) {
+          const maxR = Math.max(st.a, st.b);
+          const halfSpan = Math.max((st.c / 2) + maxR, 6);
+          const px = Math.min(30, Math.floor(158 / Math.max(maxR, 1)), Math.floor(295 / halfSpan));
+          const cxMid = 340, y = 225;
+          const bx = cxMid - (st.c * px) / 2, cx = cxMid + (st.c * px) / 2;
           const rA = st.a * px, rB = st.b * px, d = st.c * px;
+          const valid = triangleExists(st.a, st.b, st.c);
+
           let out = `
-            <circle cx="${bx}" cy="${y}" r="${rA}" fill="none" stroke="var(--ml-blue)" stroke-width="1.6" stroke-dasharray="5,4" />
-            <circle cx="${cx}" cy="${y}" r="${rB}" fill="none" stroke="var(--ml-orange)" stroke-width="1.6" stroke-dasharray="5,4" />
-            <line x1="${bx}" y1="${y}" x2="${cx}" y2="${y}" stroke="var(--ml-green)" stroke-width="3.5" />
-            <text x="340" y="${y + 22}" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ml-green)">Base c = ${st.c} cm</text>
+            <circle cx="${bx}" cy="${y}" r="${rA}" fill="var(--ml-blue)" fill-opacity="0.05" stroke="var(--ml-blue)" stroke-width="1.8" stroke-dasharray="6,4" />
+            <circle cx="${cx}" cy="${y}" r="${rB}" fill="var(--ml-orange)" fill-opacity="0.05" stroke="var(--ml-orange)" stroke-width="1.8" stroke-dasharray="6,4" />
+            <line x1="${bx}" y1="${y}" x2="${cx}" y2="${y}" stroke="var(--ml-green)" stroke-width="3.8" stroke-linecap="round" />
           `;
-          if (triangleExists(st.a, st.b, st.c)) {
+
+          if (core.showLabels) {
+            out += `
+              <g pointer-events="none">
+                <rect x="${cxMid - 54}" y="${y + 12}" width="108" height="22" rx="6" fill="var(--ml-surface)" fill-opacity="0.94" stroke="var(--ml-green)" stroke-width="1.3" />
+                <text x="${cxMid}" y="${y + 27}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ml-green)">Base c = ${st.c} cm</text>
+              </g>
+            `;
+          }
+
+          if (valid) {
             const xProj = (rA * rA - rB * rB + d * d) / (2 * d);
             const h = Math.sqrt(Math.max(0, rA * rA - xProj * xProj));
             const ax = bx + xProj, ay = y - h;
             out += `
-              <polygon points="${bx},${y} ${cx},${y} ${ax.toFixed(1)},${ay.toFixed(1)}" fill="var(--ml-purple-soft)" stroke="var(--ml-purple)" stroke-width="2.5" />
-              <circle cx="${ax}" cy="${ay}" r="6" fill="var(--ml-purple)" />
-              <text x="${ax}" y="${ay - 12}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ml-purple)">A</text>
+              <polygon points="${bx},${y} ${cx},${y} ${ax.toFixed(1)},${ay.toFixed(1)}" fill="var(--ml-purple)" fill-opacity="0.14" stroke="none" />
+              <line x1="${bx}" y1="${y}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="var(--ml-blue)" stroke-width="3" stroke-linecap="round" />
+              <line x1="${cx}" y1="${y}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="var(--ml-orange)" stroke-width="3" stroke-linecap="round" />
             `;
+            if (core.showLabels) {
+              // Side 'a' outward normal label (up-left outside AB)
+              const abx = (bx + ax) / 2, aby = (y + ay) / 2;
+              const abLen = Math.hypot(ax - bx, ay - y) || 1;
+              const laX = abx - ((y - ay) / abLen) * 32;
+              const laY = aby + ((bx - ax) / abLen) * 24;
+              // Side 'b' outward normal label (up-right outside AC)
+              const acx = (cx + ax) / 2, acy = (y + ay) / 2;
+              const acLen = Math.hypot(ax - cx, ay - y) || 1;
+              const lbX = acx + ((y - ay) / acLen) * 32;
+              const lbY = acy + ((ax - cx) / acLen) * 24;
+
+              out += `
+                <g pointer-events="none">
+                  <rect x="${laX - 36}" y="${laY - 11}" width="72" height="22" rx="6" fill="var(--ml-surface)" fill-opacity="0.94" stroke="var(--ml-blue)" stroke-width="1.2" />
+                  <text x="${laX}" y="${laY + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--ml-blue)">a = ${st.a} cm</text>
+                  <rect x="${lbX - 36}" y="${lbY - 11}" width="72" height="22" rx="6" fill="var(--ml-surface)" fill-opacity="0.94" stroke="var(--ml-orange)" stroke-width="1.2" />
+                  <text x="${lbX}" y="${lbY + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--ml-orange)">b = ${st.b} cm</text>
+                </g>
+              `;
+            }
+            out += H.svgPoint({ x: ax, y: ay }, 'A', 'var(--ml-purple)', '', core.showLabels, { dx: 0, dy: -14 });
           } else {
-            out += `<text x="340" y="90" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ml-rose)">Circles do NOT intersect — No Triangle Possible!</text>`;
+            if (st.a + st.b <= st.c) {
+              const reachA = bx + rA, reachB = cx - rB;
+              out += `
+                <line x1="${bx}" y1="${y - 6}" x2="${reachA}" y2="${y - 6}" stroke="var(--ml-blue)" stroke-width="3" stroke-linecap="round" />
+                <line x1="${cx}" y1="${y - 6}" x2="${reachB}" y2="${y - 6}" stroke="var(--ml-orange)" stroke-width="3" stroke-linecap="round" />
+                <circle cx="${reachA}" cy="${y - 6}" r="4" fill="var(--ml-blue)" />
+                <circle cx="${reachB}" cy="${y - 6}" r="4" fill="var(--ml-orange)" />
+              `;
+              if (reachB - reachA > 4) {
+                out += `<line x1="${reachA}" y1="${y - 6}" x2="${reachB}" y2="${y - 6}" stroke="var(--ml-rose)" stroke-width="2" stroke-dasharray="3,3" />`;
+              }
+            }
+            out += `
+              <g pointer-events="none">
+                <rect x="150" y="16" width="380" height="28" rx="8" fill="var(--ml-rose-soft)" stroke="var(--ml-rose)" stroke-width="1.4" />
+                <text x="340" y="34" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ml-rose)">Circles do NOT intersect — No Triangle Possible!</text>
+              </g>
+            `;
           }
+
+          out += H.svgPoint({ x: bx, y }, 'B', 'var(--ml-blue)', '', core.showLabels, { dx: -16, dy: 20 });
+          out += H.svgPoint({ x: cx, y }, 'C', 'var(--ml-orange)', '', core.showLabels, { dx: 8, dy: 20 });
           return out;
         },
         renderControls(st) {
+          const isPre = (a, b, c) => st.a === a && st.b === b && st.c === c;
           return `
             <div class="ml-ctrl-group">
-              <div class="ml-ctrl-label">Side Lengths (cm)</div>
-              <label style="font-size:0.75rem;">a (from B) = ${st.a} cm<input type="range" min="1" max="9" value="${st.a}" oninput="MathLabCore.act('a',this.value)"></label>
-              <label style="font-size:0.75rem;">b (from C) = ${st.b} cm<input type="range" min="1" max="9" value="${st.b}" oninput="MathLabCore.act('b',this.value)"></label>
-              <label style="font-size:0.75rem;">Base c = ${st.c} cm<input type="range" min="2" max="10" value="${st.c}" oninput="MathLabCore.act('c',this.value)"></label>
+              <div class="ml-ctrl-label"><span>Side a (from B)</span><span class="ml-ctrl-val">${st.a} cm</span></div>
+              <input class="ml-slider" type="range" aria-label="Side a from B" min="1" max="9" value="${st.a}" oninput="MathLabCore.act('a',this.value)">
+              <div class="ml-ctrl-label"><span>Side b (from C)</span><span class="ml-ctrl-val">${st.b} cm</span></div>
+              <input class="ml-slider" type="range" aria-label="Side b from C" min="1" max="9" value="${st.b}" oninput="MathLabCore.act('b',this.value)">
+              <div class="ml-ctrl-label"><span>Base c (BC)</span><span class="ml-ctrl-val">${st.c} cm</span></div>
+              <input class="ml-slider" type="range" aria-label="Base c" min="2" max="10" value="${st.c}" oninput="MathLabCore.act('c',this.value)">
             </div>
             <div class="ml-ctrl-group">
               <div class="ml-ctrl-label">NCERT Test Cases</div>
-              <button class="ml-btn" onclick="MathLabCore.act('pre',[3,4,8])">(3, 4, 8) Impossible</button>
-              <button class="ml-btn" onclick="MathLabCore.act('pre',[5,5,5])">(5, 5, 5) Equilateral</button>
-              <button class="ml-btn" onclick="MathLabCore.act('pre',[4,5,6])">(4, 5, 6) Scalene</button>
+              <button class="ml-btn ${isPre(3, 4, 8) ? 'active' : ''}" onclick="MathLabCore.act('pre',[3,4,8])">(3, 4, 8) Impossible</button>
+              <button class="ml-btn ${isPre(5, 5, 5) ? 'active' : ''}" onclick="MathLabCore.act('pre',[5,5,5])">(5, 5, 5) Equilateral</button>
+              <button class="ml-btn ${isPre(4, 5, 6) ? 'active' : ''}" onclick="MathLabCore.act('pre',[4,5,6])">(4, 5, 6) Scalene</button>
             </div>
           `;
         },
@@ -113,29 +172,71 @@
             : `Since ${st.B}° + ${st.C}° = ${sum}° ≥ 180°, the rays stay parallel (= 180°) or spread apart (> 180°) and never enclose a triangle!`;
         },
         renderSVG(st, core, H) {
-          const bx = 210, cx = 470, y = 300;
-          const pB = H.pointAt({ x: bx, y }, st.B, 250);
-          const pC = H.pointAt({ x: cx, y }, 180 - st.C, 250);
+          const bx = 200, cx = 480, y = 320;
+          const pB = H.pointAt({ x: bx, y }, st.B, 270);
+          const pC = H.pointAt({ x: cx, y }, 180 - st.C, 270);
           const inter = H.lineIntersection({ x: bx, y }, pB, { x: cx, y }, pC);
+          const valid = st.B + st.C < 180 && inter;
+
+          const arcB = H.pointAt({ x: bx, y }, st.B, 34);
+          const arcC = H.pointAt({ x: cx, y }, 180 - st.C, 34);
           let out = `
-            <line x1="${bx}" y1="${y}" x2="${cx}" y2="${y}" stroke="var(--ml-green)" stroke-width="3.5" />
+            <path d="M ${bx} ${y} L ${bx + 34} ${y} A 34 34 0 0 0 ${arcB.x} ${arcB.y} Z" fill="var(--ml-blue)" fill-opacity="0.18" />
+            <path d="M ${bx + 34} ${y} A 34 34 0 0 0 ${arcB.x} ${arcB.y}" fill="none" stroke="var(--ml-blue)" stroke-width="2" />
+            <path d="M ${cx} ${y} L ${arcC.x} ${arcC.y} A 34 34 0 0 0 ${cx - 34} ${y} Z" fill="var(--ml-orange)" fill-opacity="0.18" />
+            <path d="M ${arcC.x} ${arcC.y} A 34 34 0 0 0 ${cx - 34} ${y}" fill="none" stroke="var(--ml-orange)" stroke-width="2" />
+          `;
+
+          if (valid && inter.y >= 28 && inter.x >= 40 && inter.x <= 640) {
+            out += `<polygon points="${bx},${y} ${cx},${y} ${inter.x},${inter.y}" fill="var(--ml-purple)" fill-opacity="0.12" />`;
+          }
+
+          out += `
+            <line x1="${bx}" y1="${y}" x2="${cx}" y2="${y}" stroke="var(--ml-green)" stroke-width="3.6" stroke-linecap="round" />
             <line x1="${bx}" y1="${y}" x2="${pB.x}" y2="${pB.y}" stroke="var(--ml-blue)" stroke-width="2.6" marker-end="url(#mlArr_blue)" />
             <line x1="${cx}" y1="${y}" x2="${pC.x}" y2="${pC.y}" stroke="var(--ml-orange)" stroke-width="2.6" marker-end="url(#mlArr_orange)" />
           `;
-          if (st.B + st.C < 180 && inter) {
-            out += `<circle cx="${inter.x}" cy="${inter.y}" r="6" fill="var(--ml-purple)" />
-                    <text x="${inter.x}" y="${inter.y - 12}" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ml-purple)">A (∠A=${180 - st.B - st.C}°)</text>`;
+
+          if (valid) {
+            if (inter.y >= 28 && inter.x >= 40 && inter.x <= 640) {
+              out += H.svgPoint(inter, `A (∠A = ${180 - st.B - st.C}°)`, 'var(--ml-purple)', '', core.showLabels, { dx: 0, dy: -14 });
+            } else if (core.showLabels) {
+              out += `
+                <g pointer-events="none">
+                  <rect x="190" y="16" width="300" height="26" rx="7" fill="var(--ml-purple-soft)" stroke="var(--ml-purple)" stroke-width="1.3" />
+                  <text x="340" y="33" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ml-purple)">Rays converge higher up! (∠A = ${180 - st.B - st.C}°)</text>
+                </g>
+              `;
+            }
+          } else if (core.showLabels) {
+            out += `
+              <g pointer-events="none">
+                <rect x="165" y="16" width="350" height="26" rx="7" fill="var(--ml-rose-soft)" stroke="var(--ml-rose)" stroke-width="1.3" />
+                <text x="340" y="33" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ml-rose)">∠B + ∠C ≥ 180° — Rays Never Meet Above!</text>
+              </g>
+            `;
           }
+
+          if (core.showLabels) {
+            out += `
+              <text x="${bx + 46}" y="${y - 12}" font-size="11.5" font-weight="800" fill="var(--ml-blue)">${st.B}°</text>
+              <text x="${cx - 64}" y="${y - 12}" font-size="11.5" font-weight="800" fill="var(--ml-orange)">${st.C}°</text>
+              <text x="340" y="${y + 24}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ml-green)">Base BC</text>
+            `;
+          }
+          out += H.svgPoint({ x: bx, y }, 'B', 'var(--ml-blue)', '', core.showLabels, { dx: -16, dy: 20 });
+          out += H.svgPoint({ x: cx, y }, 'C', 'var(--ml-orange)', '', core.showLabels, { dx: 8, dy: 20 });
           return out;
         },
         renderControls(st) {
           return `
             <div class="ml-ctrl-group">
-              <div class="ml-ctrl-label">Base Angles</div>
-              <label style="font-size:0.75rem;">∠B = ${st.B}°<input type="range" min="15" max="155" value="${st.B}" oninput="MathLabCore.act('B',this.value)"></label>
-              <label style="font-size:0.75rem;">∠C = ${st.C}°<input type="range" min="15" max="155" value="${st.C}" oninput="MathLabCore.act('C',this.value)"></label>
-              <button class="ml-btn" onclick="MathLabCore.act('pair',[70,30])">70° + 30° (Valid)</button>
-              <button class="ml-btn" onclick="MathLabCore.act('pair',[35,150])">35° + 150° (Impossible)</button>
+              <div class="ml-ctrl-label"><span>Angle ∠B</span><span class="ml-ctrl-val">${st.B}°</span></div>
+              <input class="ml-slider" type="range" aria-label="Angle B" min="15" max="155" value="${st.B}" oninput="MathLabCore.act('B',this.value)">
+              <div class="ml-ctrl-label"><span>Angle ∠C</span><span class="ml-ctrl-val">${st.C}°</span></div>
+              <input class="ml-slider" type="range" aria-label="Angle C" min="15" max="155" value="${st.C}" oninput="MathLabCore.act('C',this.value)">
+              <button class="ml-btn ${st.B === 70 && st.C === 30 ? 'active' : ''}" onclick="MathLabCore.act('pair',[70,30])">70° + 30° (Valid)</button>
+              <button class="ml-btn ${st.B === 35 && st.C === 150 ? 'active' : ''}" onclick="MathLabCore.act('pair',[35,150])">35° + 150° (Impossible)</button>
             </div>
           `;
         },
