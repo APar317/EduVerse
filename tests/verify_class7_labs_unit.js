@@ -58,7 +58,7 @@ chapters.forEach((ch, idx) => {
 check('Ch1 formatIndian(180000) === 1,80,000', H.formatIndian(180000) === '1,80,000');
 check('Ch1 formatIntl(10000000) === 10,000,000', H.formatIntl(10000000) === '10,000,000');
 check('Ch1 wordsIndian(10000000) === One Crore', chapters[0].wordsIndian(10000000) === 'One Crore');
-check('Ch1.5 rounding 6754000 to lakh === 6800000', chapters[0].modules[4].roundInfo(6754000, 100000).rounded === 6800000);
+check('Ch1.4 rounding 6754000 to lakh === 6800000', chapters[0].modules[3].roundInfo(6754000, 100000).rounded === 6800000);
 
 // 2. Expression parsing, brackets, order, syntax rejection
 const ev2 = chapters[1].evaluateExpression;

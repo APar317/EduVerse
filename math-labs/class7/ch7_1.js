@@ -1,6 +1,6 @@
 /**
  * Class 7 — Part I, Chapter 1: Large Numbers Around Us (NCERT Ganita Prakash)
- * 6 Interactive Simulation Modules
+ * 5 Interactive Simulation Modules
  */
 (function (global) {
   'use strict';
@@ -59,13 +59,6 @@
   const INDIAN_PLACES = ['Arabs', 'Ten Crores', 'Crores', 'Ten Lakhs', 'Lakhs', 'Ten Thousands', 'Thousands', 'Hundreds', 'Tens', 'Ones'];
   const INTL_PLACES = ['Billions', 'Hundred Millions', 'Ten Millions', 'Millions', 'Hundred Thousands', 'Ten Thousands', 'Thousands', 'Hundreds', 'Tens', 'Ones'];
 
-  const CONTEXTS = [
-    { id: 'coins', title: 'Statue of Unity Coin Stack', refName: '1 Coin thickness', refVal: 1, targetName: 'Statue height (180 m in mm)', targetVal: 180000, unit: 'mm', note: '180 m = 180 × 1,000 mm = 1,80,000 mm (1,80,000 coins of 1 mm).' },
-    { id: 'everest', title: 'Mount Everest vs Building', refName: "Somu's Building Height", refVal: 40, targetName: 'Mount Everest Height', targetVal: 8850, unit: 'm', note: '8,850 ÷ 40 ≈ 221 times taller than a 40 m apartment building!' },
-    { id: 'rice', title: 'Chintamani Rice Varieties', refName: '100 Varieties in a Small Town', refVal: 100, targetName: 'Historical Indian Rice Varieties', targetVal: 100000, unit: 'varieties', note: '1 Lakh = 1,00,000 = 1,000 groups of 100 varieties!' },
-    { id: 'godwit', title: 'Bar-Tailed Godwit Migration', refName: 'Single-Day Avg Flight (approx)', refVal: 1233, targetName: 'Alaska to Australia Total Trip', targetVal: 13560, unit: 'km', note: '13,560 km flown non-stop across ~11 days ≈ 1,233 km/day.' }
-  ];
-
   const Ch7_1 = {
     num: 1,
     grade: 7,
@@ -79,110 +72,8 @@
       {
         id: '7.1.1',
         num: '1.1',
-        shortTitle: 'Real-Life Contexts',
-        title: '1.1 Real-Life Large Numbers & Scale Sense',
-        explore: 'Compare everyday reference quantities against lakhs and ten-thousands from NCERT contexts to develop intuition for how big large numbers really are.',
-        keyTerms: '1 Lakh (1,00,000), 1 Crore (1,00,00,000), Ratio ("How many times bigger").',
-        instruction: 'Pick an NCERT context or edit the Reference and Large Quantity inputs below to see the exact multiplier.',
-        initState() {
-          return { ctxIdx: 0, refVal: 1, targetVal: 180000 };
-        },
-        getReadout(st, H) {
-          const ratio = st.refVal > 0 ? Math.round((st.targetVal / st.refVal) * 10) / 10 : 0;
-          return [
-            { cls: 'blue', text: `Target: ${H.formatIndian(st.targetVal)}` },
-            { cls: 'orange', text: `Reference: ${H.formatIndian(st.refVal)}` },
-            { cls: 'purple', text: `Scale: ${H.formatIndian(Math.round(ratio))}× larger` }
-          ];
-        },
-        getObservation(st) {
-          const c = CONTEXTS[st.ctxIdx];
-          return st.refVal === c.refVal && st.targetVal === c.targetVal
-            ? c.note
-            : `Target (${st.targetVal}) is ${Math.round((st.targetVal / Math.max(1, st.refVal)) * 100) / 100} times the Reference (${st.refVal}).`;
-        },
-        renderStage(st, core, H) {
-          const c = CONTEXTS[st.ctxIdx];
-          const ratio = Math.max(1, st.targetVal / Math.max(1, st.refVal));
-          const logPct = Math.min(100, Math.max(8, (Math.log10(st.targetVal + 1) / 8) * 100));
-          const refPct = Math.min(100, Math.max(3, (Math.log10(st.refVal + 1) / 8) * 100));
-          return `
-            <div style="display:flex;flex-direction:column;gap:14px;">
-              <div class="ml-box ml-box-blue">
-                <strong class="ml-box-lbl">${c.title}</strong>
-                <span>Comparing <strong>${c.refName}</strong> with <strong>${c.targetName}</strong> (${c.unit}).</span>
-              </div>
-              <div style="display:flex;flex-direction:column;gap:10px;background:var(--ml-surface);padding:14px;border-radius:12px;border:1px solid var(--ml-border-soft);">
-                <div>
-                  <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;margin-bottom:5px;">
-                    <span style="color:var(--ml-orange);">${c.refName}: ${H.formatIndian(st.refVal)} ${c.unit}</span>
-                    <span style="color:var(--ml-sub);">Log₁₀ Scale</span>
-                  </div>
-                  <div style="height:18px;background:var(--ml-canvas);border-radius:9px;overflow:hidden;border:1px solid var(--ml-border);">
-                    <div style="width:${refPct}%;height:100%;background:var(--ml-orange);"></div>
-                  </div>
-                </div>
-                <div>
-                  <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;margin-bottom:5px;">
-                    <span style="color:var(--ml-blue);">${c.targetName}: ${H.formatIndian(st.targetVal)} ${c.unit}</span>
-                    <span style="color:var(--ml-cyan);">${wordsIndian(st.targetVal)}</span>
-                  </div>
-                  <div style="height:22px;background:var(--ml-canvas);border-radius:11px;overflow:hidden;border:1px solid var(--ml-border);">
-                    <div style="width:${logPct}%;height:100%;background:linear-gradient(90deg,var(--ml-blue),var(--ml-purple));"></div>
-                  </div>
-                </div>
-              </div>
-              <div style="padding:12px;border-radius:10px;background:var(--ml-purple-soft);border:1px solid rgba(167,139,250,0.3);font-size:0.84rem;">
-                <strong>How Many Times?</strong> &nbsp;
-                ${H.formatIndian(st.targetVal)} ÷ ${H.formatIndian(st.refVal)} = <strong>${(st.targetVal / Math.max(1, st.refVal)).toFixed(2).replace(/\.00$/, '')}×</strong>
-                <div style="margin-top:4px;font-size:0.78rem;color:var(--ml-sub);">
-                  Powers of 10 reference: 1 Thousand = 10³ | 1 Lakh = 10⁵ | 1 Crore = 10⁷
-                </div>
-              </div>
-            </div>
-          `;
-        },
-        renderControls(st) {
-          return `
-            <div class="ml-ctrl-group">
-              <div class="ml-ctrl-label">NCERT Real-Life Examples</div>
-              ${CONTEXTS.map((c, idx) => `
-                <button class="ml-btn ${st.ctxIdx === idx ? 'active' : ''}" onclick="MathLabCore.act('pickCtx', ${idx})">${c.title}</button>
-              `).join('')}
-            </div>
-            <div class="ml-ctrl-group">
-              <div class="ml-ctrl-label">Edit Custom Quantities</div>
-              <label style="font-size:0.75rem;color:var(--ml-sub);">Reference Quantity
-                <input class="ml-input" type="number" min="1" max="10000000" value="${st.refVal}" onchange="MathLabCore.act('setRef', this.value)">
-              </label>
-              <label style="font-size:0.75rem;color:var(--ml-sub);">Large Target Quantity
-                <input class="ml-input" type="number" min="1" max="999999999" value="${st.targetVal}" onchange="MathLabCore.act('setTarget', this.value)">
-              </label>
-            </div>
-          `;
-        },
-        action(st, name, val, core, H) {
-          if (name === 'pickCtx') {
-            st.ctxIdx = Number(val);
-            st.refVal = CONTEXTS[st.ctxIdx].refVal;
-            st.targetVal = CONTEXTS[st.ctxIdx].targetVal;
-          } else if (name === 'setRef') {
-            const p = H.parseIntSafe(val, 1, 10000000, st.refVal);
-            if (!p.ok) return p.msg;
-            st.refVal = p.val;
-          } else if (name === 'setTarget') {
-            const p = H.parseIntSafe(val, 1, 999999999, st.targetVal);
-            if (!p.ok) return p.msg;
-            st.targetVal = p.val;
-          }
-        }
-      },
-
-      {
-        id: '7.1.2',
-        num: '1.2',
         shortTitle: 'Indian vs American',
-        title: '1.2 Place-Value Chart: Indian vs American System',
+        title: '1.1 Place-Value Chart: Indian vs American System',
         explore: 'Discover how commas and place names change between the Indian System (Lakhs & Crores, 3-2-2 grouping) and the American System (Millions & Billions, 3-3-3 grouping) for the exact same digits.',
         keyTerms: 'Comma Grouping, Lakh (1,00,000 = 100 Thousand), Crore (1,00,00,000 = 10 Million), Arab (10⁹ = 1 Billion).',
         instruction: 'Adjust digits in any place column or click presets, then switch between Indian and American grouping conventions.',
@@ -294,10 +185,10 @@
       },
 
       {
-        id: '7.1.3',
-        num: '1.3',
+        id: '7.1.2',
+        num: '1.2',
         shortTitle: 'Compare & Digits',
-        title: '1.3 Comparing Numbers & First Differing Place',
+        title: '1.2 Comparing Numbers & First Differing Place',
         explore: 'Compare large numbers systematically from left (highest place value) to right, and test building extreme 10-digit numbers using digits 0–9 once.',
         keyTerms: 'First Differing Place, Leading Zero Rule, Inequality Signs (<, >, =).',
         instruction: 'Enter two numbers to compare column by column, or load an NCERT smallest/largest 10-digit example.',
@@ -404,10 +295,10 @@
       },
 
       {
-        id: '7.1.4',
-        num: '1.4',
+        id: '7.1.3',
+        num: '1.3',
         shortTitle: 'Large Number Line',
-        title: '1.4 Scalable Number Line for Large Quantities',
+        title: '1.3 Scalable Number Line for Large Quantities',
         explore: 'Locate lakhs and crores accurately on a scaled number line. Observe why 50,000 looks tiny on a 1 Crore scale until you zoom in.',
         keyTerms: 'Interval Size, Equal Subdivisions, Relative Position, Midpoint.',
         instruction: 'Select a number-line span and drag Markers A or B along the axis to measure positions and gap distance.',
@@ -495,10 +386,10 @@
       },
 
       {
-        id: '7.1.5',
-        num: '1.5',
+        id: '7.1.4',
+        num: '1.4',
         shortTitle: 'Rounding & Nearest',
-        title: '1.5 Exact vs Approximate: Nearest Neighbours',
+        title: '1.4 Exact vs Approximate: Nearest Neighbours',
         explore: 'See how rounding picks the nearest Thousand, Lakh, or Crore by checking the decision digit right next to the target place.',
         keyTerms: 'Exact Value, Approximate Value, Decision Digit (≥5 Round Up, <5 Round Down).',
         instruction: 'Enter a number and select a rounding place to inspect the lower neighbour, midpoint, upper neighbour, and decision digit.',
@@ -570,10 +461,10 @@
       },
 
       {
-        id: '7.1.6',
-        num: '1.6',
+        id: '7.1.5',
+        num: '1.5',
         shortTitle: 'Product Patterns',
-        title: '1.6 Patterns in Products & Regrouping',
+        title: '1.5 Patterns in Products & Regrouping',
         explore: 'Discover why regrouping friendly pairs (2×50=100, 4×25=100, 8×125=1000) makes huge products effortless, and observe how many digits products have.',
         keyTerms: 'Associative Regrouping, Powers of 10, Product Digit Bounds.',
         instruction: 'Choose an NCERT regrouping product or adjust factors a, b, c to compare left-to-right vs regrouped steps.',

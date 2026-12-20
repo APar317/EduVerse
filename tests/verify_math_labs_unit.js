@@ -81,9 +81,9 @@ check('Ch9.2 Vertical mirror reflection preserves y & flips x around 340', Math.
 check('Ch9.5 Equilateral Triangle order 3, 120 deg', ch9.modules.find(m => m.id === '9.5').figures.find(f => f.id === 'eq_tri').symAngle === 120);
 
 // Chapter 10 tests
-check('Ch10 module count == 9', ch10.modules.length === 9);
-const m107 = ch10.modules.find(m => m.id === '10.7');
-check('Ch10.7 Subtracting negative 2 - (-4) = 6', m107.getReadout({ a: 2, b: -4 })[0].text.includes('= 6'));
-check('Ch10.7 Subtracting positive -3 - 4 = -7', m107.getReadout({ a: -3, b: 4 })[0].text.includes('= -7'));
+check('Ch10 module count == 8', ch10.modules.length === 8);
+const m106 = ch10.modules.find(m => m.id === '10.6');
+check('Ch10.6 Subtracting negative 2 - (-4) = 6', m106.getReadout({ a: 2, b: -4 })[0].text.includes('= 6'));
+check('Ch10.6 Subtracting positive -3 - 4 = -7', m106.getReadout({ a: -3, b: 4 })[0].text.includes('= -7'));
 
 console.log(`ALL ${passed} MATHEMATICAL UNIT ASSERTIONS PASSED!`);

@@ -1,6 +1,6 @@
 /**
  * Chapter 10 — The Other Side of Zero (NCERT Class 6 Ganita Prakash)
- * 9 Interactive Integer Simulation Modules
+ * 8 Interactive Integer Simulation Modules
  */
 (function (global) {
   'use strict';
@@ -8,7 +8,7 @@
   const Chapter10 = {
     num: 10,
     title: 'The Other Side of Zero',
-    subtitle: "Explore Bela's building floors, +1/−1 token zero pairs, contexts, ordering, addition & subtraction of integers",
+    subtitle: "Explore Bela's building floors, +1/−1 token zero pairs, ordering, addition & subtraction of integers",
     icon: '🌡️',
     modules: [
       // 10.1 Bela's Building of Fun
@@ -222,79 +222,12 @@
         }
       },
 
-      // 10.4 Integers in Real-Life Contexts
+      // 10.4 Integers on a Number Line
       {
         id: '10.4',
         num: '10.4',
-        shortTitle: 'Real-Life Contexts',
-        title: '10.4 Integers in Everyday Contexts',
-        explore: 'See what Positive, Negative, and Zero mean in Temperatures (°C), Sea Level (m), Credit/Debit (₹), Elevator Floors, and Road Positions.',
-        keyTerms: 'Zero Reference Point, Above/Below 0, Credit (+) vs Debit (−).',
-        instruction: 'Pick any real-life context and slide the integer above, at, and below zero.',
-        initState() {
-          return { ctx: 'temp', val: -4 };
-        },
-        ctxs: {
-          temp: { name: 'Thermometer (°C)', unit: '°C', ref: '0°C (Water freezing point)', pos: 'Above freezing (Warm)', neg: 'Below freezing (Sub-zero cold)' },
-          sea: { name: 'Elevation vs Sea Level', unit: 'm', ref: '0 m (Mean Sea Level)', pos: 'Altitude above sea level', neg: 'Depth underwater below sea level' },
-          bank: { name: 'Credits & Debits (₹)', unit: '₹', ref: '₹0 (No credit or debt)', pos: 'Credit / Savings added (+)', neg: 'Debit / Withdrawal / Debt (−)' },
-          floor: { name: 'Building Floor', unit: 'Floor', ref: 'Ground Floor (0)', pos: 'Upper floors above ground', neg: 'Basement floors below ground' },
-          pos: { name: 'Milestone Position', unit: 'km', ref: 'Starting Milestone 0 km', pos: 'Distance East (+)', neg: 'Distance West (−)' }
-        },
-        getReadout(st) {
-          const c = this.ctxs[st.ctx];
-          return [
-            { cls: 'blue', text: c.name },
-            { cls: st.val >= 0 ? 'green' : 'orange', text: `Value: ${st.val > 0 ? '+' + st.val : st.val} ${c.unit}` }
-          ];
-        },
-        getObservation(st) {
-          const c = this.ctxs[st.ctx];
-          const meaning = st.val === 0 ? c.ref : (st.val > 0 ? c.pos : c.neg);
-          return `Reference point is ${c.ref}. Current value (${st.val > 0 ? '+' + st.val : st.val}) means: ${meaning}.`;
-        },
-        renderSVG(st, core, H) {
-          const c = this.ctxs[st.ctx];
-          if (st.ctx === 'temp' || st.ctx === 'sea' || st.ctx === 'floor') {
-            // Vertical gauge from +15 to -15
-            const cx = 340, topY = 55, botY = 365;
-            const y0 = (topY + botY) / 2;
-            const vy = y0 - (st.val / 15) * ((botY - topY) / 2);
-            return `
-              <rect x="${cx - 22}" y="${topY}" width="44" height="${botY - topY}" rx="12" fill="var(--ml-surface)" stroke="var(--ml-border)" stroke-width="2" />
-              <line x1="${cx - 85}" y1="${y0}" x2="${cx + 85}" y2="${y0}" stroke="var(--ml-cyan)" stroke-width="2.4" stroke-dasharray="6,4" />
-              <text x="${cx + 95}" y="${y0 + 4}" font-size="12" font-weight="800" fill="var(--ml-cyan)">0 (${c.ref.split('(')[0].trim()})</text>
-              <line x1="${cx}" y1="${y0}" x2="${cx}" y2="${vy}" stroke="${st.val >= 0 ? 'var(--ml-blue)' : 'var(--ml-orange)'}" stroke-width="14" stroke-linecap="round" />
-              ${H.svgPoint({ x: cx, y: vy }, `${st.val > 0 ? '+' + st.val : st.val} ${c.unit}`, st.val >= 0 ? 'var(--ml-blue)' : 'var(--ml-orange)', '', true, { dx: -85, dy: 4 })}
-            `;
-          }
-          return H.svgNumberLine({
-            x1: 48, x2: 632, y: 215, min: -15, max: 15, step: 3,
-            markers: [{ value: st.val, label: `${st.val > 0 ? '+' + st.val : st.val} ${c.unit}`, color: st.val >= 0 ? 'var(--ml-blue)' : 'var(--ml-orange)' }]
-          });
-        },
-        renderControls(st) {
-          return `
-            <div class="ml-ctrl-group">
-              <div class="ml-ctrl-label"><span>Select Real-Life Context</span></div>
-              ${Object.keys(this.ctxs).map(k => `<button class="ml-btn ${st.ctx === k ? 'primary' : ''}" onclick="MathLabCore.act('ctx','${k}')">${this.ctxs[k].name}</button>`).join('')}
-              <div class="ml-ctrl-label" style="margin-top:4px;"><span>Integer Value (−15 to +15)</span><span class="ml-ctrl-val">${st.val}</span></div>
-              <input type="range" class="ml-slider" min="-15" max="15" value="${st.val}" oninput="MathLabCore.act('val', this.value)">
-            </div>
-          `;
-        },
-        action(st, name, val) {
-          if (name === 'ctx') st.ctx = val;
-          if (name === 'val') st.val = Number(val);
-        }
-      },
-
-      // 10.5 Integers on a Number Line
-      {
-        id: '10.5',
-        num: '10.5',
         shortTitle: 'Integer Number Line',
-        title: '10.5 Integers, Distance & Opposites',
+        title: '10.4 Integers, Distance & Opposites',
         explore: 'Compare integers on a zoomable/pannable number line, distinguish distance from zero vs signed position, and spot opposites.',
         keyTerms: 'Farther Left = Smaller, Distance from Zero (|x|), Opposite Integers.',
         instruction: 'Drag A and B, zoom/pan the window, and observe why −8 is smaller than −2 even though 8 is farther from 0.',
@@ -362,12 +295,12 @@
         }
       },
 
-      // 10.6 Adding Integers
+      // 10.5 Adding Integers
       {
-        id: '10.6',
-        num: '10.6',
+        id: '10.5',
+        num: '10.5',
         shortTitle: 'Adding Integers',
-        title: '10.6 Adding Integers on a Number Line',
+        title: '10.5 Adding Integers on a Number Line',
         explore: 'Add positive, negative, or zero integers by jumping RIGHT (+) or LEFT (−) along the number line from your starting value.',
         keyTerms: 'Starting Value a, Jump +b (Right if +, Left if −), Final Sum a + b.',
         instruction: 'Choose start integer a and added integer b (any sign combination), or animate the jump arrow.',
@@ -421,12 +354,12 @@
         }
       },
 
-      // 10.7 Subtracting Integers
+      // 10.6 Subtracting Integers
       {
-        id: '10.7',
-        num: '10.7',
+        id: '10.6',
+        num: '10.6',
         shortTitle: 'Subtracting Integers',
-        title: '10.7 Subtracting Integers (Movement & Tokens)',
+        title: '10.6 Subtracting Integers (Movement & Tokens)',
         explore: 'Understand why subtracting a positive integer moves LEFT while subtracting a negative integer (taking away debt / adding zero pairs) moves RIGHT!',
         keyTerms: 'Subtract b ↔ Add Opposite (−b), Zero Pair Token Removal.',
         instruction: 'Choose a and b for (a − b), inspect the number-line jump AND the token cancellation check below.',
@@ -483,12 +416,12 @@
         }
       },
 
-      // 10.8 Comparing and Ordering Integers
+      // 10.7 Comparing and Ordering Integers
       {
-        id: '10.8',
-        num: '10.8',
+        id: '10.7',
+        num: '10.7',
         shortTitle: 'Compare Integers',
-        title: '10.8 Comparing & Ordering Integers',
+        title: '10.7 Comparing & Ordering Integers',
         explore: 'Plot your own set of positive, zero, and negative integers on a number line, highlight opposites, and sort them ascending or descending.',
         keyTerms: 'Left-to-Right Number Line Order, Opposite Pairs (+n & −n), Equal Values.',
         instruction: 'Edit integers in your set, sort Ascending or Descending, and inspect comparison symbols (<, =, >).',
@@ -554,12 +487,12 @@
         }
       },
 
-      // 10.9 Integer Exploration (Multi-Jump Movement Builder)
+      // 10.8 Integer Exploration (Multi-Jump Movement Builder)
       {
-        id: '10.9',
-        num: '10.9',
+        id: '10.8',
+        num: '10.8',
         shortTitle: 'Integer Exploration',
-        title: '10.9 Open Integer Jump Explorer',
+        title: '10.8 Open Integer Jump Explorer',
         explore: 'Build sequences of positive & negative jumps from 0 (or any start) and discover multiple different move paths that end at the same target!',
         keyTerms: 'Net Displacement, Step Chain, Equivalent Jump Sequences.',
         instruction: 'Click jump buttons (+1, +3, −2, −5) to build a multi-step path, or compare two different paths ending at the same integer.',

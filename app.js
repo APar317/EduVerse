@@ -34,12 +34,12 @@ const app = {
     { num: 7, key: 'Chapter 7: Fractions', shortTitle: 'Fractions', icon: '🍕', kind: 'lab', desc: 'Explore equal shares, parts of a whole, measuring strips, fraction number lines, mixed, equivalent, comparing & +/- fractions.', modulesCount: '9 Interactive Modules' },
     { num: 8, key: 'Chapter 8: Playing with Constructions', shortTitle: 'Constructions', icon: '🧭', kind: 'lab', desc: 'Use an interactive ruler, straightedge & compass to draw artwork, squares, rectangles, diagonals & perpendicular bisectors.', modulesCount: '7 Interactive Modules' },
     { num: 9, key: 'Chapter 9: Symmetry', shortTitle: 'Symmetry', icon: '🦋', kind: 'lab', desc: 'Test mirror fold lines, construct exact reflections, count symmetry lines, rotate polygons & build symmetric rangoli patterns.', modulesCount: '6 Interactive Modules' },
-    { num: 10, key: 'Chapter 10: The Other Side of Zero', shortTitle: 'Other Side of Zero', icon: '🌡️', kind: 'lab', desc: "Ride Bela's elevator, cancel +1/-1 token zero pairs, inspect sea level/temperature, compare, add & subtract integers.", modulesCount: '9 Interactive Modules' }
+    { num: 10, key: 'Chapter 10: The Other Side of Zero', shortTitle: 'Other Side of Zero', icon: '🌡️', kind: 'lab', desc: "Ride Bela's elevator, cancel +1/-1 token zero pairs, compare, add & subtract integers.", modulesCount: '8 Interactive Modules' }
   ],
 
   chapterCatalogClass7: [
     // PART I (Chapters 1–8)
-    { num: 1, part: 1, key: 'Class 7 • Ch 1: Large Numbers Around Us', title: 'Large Numbers Around Us', icon: '🌌', desc: 'Explore lakhs, crores, Indian vs American place-value systems, large number comparison, number lines, rounding & product patterns.', modulesCount: '6 Interactive Modules' },
+    { num: 1, part: 1, key: 'Class 7 • Ch 1: Large Numbers Around Us', title: 'Large Numbers Around Us', icon: '🌌', desc: 'Explore lakhs, crores, Indian vs American place-value systems, large number comparison, number lines, rounding & product patterns.', modulesCount: '5 Interactive Modules' },
     { num: 2, part: 1, key: 'Class 7 • Ch 2: Arithmetic Expressions', title: 'Arithmetic Expressions', icon: '🧮', desc: 'Build expressions, identify terms, evaluate brackets and groupings, and apply number properties without guessing.', modulesCount: '5 Interactive Modules' },
     { num: 3, part: 1, key: 'Class 7 • Ch 3: A Peek Beyond the Point', title: 'A Peek Beyond the Point', icon: '📏', desc: 'Investigate tenths, hundredths, decimal place value, zero placeholders, zoomable number lines & column addition/subtraction.', modulesCount: '5 Interactive Modules' },
     { num: 4, part: 1, key: 'Class 7 • Ch 4: Expressions Using Letter-Numbers', title: 'Expressions Using Letter-Numbers', icon: '🔤', desc: 'Substitute values for letter-numbers, simplify like terms, explore rectangle area models & generalise matchstick/grid rules.', modulesCount: '4 Interactive Modules' },
@@ -270,7 +270,7 @@ const app = {
     }
     this.loadedClass7Scripts[chNum] = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `math-labs/class7/ch7_${chNum}.js?v=1.0`;
+      s.src = `math-labs/class7/ch7_${chNum}.js?v=1.1`;
       s.onload = () => resolve();
       s.onerror = () => reject(new Error(`Failed to load Class 7 Chapter ${chNum} simulation`));
       document.body.appendChild(s);
@@ -385,7 +385,7 @@ const app = {
     }
     this.loadedChapterScripts[chNum] = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `math-labs/chapters/ch${chNum}.js?v=1.0`;
+      s.src = `math-labs/chapters/ch${chNum}.js?v=1.1`;
       s.onload = () => resolve();
       s.onerror = () => reject(new Error(`Failed to load Chapter ${chNum} simulation`));
       document.body.appendChild(s);
