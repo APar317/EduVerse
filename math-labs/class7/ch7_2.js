@@ -81,7 +81,13 @@
           throw new Error('Empty brackets "( )" are not valid.');
         }
         const val = parseExpr();
-        if (!peek() || peek().val !== ')') throw new Error('Missing closing bracket ")".');
+        if (!peek()) throw new Error('Missing closing bracket ")".');
+        if (peek().val !== ')') {
+          if (peek().type === 'num' || peek().val === '(') {
+            throw new Error(`Missing operator (+, −, ×, ÷) before "${peek().val}".`);
+          }
+          throw new Error(`Unexpected "${peek().val}" inside brackets — expected operator or ")".`);
+        }
         consume();
         return val;
       }
@@ -202,7 +208,14 @@
         },
         action(st, name, val) {
           if (name === 'setExpr') st.expr = String(val);
-          else if (name === 'append') st.expr = (st.expr ? st.expr + ' ' : '') + val;
+          else if (name === 'append') {
+            const prev = st.expr.trimEnd();
+            if (/^\d+$/.test(val) && /\d$/.test(prev)) {
+              st.expr = prev + val;
+            } else {
+              st.expr = prev ? `${prev} ${val}` : val;
+            }
+          }
           else if (name === 'bksp') st.expr = st.expr.trim().slice(0, -1).trim();
           else if (name === 'sit') { st.sitIdx = Number(val); st.expr = SITUATIONS[st.sitIdx].expr; }
         }
@@ -446,7 +459,7 @@
         instruction: 'Use the provided numbers and allowed operations (+, −, ×, ÷, brackets) to construct an expression equal to the Target Value.',
         supportsUndo: true,
         initState() {
-          return { nums: [2, 3, 4, 6], target: 24, allowReuse: false, expr: '(6 - 2) × (4 + 2)' };
+          return { nums: [2, 3, 4, 6], target: 24, allowReuse: false, expr: '(6 - 3) × 4 × 2' };
         },
         validateUsage(st, exprStr) {
           const ev = evaluateExpression(exprStr);
@@ -511,7 +524,7 @@
             <div class="ml-ctrl-group">
               <div class="ml-ctrl-label">Example Challenge Sets</div>
               <button class="ml-btn" onclick="MathLabCore.act('challenge',{nums:[2,3,4,6],target:24,expr:'6 × 4'})">Target 24 from [2,3,4,6]</button>
-              <button class="ml-btn" onclick="MathLabCore.act('challenge',{nums:[2,5,7,10],target:63,expr:'(7 + 2) × (10 - 3)'})">Reset Valid Set (Target 63 from [2,5,7,10])</button>
+              <button class="ml-btn" onclick="MathLabCore.act('challenge',{nums:[2,5,7,10],target:63,expr:'10 × 7 - (5 + 2)'})">Target 63 from [2,5,7,10]</button>
               <button class="ml-btn" onclick="MathLabCore.act('challenge',{nums:[3,5,8,10],target:31,expr:'3 × 8 + 10 - 5'})">Target 31 from [3,5,8,10]</button>
             </div>
           `;
