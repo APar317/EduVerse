@@ -525,7 +525,7 @@
               <div class="ml-ctrl-label">Example Challenge Sets</div>
               <button class="ml-btn" onclick="MathLabCore.act('challenge',{nums:[2,3,4,6],target:24,expr:'6 × 4'})">Target 24 from [2,3,4,6]</button>
               <button class="ml-btn" onclick="MathLabCore.act('challenge',{nums:[2,5,7,10],target:63,expr:'10 × 7 - (5 + 2)'})">Target 63 from [2,5,7,10]</button>
-              <button class="ml-btn" onclick="MathLabCore.act('challenge',{nums:[3,5,8,10],target:31,expr:'3 × 8 + 10 - 5'})">Target 31 from [3,5,8,10]</button>
+              <button class="ml-btn" onclick="MathLabCore.act('challenge',{nums:[3,5,8,10],target:29,expr:'3 × 8 + 10 - 5'})">Target 29 from [3,5,8,10]</button>
             </div>
           `;
         },
