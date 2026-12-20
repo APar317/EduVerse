@@ -24,7 +24,7 @@
     <aside class="app-sidebar" id="appSidebar">
       <!-- 1. Brand & Header -->
       <div class="sidebar-header">
-        <div class="sidebar-brand" onclick="app.goToSubjects()">
+        <div class="sidebar-brand" role="button" tabindex="0" onclick="app.goToSubjects()">
           <div class="brand-logo-badge">⚡</div>
           <div class="brand-titles">
             <span class="brand-title-main">EduVerse</span>
@@ -163,27 +163,27 @@
                     <span class="label-hint">Active Curriculum: <strong>Class 6 Mathematics</strong></span>
                   </div>
                   <div class="login-grade-grid">
-                    <div class="grade-radio-card active" id="loginCard_6" onclick="app.setLoginGrade(6)">
+                    <div class="grade-radio-card active" role="button" tabindex="0" id="loginCard_6" onclick="app.setLoginGrade(6)">
                       <span class="gr-num">6</span>
                       <span class="gr-title">Class 6</span>
                       <span class="gr-sub">Mathematics</span>
                     </div>
-                    <div class="grade-radio-card" id="loginCard_7" onclick="app.setLoginGrade(7)">
+                    <div class="grade-radio-card" role="button" tabindex="0" id="loginCard_7" onclick="app.setLoginGrade(7)">
                       <span class="gr-num">7</span>
                       <span class="gr-title">Class 7</span>
                       <span class="gr-sub">Mathematics</span>
                     </div>
-                    <div class="grade-radio-card" id="loginCard_8" onclick="app.setLoginGrade(8)">
+                    <div class="grade-radio-card" role="button" tabindex="0" id="loginCard_8" onclick="app.setLoginGrade(8)">
                       <span class="gr-num">8</span>
                       <span class="gr-title">Class 8</span>
                       <span class="gr-sub">Mensuration</span>
                     </div>
-                    <div class="grade-radio-card" id="loginCard_9" onclick="app.setLoginGrade(9)">
+                    <div class="grade-radio-card" role="button" tabindex="0" id="loginCard_9" onclick="app.setLoginGrade(9)">
                       <span class="gr-num">9</span>
                       <span class="gr-title">Class 9</span>
                       <span class="gr-sub">Geometry</span>
                     </div>
-                    <div class="grade-radio-card" id="loginCard_10" onclick="app.setLoginGrade(10)">
+                    <div class="grade-radio-card" role="button" tabindex="0" id="loginCard_10" onclick="app.setLoginGrade(10)">
                       <span class="gr-num">10</span>
                       <span class="gr-title">Class 10</span>
                       <span class="gr-sub">Circle Areas</span>
@@ -236,7 +236,7 @@
 
           <div class="grid-subjects-modern">
             <!-- 1. Mathematics -->
-            <div class="card-subject-modern active-maths" onclick="app.selectSubject('Maths')">
+            <div class="card-subject-modern active-maths" role="button" tabindex="0" onclick="app.selectSubject('Maths')">
               <div class="subj-card-icon">📐</div>
               <div class="subj-card-body">
                 <span class="subj-status-badge" id="subjMathsStatusBadge">10 Interactive Labs Ready</span>
@@ -249,7 +249,7 @@
             </div>
 
             <!-- 2. Science -->
-            <div class="card-subject-modern" onclick="app.selectSubject('Science')">
+            <div class="card-subject-modern" role="button" tabindex="0" onclick="app.selectSubject('Science')">
               <div class="subj-card-icon">🔬</div>
               <div class="subj-card-body">
                 <span class="subj-status-badge badge-soon">Coming Soon</span>
@@ -292,7 +292,7 @@
 
           <div class="grid-modules-three" id="chapterModulesGrid">
             <!-- Option 1: Concept Video -->
-            <div class="card-module-option" onclick="app.openModule('video')">
+            <div class="card-module-option" role="button" tabindex="0" onclick="app.openModule('video')">
               <div class="mod-icon-badge mod-video-bg">▶️</div>
               <span class="mod-num-tag">OPTION 1</span>
               <h2 class="mod-title">Concept Video</h2>
@@ -303,7 +303,7 @@
             </div>
 
             <!-- Option 2: Animation (Simulation) -->
-            <div class="card-module-option active-glow" onclick="app.openModule('animation')">
+            <div class="card-module-option active-glow" role="button" tabindex="0" onclick="app.openModule('animation')">
               <div class="mod-icon-badge mod-sim-bg">🔬</div>
               <span class="mod-num-tag">OPTION 2 • LIVE LAB</span>
               <h2 class="mod-title">Animation (Simulation)</h2>
@@ -314,7 +314,7 @@
             </div>
 
             <!-- Option 3: Dream Garden Interactive Game -->
-            <div class="card-module-option active-glow" onclick="app.openModule('garden')">
+            <div class="card-module-option active-glow" role="button" tabindex="0" onclick="app.openModule('garden')">
               <div class="mod-icon-badge" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff;">🏡</div>
               <span class="mod-num-tag" style="color: #10b981;">MODULE 3 • INTERACTIVE 2D GAME</span>
               <h2 class="mod-title">Dream Garden Project</h2>
@@ -325,7 +325,7 @@
             </div>
 
             <!-- Option 4: Quizzes -->
-            <div class="card-module-option" onclick="app.openModule('quizzes')">
+            <div class="card-module-option" role="button" tabindex="0" onclick="app.openModule('quizzes')">
               <div class="mod-icon-badge mod-quiz-bg">📝</div>
               <span class="mod-num-tag">MODULE 4 • ASSESSMENT</span>
               <h2 class="mod-title">Quizzes</h2>
@@ -353,7 +353,7 @@
             
             <!-- CONCEPT 1 -->
             <div class="concept-accordion-card" id="conceptCard_1">
-              <div class="concept-card-header" onclick="app.toggleConceptAccordion(1)">
+              <div class="concept-card-header" role="button" tabindex="0" onclick="app.toggleConceptAccordion(1)">
                 <div class="cbar-left">
                   <div class="cbar-play-icon" id="playIcon_1">▶</div>
                   <div class="cbar-info">
@@ -803,7 +803,7 @@
   </div> <!-- /app-layout -->
 
   <!-- Scripts (Cache-Busted for Immediate Update) -->
-  <script src="adaptive_quiz.js?v=18.0"></script>
+  <script src="adaptive_quiz.js?v=19.0"></script>
   <script src="area_perimeter_lab.js?v=18.0"></script>
   <script src="dream-garden/js/geometry.js?v=4.6"></script>
   <script src="dream-garden/js/storage.js?v=4.6"></script>
@@ -813,10 +813,10 @@
   <script src="dream-garden/js/missions.js?v=4.6"></script>
   <script src="dream-garden/js/main.js?v=4.6"></script>
   <script src="lines-angles/js/geo.js?v=1.2"></script>
-  <script src="lines-angles/js/modules_part1.js?v=1.2"></script>
+  <script src="lines-angles/js/modules_part1.js?v=1.3"></script>
   <script src="lines-angles/js/modules_part2.js?v=1.2"></script>
   <script src="lines-angles/js/app.js?v=1.2"></script>
   <script src="math-labs/js/core.js?v=1.2"></script>
-  <script src="app.js?v=27.0"></script>
+  <script src="app.js?v=28.0"></script>
 </body>
 </html>

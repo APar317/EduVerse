@@ -29,6 +29,15 @@ const adaptiveQuiz = {
   currentStreak: 0,
   currentTier: 1,
 
+  escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  },
+
   init() {
     this.restartSession();
     this.refreshTelemetry();
@@ -149,7 +158,7 @@ const adaptiveQuiz = {
       optionsContainer.innerHTML = q.options.map((opt, idx) => `
         <button class="sketch-bubble-btn" id="bubbleBtn_${idx}" onclick="adaptiveQuiz.selectOption(${idx})">
           <span class="bubble-circle">${String.fromCharCode(65 + idx)}</span>
-          <span class="bubble-text">${opt}</span>
+          <span class="bubble-text">${this.escapeHtml(opt)}</span>
         </button>
       `).join('');
     }
@@ -197,8 +206,12 @@ const adaptiveQuiz = {
     if (timerOval) timerOval.classList.remove('timer-warning', 'timer-critical');
 
     this.timerInterval = setInterval(() => {
-      this.timerSeconds--;
-      this.updateTimerDisplay();
+      const elapsedSec = Math.floor((performance.now() - this.startTime) / 1000);
+      const remaining = Math.max(0, this.QUESTION_TIME_LIMIT - elapsedSec);
+      if (remaining !== this.timerSeconds) {
+        this.timerSeconds = remaining;
+        this.updateTimerDisplay();
+      }
 
       if (timerOval) {
         if (this.timerSeconds <= 10) {
@@ -212,7 +225,7 @@ const adaptiveQuiz = {
         clearInterval(this.timerInterval);
         this.handleTimeout();
       }
-    }, 1000);
+    }, 250);
   },
 
   updateTimerDisplay() {
@@ -252,6 +265,7 @@ const adaptiveQuiz = {
           time_taken: parseFloat(elapsed.toFixed(1))
         })
       });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       this.displayResult(data);
       this.refreshTelemetry();
@@ -332,14 +346,14 @@ const adaptiveQuiz = {
       explBox.innerHTML = `
         <div class="reason-correct-pill">
           <span class="reason-check">\u2713</span>
-          <span><strong>Correct Answer:</strong> Option ${String.fromCharCode(65 + correctIdx)} &mdash; <em>${data.correct_option_text || ''}</em></span>
+          <span><strong>Correct Answer:</strong> Option ${String.fromCharCode(65 + correctIdx)} &mdash; <em>${this.escapeHtml(data.correct_option_text || '')}</em></span>
         </div>
         <div class="reason-solution-body">
           <span class="reason-step-label">Mathematical Step-by-Step Reason:</span>
-          <p class="reason-body-p">${explanation}</p>
+          <p class="reason-body-p">${this.escapeHtml(explanation)}</p>
         </div>
         <div class="reason-dda-note ${isCorrect ? 'positive' : 'adaptive'}">
-          ${ddaNote}
+          ${this.escapeHtml(ddaNote)}
         </div>
       `;
     }
@@ -376,6 +390,7 @@ const adaptiveQuiz = {
     if (streakBadge) streakBadge.textContent = `🔥 Streak: ${this.currentStreak}`;
 
     // Update next button label
+    const btnNext = document.getElementById('btnNextQuestion');
     if (btnNext) {
       if (this.sessionIndex >= this.TOTAL_QUESTIONS) {
         btnNext.innerHTML = '<span>Finish Test & View Scorecard &rarr;</span>';
@@ -408,9 +423,9 @@ const adaptiveQuiz = {
     const avgSpeedVal = document.getElementById('scAvgSpeedVal');
     const bestStreakVal = document.getElementById('scBestStreakVal');
 
-    const totalAttempted = this.sessionHistory.length || 20;
+    const totalAttempted = this.sessionHistory.length;
     const totalCorrect = this.sessionHistory.filter(h => h.isCorrect).length;
-    const accuracy = Math.round((totalCorrect / totalAttempted) * 100);
+    const accuracy = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
 
     const t1Qs = this.sessionHistory.filter(h => h.tier === 1);
     const t2Qs = this.sessionHistory.filter(h => h.tier === 2);
@@ -421,7 +436,7 @@ const adaptiveQuiz = {
     const t3Cor = t3Qs.filter(h => h.isCorrect).length;
 
     const totalTime = this.sessionHistory.reduce((sum, h) => sum + h.timeTaken, 0);
-    const avgTime = (totalTime / totalAttempted).toFixed(1);
+    const avgTime = totalAttempted > 0 ? (totalTime / totalAttempted).toFixed(1) : '0.0';
 
     // Calculate best streak in this session
     let bestStreak = 0;
@@ -977,7 +992,7 @@ const adaptiveQuiz = {
       "30 cm",
       "24 cm"
     ],
-    "correct_index": 2,
+    "correct_index": 1,
     "explanation": "The new rectangle has Length = 6 + 6 = 12 cm and Breadth = 6 cm. Perimeter = 2 × (12 + 6) = 2 × 18 = 36 cm. (Notice two inner 6 cm edges are hidden inside)."
   },
   {

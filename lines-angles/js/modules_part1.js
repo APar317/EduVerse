@@ -83,8 +83,8 @@ const LAModulesPart1 = {
 
         ${sel ? `
           <div class="la-ctrl-group">
-            <div class="la-ctrl-label"><span>Selected Point Name</span><span class="la-ctrl-val">${sel.label}</span></div>
-            <input type="text" maxlength="2" class="la-text-input" value="${sel.label}"
+            <div class="la-ctrl-label"><span>Selected Point Name</span><span class="la-ctrl-val">${LAGeo ? sel.label.replace(/</g, '&lt;') : sel.label}</span></div>
+            <input type="text" maxlength="2" class="la-text-input" aria-label="Selected Point Name" value="${String(sel.label || '').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"
               oninput="LinesAnglesLab.modAction('rename', this.value)" placeholder="e.g. A">
           </div>
         ` : ''}

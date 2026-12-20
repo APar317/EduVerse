@@ -129,9 +129,9 @@
                   return `
                     <div style="background:var(--ml-surface);border:1.5px solid ${col};border-radius:9px;padding:6px 3px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;">
                       <span style="font-size:0.62rem;font-weight:800;color:${col};line-height:1.15;min-height:24px;display:flex;align-items:center;">${places[idx]}</span>
-                      <button class="ml-btn" style="padding:2px 7px;min-height:22px;" aria-label="Increase ${places[idx]}" onclick="MathLabCore.act('inc', ${idx})">+</button>
+                      <button class="ml-btn" style="padding:3px 7px;min-height:28px;min-width:28px;" aria-label="Increase ${places[idx]}" onclick="MathLabCore.act('inc', ${idx})">+</button>
                       <span style="font-family:var(--font-mono);font-size:1.15rem;font-weight:800;color:var(--ml-ink);">${d}</span>
-                      <button class="ml-btn" style="padding:2px 7px;min-height:22px;" aria-label="Decrease ${places[idx]}" onclick="MathLabCore.act('dec', ${idx})">−</button>
+                      <button class="ml-btn" style="padding:3px 7px;min-height:28px;min-width:28px;" aria-label="Decrease ${places[idx]}" onclick="MathLabCore.act('dec', ${idx})">−</button>
                     </div>
                   `;
                 }).join('')}

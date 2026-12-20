@@ -169,30 +169,30 @@
           if (!ev.ok) return `Invalid expression: ${ev.error}`;
           return `Valid expression! Steps: ${ev.steps.length ? ev.steps.join('  →  ') : st.expr + ' = ' + ev.value}.`;
         },
-        renderStage(st) {
+        renderStage(st, core, H) {
           const ev = evaluateExpression(st.expr);
           return `
             <div style="display:flex;flex-direction:column;gap:12px;">
               <div style="background:var(--ml-surface);padding:16px;border-radius:12px;border:1.5px solid ${ev.ok ? 'var(--ml-blue)' : 'var(--ml-rose)'};">
                 <div style="font-size:0.72rem;font-weight:800;color:var(--ml-muted);text-transform:uppercase;">Live Expression</div>
-                <div style="font-family:var(--font-mono);font-size:1.35rem;font-weight:800;margin-top:4px;color:var(--ml-ink);">${st.expr || '—'}</div>
+                <div style="font-family:var(--font-mono);font-size:1.35rem;font-weight:800;margin-top:4px;color:var(--ml-ink);">${H.escapeHtml(st.expr || '—')}</div>
                 <div style="margin-top:8px;font-size:0.95rem;font-weight:800;color:${ev.ok ? 'var(--ml-green)' : 'var(--ml-rose)'};">
-                  ${ev.ok ? `Evaluates to: ${ev.value}` : ev.error}
+                  ${ev.ok ? `Evaluates to: ${ev.value}` : H.escapeHtml(ev.error)}
                 </div>
               </div>
               <div class="ml-box ml-box-purple">
                 <strong class="ml-box-lbl">Step-by-Step Evaluation</strong>
-                ${ev.ok ? (ev.steps.length ? ev.steps.map((s, i) => `<div>Step ${i + 1}: <strong>${s}</strong></div>`).join('') : `Single constant value: ${ev.value}`) : 'Fix the syntax error above to see valid steps.'}
+                ${ev.ok ? (ev.steps.length ? ev.steps.map((s, i) => `<div>Step ${i + 1}: <strong>${H.escapeHtml(s)}</strong></div>`).join('') : `Single constant value: ${ev.value}`) : 'Fix the syntax error above to see valid steps.'}
               </div>
             </div>
           `;
         },
-        renderControls(st) {
+        renderControls(st, core, H) {
           const toks = ['1', '2', '3', '4', '5', '10', '25', '100', '+', '-', '×', '÷', '(', ')'];
           return `
             <div class="ml-ctrl-group">
               <div class="ml-ctrl-label">Type or Edit Expression</div>
-              <input class="ml-input" type="text" value="${st.expr.replace(/"/g, '&quot;')}" onchange="MathLabCore.act('setExpr', this.value)">
+              <input class="ml-input" type="text" aria-label="Type or Edit Expression" value="${H.escapeHtml(st.expr)}" onchange="MathLabCore.act('setExpr', this.value)">
               <div class="ml-btn-row" style="margin-top:4px;">
                 ${toks.map(t => `<button class="ml-btn" style="padding:5px 9px;" onclick="MathLabCore.act('append','${t}')">${t}</button>`).join('')}
                 <button class="ml-btn" onclick="MathLabCore.act('bksp')">⌫ Back</button>
@@ -244,7 +244,7 @@
           const terms = splitTopTerms(st.expr);
           return `Every expression is a sum of terms (${terms.join(' , ')}). Swapping the order of signed terms keeps the final value identical!`;
         },
-        renderStage(st) {
+        renderStage(st, core, H) {
           let terms = splitTopTerms(st.expr);
           if (st.reversed) terms = [...terms].reverse();
           const cols = ['blue', 'orange', 'purple', 'green'];
@@ -262,7 +262,7 @@
                 ${termVals.map((tv, idx) => `
                   <div class="ml-box ml-box-${cols[idx % cols.length]}" style="min-width:110px;text-align:center;">
                     <strong class="ml-box-lbl">Term ${idx + 1}</strong>
-                    <div style="font-family:var(--font-mono);font-size:0.95rem;font-weight:800;">${tv.raw}</div>
+                    <div style="font-family:var(--font-mono);font-size:0.95rem;font-weight:800;">${H.escapeHtml(tv.raw)}</div>
                     <div style="font-size:0.8rem;margin-top:4px;">= <strong>${tv.val}</strong></div>
                   </div>
                 `).join('')}
@@ -274,11 +274,11 @@
             </div>
           `;
         },
-        renderControls(st) {
+        renderControls(st, core, H) {
           return `
             <div class="ml-ctrl-group">
               <div class="ml-ctrl-label">Expression Input</div>
-              <input class="ml-input" type="text" value="${st.expr}" onchange="MathLabCore.act('expr', this.value)">
+              <input class="ml-input" type="text" aria-label="Expression Input" value="${H.escapeHtml(st.expr)}" onchange="MathLabCore.act('expr', this.value)">
               <button class="ml-btn ${st.reversed ? 'active' : ''}" onclick="MathLabCore.act('rev', ${!st.reversed})">Swap Term Order (Verify Equal Sum)</button>
             </div>
             <div class="ml-ctrl-group">
@@ -492,7 +492,7 @@
             ? `Exact match! "${st.expr}" follows the rules and evaluates to ${st.target}.`
             : `Evaluates legally to ${chk.val}. Adjust grouping or operations to hit ${st.target}.`;
         },
-        renderStage(st) {
+        renderStage(st, core, H) {
           const chk = this.validateUsage(st, st.expr);
           return `
             <div style="display:flex;flex-direction:column;gap:12px;">
@@ -503,19 +503,19 @@
                 Usage: <strong>${st.allowReuse ? 'Numbers may be reused' : 'Each listed number at most once'}</strong>.
               </div>
               <div style="background:var(--ml-surface);padding:16px;border-radius:12px;border:1.5px solid ${chk.ok && chk.match ? 'var(--ml-green)' : 'var(--ml-border)'};">
-                <div style="font-family:var(--font-mono);font-size:1.25rem;font-weight:800;">${st.expr}</div>
+                <div style="font-family:var(--font-mono);font-size:1.25rem;font-weight:800;">${H.escapeHtml(st.expr)}</div>
                 <div style="margin-top:8px;font-weight:700;color:${!chk.ok ? 'var(--ml-rose)' : chk.match ? 'var(--ml-green)' : 'var(--ml-orange)'};">
-                  ${!chk.ok ? chk.msg : chk.match ? `= ${chk.val} ✓ Matches Target (${st.target})` : `= ${chk.val} (Target is ${st.target})`}
+                  ${!chk.ok ? H.escapeHtml(chk.msg) : chk.match ? `= ${chk.val} ✓ Matches Target (${st.target})` : `= ${chk.val} (Target is ${st.target})`}
                 </div>
               </div>
             </div>
           `;
         },
-        renderControls(st) {
+        renderControls(st, core, H) {
           return `
             <div class="ml-ctrl-group">
               <div class="ml-ctrl-label">Your Expression</div>
-              <input class="ml-input" type="text" value="${st.expr.replace(/"/g, '&quot;')}" onchange="MathLabCore.act('setExpr', this.value)">
+              <input class="ml-input" type="text" aria-label="Your Expression" value="${H.escapeHtml(st.expr)}" onchange="MathLabCore.act('setExpr', this.value)">
               <label class="ml-toggle-line">
                 <span>Allow Reusing Numbers</span>
                 <input type="checkbox" ${st.allowReuse ? 'checked' : ''} onchange="MathLabCore.act('reuse', this.checked)">

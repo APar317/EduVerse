@@ -9,6 +9,7 @@ import sqlite3
 from datetime import datetime
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
+from werkzeug.security import generate_password_hash, check_password_hash
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 DB_PATH = os.path.join(BASE_DIR, "eduverse.db")
@@ -86,19 +87,32 @@ def init_db():
     if cursor.fetchone()["count"] == 0:
         cursor.execute("""
             INSERT INTO users (name, email, password, class_grade)
-            VALUES 
-            ('Aarav Sharma', 'aarav@eduverse.org', 'aarav123', 6),
-            ('apar saran', 'apar@eduverse.org', 'apar123', 6)
-        """)
+            VALUES (?, ?, ?, ?), (?, ?, ?, ?)
+        """, (
+            'Aarav Sharma', 'aarav@eduverse.org', generate_password_hash('aarav123'), 6,
+            'apar saran', 'apar@eduverse.org', generate_password_hash('apar123'), 6
+        ))
         cursor.execute("INSERT OR IGNORE INTO student_profiles (name, current_tier, score, streak) VALUES ('Aarav Sharma', 1, 0, 0)")
         cursor.execute("INSERT OR IGNORE INTO student_profiles (name, current_tier, score, streak) VALUES ('apar saran', 1, 0, 0)")
         cursor.execute("INSERT OR IGNORE INTO student_profiles (name, current_tier, score, streak) VALUES ('Aarav', 1, 30, 0)")
+
+    # Migrate any legacy plaintext user passwords to hashed passwords
+    cursor.execute("SELECT id, password FROM users")
+    for row in cursor.fetchall():
+        pw = row["password"] or ""
+        if not (pw.startswith("scrypt:") or pw.startswith("pbkdf2:")):
+            cursor.execute("UPDATE users SET password = ? WHERE id = ?", (generate_password_hash(pw), row["id"]))
 
     # Populate question bank if empty or outdated
     cursor.execute("SELECT COUNT(*) AS count FROM questions")
     if cursor.fetchone()["count"] < 45:
         cursor.execute("DELETE FROM questions")
         seed_questions(cursor)
+    else:
+        # Ensure Q48 answer key fix (2*(12+6)=36 cm -> index 1) applies to existing DBs
+        cursor.execute(
+            "UPDATE questions SET correct_index = 1 WHERE question_text LIKE '%Two identical square tiles of side 6 cm%' AND correct_index = 2"
+        )
 
     conn.commit()
     conn.close()
@@ -456,7 +470,7 @@ def seed_questions(cursor):
             "numerical",
             "Two identical square tiles of side 6 cm are glued together edge-to-edge to form a single rectangle. What is the PERIMETER of this new rectangle?",
             json.dumps(["48 cm", "36 cm", "30 cm", "24 cm"]),
-            2,
+            1,
             "The new rectangle has Length = 6 + 6 = 12 cm and Breadth = 6 cm. Perimeter = 2 × (12 + 6) = 2 × 18 = 36 cm. (Notice two inner 6 cm edges are hidden inside)."
         ),
         (
@@ -734,11 +748,18 @@ def get_next_question():
 
 @app.route("/api/quiz/submit", methods=["POST"])
 def submit_answer():
-    data = request.json or {}
-    student_name = data.get("student_name", "Aarav")
-    question_id = int(data.get("question_id", 0))
-    selected_index = int(data.get("selected_index", -1))
-    time_taken = float(data.get("time_taken", 60.0))
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid JSON payload"}), 400
+    student_name = str(data.get("student_name") or "Aarav").strip()[:80] or "Aarav"
+    try:
+        question_id = int(data.get("question_id", 0))
+        selected_index = int(data.get("selected_index", -1))
+        time_taken = max(0.0, min(60.0, float(data.get("time_taken", 60.0))))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Invalid numeric parameters"}), 400
+    if selected_index < -1 or selected_index > 3:
+        return jsonify({"error": "selected_index out of range"}), 400
 
     conn = get_db()
     cursor = conn.cursor()
@@ -907,11 +928,18 @@ def get_student_analytics(name):
 
 @app.route("/api/auth/register", methods=["POST"])
 def auth_register():
-    data = request.json or {}
-    name = (data.get("name") or "").strip()
-    email = (data.get("email") or "").strip().lower()
-    password = (data.get("password") or "").strip()
-    grade = int(data.get("grade", 6))
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid JSON payload"}), 400
+    name = str(data.get("name") or "").strip()[:80]
+    email = str(data.get("email") or "").strip().lower()[:120]
+    password = str(data.get("password") or "").strip()
+    try:
+        grade = int(data.get("grade", 6))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Class grade must be a number between 6 and 10."}), 400
+    if grade < 6 or grade > 10:
+        return jsonify({"error": "Class grade must be between 6 and 10."}), 400
 
     if not name:
         return jsonify({"error": "Please enter your full name."}), 400
@@ -937,11 +965,12 @@ def auth_register():
         conn.close()
         return jsonify({"error": f"The student name '{name}' is already in use. Please enter your full name (e.g. '{name} Sharma')."}), 409
 
-    # Insert new student into database
+    # Insert new student into database with hashed password
+    password_hash = generate_password_hash(password)
     cursor.execute("""
         INSERT INTO users (name, email, password, class_grade)
         VALUES (?, ?, ?, ?)
-    """, (name, email, password, grade))
+    """, (name, email, password_hash, grade))
 
     # Initialize student profile for adaptive quizzes
     cursor.execute("""
@@ -967,9 +996,11 @@ def auth_register():
 
 @app.route("/api/auth/login", methods=["POST"])
 def auth_login():
-    data = request.json or {}
-    identifier = (data.get("identifier") or data.get("email") or "").strip()
-    password = (data.get("password") or "").strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid JSON payload"}), 400
+    identifier = str(data.get("identifier") or data.get("email") or "").strip()
+    password = str(data.get("password") or "").strip()
 
     if not identifier:
         return jsonify({"error": "Please enter your email or username."}), 400
@@ -992,12 +1023,18 @@ def auth_login():
             "error": f"Account '{identifier}' not found. Please verify your details or create a new student account."
         }), 404
 
-    # Verify exact password
-    if user["password"] != password:
+    # Verify password hash (with seamless legacy upgrade if plaintext remained)
+    stored_pw = user["password"] or ""
+    is_hashed = stored_pw.startswith("scrypt:") or stored_pw.startswith("pbkdf2:")
+    pw_ok = check_password_hash(stored_pw, password) if is_hashed else (stored_pw == password)
+    if not pw_ok:
         conn.close()
         return jsonify({
             "error": "Incorrect password. Please verify and try again."
         }), 401
+    if not is_hashed:
+        cursor.execute("UPDATE users SET password = ? WHERE id = ?", (generate_password_hash(password), user["id"]))
+        conn.commit()
 
     # Fetch profile telemetry
     cursor.execute("SELECT current_tier, score, streak FROM student_profiles WHERE LOWER(name) = LOWER(?)", (user["name"],))
@@ -1034,12 +1071,17 @@ def auth_list_students():
     cursor.execute("SELECT id, name, email, class_grade, created_at FROM users ORDER BY id ASC")
     rows = cursor.fetchall()
     conn.close()
+    def mask_email(em):
+        if "@" not in (em or ""):
+            return "***"
+        local, dom = em.split("@", 1)
+        return (local[0] + "***@" + dom) if local else ("***@" + dom)
     return jsonify({
         "students": [
             {
                 "id": r["id"],
                 "name": r["name"],
-                "email": r["email"],
+                "email": mask_email(r["email"]),
                 "grade": r["class_grade"],
                 "created_at": r["created_at"]
             }

@@ -270,7 +270,7 @@ const app = {
     }
     this.loadedClass7Scripts[chNum] = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `math-labs/class7/ch7_${chNum}.js?v=1.4`;
+      s.src = `math-labs/class7/ch7_${chNum}.js?v=1.5`;
       s.onload = () => resolve();
       s.onerror = () => reject(new Error(`Failed to load Class 7 Chapter ${chNum} simulation`));
       document.body.appendChild(s);
@@ -1618,6 +1618,18 @@ const app = {
 };
 
 window.app = app;
+
+if (!window.__eduverseKeyBtnBound) {
+  window.__eduverseKeyBtnBound = true;
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const t = e.target;
+    if (t && t.getAttribute && t.getAttribute('role') === 'button' && t.tabIndex === 0) {
+      e.preventDefault();
+      t.click();
+    }
+  });
+}
 
 if (document.readyState === 'loading') {
   window.addEventListener('DOMContentLoaded', () => { app.init(); });
