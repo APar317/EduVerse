@@ -260,43 +260,98 @@
         getReadout(st) {
           const a = st.transDeg;
           const b = 180 - a;
-          const b2 = st.isParallel ? a : a + 18;
-          if (st.pairType === 'corr') return [{ cls: st.isParallel ? 'green' : 'rose', text: `Corresponding: ∠2 = ${a}°, ∠6 = ${b2}°` }];
-          if (st.pairType === 'alt') return [{ cls: st.isParallel ? 'green' : 'rose', text: `Alternate Interior: ∠3 = ${a}°, ∠5 = ${b2}°` }];
-          return [{ cls: st.isParallel ? 'green' : 'rose', text: `Co-Interior: ∠4 (${b}°) + ∠5 (${b2}°) = ${b + b2}°` }];
+          const a2 = st.isParallel ? a : a + 12;
+          if (st.pairType === 'corr') return [{ cls: st.isParallel ? 'green' : 'rose', text: `Corresponding: ∠2 = ${a}°, ∠6 = ${a2}°` }];
+          if (st.pairType === 'alt') return [{ cls: st.isParallel ? 'green' : 'rose', text: `Alternate Interior: ∠3 = ${a}°, ∠6 = ${a2}°` }];
+          return [{ cls: st.isParallel ? 'green' : 'rose', text: `Co-Interior: ∠4 (${b}°) + ∠6 (${a2}°) = ${b + a2}°` }];
         },
         getObservation(st) {
           if (!st.isParallel) return 'Lines are NOT parallel! Notice corresponding and alternate interior angles are unequal, and same-side interior angles do not sum to 180°.';
           if (st.pairType === 'corr') return `Since l ∥ m, Corresponding Angles ∠2 and ∠6 are equal (${st.transDeg}° = ${st.transDeg}°)!`;
-          if (st.pairType === 'alt') return `Since l ∥ m, Alternate Interior Angles ∠3 and ∠5 are equal (${st.transDeg}° = ${st.transDeg}°)!`;
-          return `Since l ∥ m, Same-Side Interior Angles ∠4 (${180 - st.transDeg}°) + ∠5 (${st.transDeg}°) always sum to 180°!`;
+          if (st.pairType === 'alt') return `Since l ∥ m, Alternate Interior Angles ∠3 and ∠6 are equal (${st.transDeg}° = ${st.transDeg}°)!`;
+          return `Since l ∥ m, Same-Side Interior Angles ∠4 (${180 - st.transDeg}°) + ∠6 (${st.transDeg}°) always sum to 180°!`;
         },
-        renderSVG(st) {
-          const y1 = 135, y2 = 275;
-          const tilt2 = st.isParallel ? 0 : 18;
-          const radT = (st.transDeg * Math.PI) / 180;
-          const dx = 180 / Math.tan(radT);
-          const pTop = { x: 340 + dx * 0.7, y: 45 }, pBot = { x: 340 - dx * 0.7, y: 375 };
-          const tiltRad = (tilt2 * Math.PI) / 180;
-          const a = st.transDeg, b = 180 - a;
-          const a2 = st.isParallel ? a : a + 18;
-          const i1x = 340 + (210 - y1) / Math.tan(radT);
-          const i2x = 340 + (210 - y2) / Math.tan(radT);
+        renderSVG(st, core, H) {
+          const y1 = 126, y2 = 286;
+          const center = { x: 340, y: 206 };
+          const pTop = H.pointAt(center, st.transDeg, 182);
+          const pBot = H.pointAt(center, st.transDeg + 180, 182);
+          const mTilt = st.isParallel ? 0 : -12;
+          const mDeg = H.normDeg(mTilt);
+          const l1A = { x: 70, y: y1 }, l1B = { x: 610, y: y1 };
+          const mCenter = { x: 340, y: y2 };
+          const l2A = H.pointAt(mCenter, mDeg + 180, 270);
+          const l2B = H.pointAt(mCenter, mDeg, 270);
+
+          const I1 = H.lineIntersection(l1A, l1B, pTop, pBot) || { x: 340, y: y1 };
+          const I2 = H.lineIntersection(l2A, l2B, pTop, pBot) || { x: 340, y: y2 };
+
+          const a1 = st.transDeg, b1 = 180 - a1;
+          const a2 = st.isParallel ? a1 : a1 + 12;
+          const b2 = 180 - a2;
+
+          const activeColor = st.pairType === 'corr' ? 'var(--ml-green)' : (st.pairType === 'alt' ? 'var(--ml-purple)' : 'var(--ml-orange)');
+          const activeArr = st.pairType === 'corr' ? 'mlArr_green' : (st.pairType === 'alt' ? 'mlArr_purple' : 'mlArr_orange');
+
+          const specs = [
+            { id: '2', origin: I1, start: 0, span: a1, val: a1, active: st.pairType === 'corr' },
+            { id: '3', origin: I1, start: 180, span: a1, val: a1, active: st.pairType === 'alt' },
+            { id: '4', origin: I1, start: 180 + a1, span: b1, val: b1, active: st.pairType === 'co' },
+            { id: '5', origin: I2, start: st.transDeg, span: b2, val: b2, active: false },
+            { id: '6', origin: I2, start: mTilt, span: a2, val: a2, active: true }
+          ];
+
+          let sectorsSvg = '';
+          let leadersSvg = '';
+          let labelsSvg = '';
+
+          specs.forEach(sp => {
+            const col = sp.active ? activeColor : 'var(--ml-sub)';
+            const arr = sp.active ? activeArr : 'mlArr_sub';
+            const arcR = sp.active ? 34 : 24;
+            const pS = H.pointAt(sp.origin, sp.start, arcR);
+            const pE = H.pointAt(sp.origin, sp.start + sp.span, arcR);
+            const large = sp.span > 180 ? 1 : 0;
+
+            sectorsSvg += `<path d="M ${sp.origin.x} ${sp.origin.y} L ${pS.x} ${pS.y} A ${arcR} ${arcR} 0 ${large} 0 ${pE.x} ${pE.y} Z" fill="${col}" fill-opacity="${sp.active ? '0.24' : '0.09'}" />`;
+            sectorsSvg += `<path d="M ${pS.x} ${pS.y} A ${arcR} ${arcR} 0 ${large} 0 ${pE.x} ${pE.y}" fill="none" stroke="${col}" stroke-width="${sp.active ? '2.4' : '1.4'}" />`;
+
+            if (!core.showLabels) return;
+
+            const midDeg = sp.start + sp.span / 2;
+            const tight = sp.span < 66;
+            const labelR = tight ? 96 : 62;
+            const lp = H.pointAt(sp.origin, midDeg, labelR);
+            const lx = H.clamp(lp.x, 54, 626);
+            const ly = H.clamp(lp.y, 24, 396);
+
+            if (tight) {
+              const target = H.pointAt(sp.origin, midDeg, arcR + 4);
+              leadersSvg += `<line x1="${lx}" y1="${ly}" x2="${target.x}" y2="${target.y}" stroke="${col}" stroke-width="1.6" stroke-dasharray="4,2" marker-end="url(#${arr})" />`;
+            }
+
+            const txt = `∠${sp.id} = ${sp.val}°`;
+            const pw = Math.max(66, txt.length * 7.4 + 14);
+            labelsSvg += `
+              <g pointer-events="none">
+                <rect x="${lx - pw / 2}" y="${ly - 11}" width="${pw}" height="22" rx="6" fill="var(--ml-surface)" fill-opacity="0.94" stroke="${col}" stroke-width="${sp.active ? '1.6' : '1'}" />
+                <text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${col}">${txt}</text>
+              </g>
+            `;
+          });
+
           return `
-            <line x1="80" y1="${y1}" x2="600" y2="${y1}" stroke="var(--ml-blue)" stroke-width="3" />
-            <line x1="80" y1="${y2 + Math.tan(tiltRad) * 180}" x2="600" y2="${y2 - Math.tan(tiltRad) * 180}" stroke="var(--ml-blue)" stroke-width="3" />
-            <line x1="${pTop.x}" y1="${pTop.y}" x2="${pBot.x}" y2="${pBot.y}" stroke="var(--ml-orange)" stroke-width="3" />
-            <text x="580" y="${y1 - 10}" font-size="13" font-weight="800" fill="var(--ml-blue)">l</text>
-            <text x="580" y="${y2 - 20}" font-size="13" font-weight="800" fill="var(--ml-blue)">m</text>
-            <text x="${pTop.x + 12}" y="${pTop.y + 12}" font-size="13" font-weight="800" fill="var(--ml-orange)">t</text>
-            <circle cx="${i1x + 28}" cy="${y1 - 18}" r="18" fill="${st.pairType === 'corr' ? 'var(--ml-green-soft)' : 'transparent'}" />
-            <text x="${i1x + 28}" y="${y1 - 13}" text-anchor="middle" font-size="12" font-weight="800" fill="${st.pairType === 'corr' ? 'var(--ml-green)' : 'var(--ml-sub)'}">∠2=${a}°</text>
-            <circle cx="${i1x - 28}" cy="${y1 + 22}" r="18" fill="${st.pairType === 'alt' ? 'var(--ml-purple-soft)' : 'transparent'}" />
-            <text x="${i1x - 28}" y="${y1 + 27}" text-anchor="middle" font-size="12" font-weight="800" fill="${st.pairType === 'alt' ? 'var(--ml-purple)' : 'var(--ml-sub)'}">∠3=${a}°</text>
-            <circle cx="${i1x + 28}" cy="${y1 + 22}" r="18" fill="${st.pairType === 'co' ? 'var(--ml-orange-soft)' : 'transparent'}" />
-            <text x="${i1x + 28}" y="${y1 + 27}" text-anchor="middle" font-size="12" font-weight="800" fill="${st.pairType === 'co' ? 'var(--ml-orange)' : 'var(--ml-sub)'}">∠4=${b}°</text>
-            <circle cx="${i2x + 28}" cy="${y2 - 18}" r="18" fill="var(--ml-cyan)" fill-opacity="0.18" />
-            <text x="${i2x + 28}" y="${y2 - 13}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ml-cyan)">∠5/6=${a2}°</text>
+            ${sectorsSvg}
+            ${leadersSvg}
+            <line x1="${l1A.x}" y1="${l1A.y}" x2="${l1B.x}" y2="${l1B.y}" stroke="var(--ml-blue)" stroke-width="3" marker-start="url(#mlArr_blue)" marker-end="url(#mlArr_blue)" />
+            <line x1="${l2A.x}" y1="${l2A.y}" x2="${l2B.x}" y2="${l2B.y}" stroke="var(--ml-blue)" stroke-width="3" marker-start="url(#mlArr_blue)" marker-end="url(#mlArr_blue)" />
+            <line x1="${pBot.x}" y1="${pBot.y}" x2="${pTop.x}" y2="${pTop.y}" stroke="var(--ml-orange)" stroke-width="3" marker-start="url(#mlArr_orange)" marker-end="url(#mlArr_orange)" />
+            <circle cx="${I1.x}" cy="${I1.y}" r="4.5" fill="var(--ml-purple)" />
+            <circle cx="${I2.x}" cy="${I2.y}" r="4.5" fill="var(--ml-purple)" />
+            <text x="${l1B.x - 16}" y="${y1 - 12}" font-size="13" font-weight="800" fill="var(--ml-blue)">l</text>
+            <text x="${l2B.x - 16}" y="${l2B.y - 12}" font-size="13" font-weight="800" fill="var(--ml-blue)">m</text>
+            <text x="${pTop.x + 12}" y="${pTop.y + 8}" font-size="13" font-weight="800" fill="var(--ml-orange)">t</text>
+            ${labelsSvg}
           `;
         },
         renderControls(st) {
@@ -304,8 +359,8 @@
             <div class="ml-ctrl-group">
               <div class="ml-ctrl-label">Highlight Angle Relation</div>
               <button class="ml-btn ${st.pairType === 'corr' ? 'active' : ''}" onclick="MathLabCore.act('pt','corr')">Corresponding (∠2, ∠6)</button>
-              <button class="ml-btn ${st.pairType === 'alt' ? 'active' : ''}" onclick="MathLabCore.act('pt','alt')">Alternate Interior (∠3, ∠5)</button>
-              <button class="ml-btn ${st.pairType === 'co' ? 'active' : ''}" onclick="MathLabCore.act('pt','co')">Same-Side Interior (∠4, ∠5)</button>
+              <button class="ml-btn ${st.pairType === 'alt' ? 'active' : ''}" onclick="MathLabCore.act('pt','alt')">Alternate Interior (∠3, ∠6)</button>
+              <button class="ml-btn ${st.pairType === 'co' ? 'active' : ''}" onclick="MathLabCore.act('pt','co')">Same-Side Interior (∠4, ∠6)</button>
             </div>
             <div class="ml-ctrl-group">
               <div class="ml-ctrl-label">Transversal Tilt: ${st.transDeg}°</div>

@@ -270,7 +270,7 @@ const app = {
     }
     this.loadedClass7Scripts[chNum] = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `math-labs/class7/ch7_${chNum}.js?v=1.6`;
+      s.src = `math-labs/class7/ch7_${chNum}.js?v=1.7`;
       s.onload = () => resolve();
       s.onerror = () => reject(new Error(`Failed to load Class 7 Chapter ${chNum} simulation`));
       document.body.appendChild(s);
