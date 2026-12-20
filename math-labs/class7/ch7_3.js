@@ -51,7 +51,7 @@
           let svg = '';
           for (let r = 0; r < 10; r++) {
             for (let c = 0; c < 10; c++) {
-              const idx = r * 10 + c;
+              const idx = c * 10 + r;
               const filled = idx < totalH;
               const isTenthPart = idx < st.tenths * 10;
               svg += `<rect x="${x0 + c * sz}" y="${y0 + r * sz}" width="${sz - 1}" height="${sz - 1}" rx="2"
@@ -59,19 +59,21 @@
                 fill-opacity="${filled ? 0.72 : 0.7}" stroke="var(--ml-border)" stroke-width="0.8" />`;
             }
           }
-          // Ruler on right
-          const rx = 350, ry = 180, rw = 280;
+          // Ruler on right (labels placed cleanly below the ruler bar so borders never overlap 0.0 / 1.0)
+          const rx = 345, ry = 175, rw = 290;
           const val = totalH / 100;
-          svg += `<text x="${rx + rw / 2}" y="${ry - 34}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ml-ink)">Magnified Unit Segment (0 to 1.00 cm)</text>
-                  <rect x="${rx}" y="${ry}" width="${rw}" height="46" rx="6" fill="var(--ml-surface)" stroke="var(--ml-cyan)" stroke-width="1.8" />`;
+          svg += `<text x="${rx + rw / 2}" y="${ry - 36}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ml-ink)">Magnified Unit Segment (0 to 1.00 cm)</text>
+                  <rect x="${rx}" y="${ry}" width="${rw}" height="40" rx="6" fill="var(--ml-surface)" stroke="var(--ml-cyan)" stroke-width="1.8" />`;
           for (let t = 0; t <= 10; t++) {
             const tx = rx + (t / 10) * rw;
-            svg += `<line x1="${tx}" y1="${ry}" x2="${tx}" y2="${ry + 18}" stroke="var(--ml-ink)" stroke-width="1.6" />
-                    <text x="${tx}" y="${ry + 36}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ml-sub)">${(t / 10).toFixed(1)}</text>`;
+            if (t > 0 && t < 10) {
+              svg += `<line x1="${tx}" y1="${ry}" x2="${tx}" y2="${ry + 18}" stroke="var(--ml-ink)" stroke-width="1.6" />`;
+            }
+            svg += `<text x="${tx}" y="${ry + 58}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ml-sub)">${(t / 10).toFixed(1)}</text>`;
           }
           const mx = rx + val * rw;
-          svg += `<line x1="${mx}" y1="${ry - 18}" x2="${mx}" y2="${ry + 48}" stroke="var(--ml-green)" stroke-width="3" />
-                  <text x="${mx}" y="${ry - 22}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ml-green)">${val.toFixed(2)}</text>`;
+          svg += `<line x1="${mx}" y1="${ry - 14}" x2="${mx}" y2="${ry + 40}" stroke="var(--ml-green)" stroke-width="3" />
+                  <text x="${mx}" y="${ry - 19}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ml-green)">${val.toFixed(2)}</text>`;
           return svg;
         },
         renderControls(st) {
@@ -335,9 +337,14 @@
         },
         renderStage(st) {
           const res = this.compute(st);
-          const sA = st.a.toFixed(2).padStart(7, ' ');
-          const sB = st.b.toFixed(2).padStart(7, ' ');
-          const sR = res.toFixed(2).padStart(7, ' ');
+          const decOf = v => {
+            const m = String(Number(v.toFixed(3))).split('.')[1];
+            return m ? m.length : 0;
+          };
+          const dp = Math.max(2, decOf(st.a), decOf(st.b), decOf(res));
+          const sA = st.a.toFixed(dp).padStart(8, ' ');
+          const sB = st.b.toFixed(dp).padStart(8, ' ');
+          const sR = res.toFixed(dp).padStart(8, ' ');
           return `
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
               <div style="background:var(--ml-surface);padding:16px;border-radius:12px;border:1.5px solid var(--ml-blue);font-family:var(--font-mono);font-size:1.15rem;font-weight:800;white-space:pre;line-height:1.6;">  ${sA}
