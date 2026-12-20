@@ -300,13 +300,13 @@
             }
           } else {
             const count = 4 * n + 1;
-            out += `<text x="340" y="75" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ml-cyan)">Step ${n}: 5 center/base + ${n - 1} × 4 arms = ${count} unit squares</text>`;
-            const cx = 340, cy = 215, s = 22;
+            out += `<text x="340" y="34" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ml-cyan)">Step ${n}: 5 center/base + ${n - 1} × 4 arms = ${count} unit squares</text>`;
+            const cx = 340, cy = 228, s = n >= 6 ? 19 : 22;
             const coords = [[0, 0]];
             for (let k = 1; k <= n; k++) {
               coords.push([k, 0], [-k, 0], [0, k], [0, -k]);
             }
-            coords.forEach(([gx, gy], idx) => {
+            coords.forEach(([gx, gy]) => {
               const isBase = Math.abs(gx) <= 1 && Math.abs(gy) <= 1;
               out += `<rect x="${cx + gx * s - s / 2}" y="${cy + gy * s - s / 2}" width="${s - 2}" height="${s - 2}" rx="3"
                 fill="${isBase ? 'var(--ml-blue)' : 'var(--ml-orange)'}" fill-opacity="0.75" stroke="var(--ml-ink)" stroke-width="0.9" />`;
