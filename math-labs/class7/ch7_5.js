@@ -51,21 +51,96 @@
           return `∠a and ∠c are vertically opposite (${ag.a}° = ${ag.c}°). Adjacent angles ∠a and ∠b form a Linear Pair (${ag.a}° + ${ag.b}° = 180°).`;
         },
         renderSVG(st, core, H) {
-          const cx = 340, cy = 210, len = 210;
-          const p1A = H.pointAt({ x: cx, y: cy }, st.a1, len);
-          const p1B = H.pointAt({ x: cx, y: cy }, st.a1 + 180, len);
-          const p2A = H.pointAt({ x: cx, y: cy }, st.a2, len);
-          const p2B = H.pointAt({ x: cx, y: cy }, st.a2 + 180, len);
+          const cx = 340, cy = 210, len = 205;
+          const center = { x: cx, y: cy };
+          const p1A = H.pointAt(center, st.a1, len);
+          const p1B = H.pointAt(center, st.a1 + 180, len);
+          const p2A = H.pointAt(center, st.a2, len);
+          const p2B = H.pointAt(center, st.a2 + 180, len);
+          const dragPt = H.pointAt(center, st.a2, 145);
           const ag = this.angles(st);
+
+          const u1 = H.normDeg(st.a1);
+          const dMod = H.normDeg(st.a2 - u1) % 180;
+          const r0 = u1, r1 = u1 + dMod, r2 = u1 + 180, r3 = u1 + 180 + dMod, r4 = u1 + 360;
+          const sectors = dMod <= 90 ? [
+            { name: '∠a', start: r0, span: dMod, val: ag.a, color: 'var(--ml-blue)', arr: 'mlArr_blue', isAcute: true },
+            { name: '∠b', start: r1, span: 180 - dMod, val: ag.b, color: 'var(--ml-orange)', arr: 'mlArr_orange', isAcute: false },
+            { name: '∠c', start: r2, span: dMod, val: ag.c, color: 'var(--ml-blue)', arr: 'mlArr_blue', isAcute: true },
+            { name: '∠d', start: r3, span: 180 - dMod, val: ag.d, color: 'var(--ml-orange)', arr: 'mlArr_orange', isAcute: false }
+          ] : [
+            { name: '∠b', start: r0, span: dMod, val: ag.b, color: 'var(--ml-orange)', arr: 'mlArr_orange', isAcute: false },
+            { name: '∠c', start: r1, span: 180 - dMod, val: ag.c, color: 'var(--ml-blue)', arr: 'mlArr_blue', isAcute: true },
+            { name: '∠d', start: r2, span: dMod, val: ag.d, color: 'var(--ml-orange)', arr: 'mlArr_orange', isAcute: false },
+            { name: '∠a', start: r3, span: 180 - dMod, val: ag.a, color: 'var(--ml-blue)', arr: 'mlArr_blue', isAcute: true }
+          ];
+
+          let sectorsSvg = '';
+          let leadersSvg = '';
+          let labelsSvg = '';
+
+          sectors.forEach(sec => {
+            if (sec.span < 0.5) return;
+            const midDeg = sec.start + sec.span / 2;
+            const isRight = Math.abs(sec.span - 90) < 0.6;
+            const arcR = isRight ? 36 : (sec.isAcute ? (sec.span < 32 ? 66 : 48) : 34);
+            const pStart = H.pointAt(center, sec.start, arcR);
+            const pEnd = H.pointAt(center, sec.start + sec.span, arcR);
+            const largeArc = sec.span > 180 ? 1 : 0;
+
+            sectorsSvg += `<path d="M ${cx} ${cy} L ${pStart.x} ${pStart.y} A ${arcR} ${arcR} 0 ${largeArc} 0 ${pEnd.x} ${pEnd.y} Z" fill="${sec.color}" fill-opacity="0.16" />`;
+            if (isRight) {
+              const rp1 = H.pointAt(center, sec.start, 22);
+              const rp2 = H.pointAt(rp1, sec.start + 90, 22);
+              const rp3 = H.pointAt(center, sec.start + 90, 22);
+              sectorsSvg += `<polyline points="${rp1.x},${rp1.y} ${rp2.x},${rp2.y} ${rp3.x},${rp3.y}" fill="none" stroke="${sec.color}" stroke-width="2" />`;
+            } else {
+              sectorsSvg += `<path d="M ${pStart.x} ${pStart.y} A ${arcR} ${arcR} 0 ${largeArc} 0 ${pEnd.x} ${pEnd.y}" fill="none" stroke="${sec.color}" stroke-width="2.4" stroke-linecap="round" />`;
+            }
+
+            if (!core.showLabels) return;
+
+            const tight = sec.span < 40;
+            let lp;
+            if (!tight) {
+              const lr = sec.isAcute ? 90 : 76;
+              lp = H.pointAt(center, midDeg, lr);
+            } else {
+              const c1 = H.pointAt(center, midDeg + 34, 114);
+              const c2 = H.pointAt(center, midDeg - 34, 114);
+              lp = H.dist(c1, dragPt) >= H.dist(c2, dragPt) ? c1 : c2;
+              const target = H.pointAt(center, midDeg, arcR + 6);
+              leadersSvg += `<line x1="${lp.x}" y1="${lp.y}" x2="${target.x}" y2="${target.y}" stroke="${sec.color}" stroke-width="1.8" stroke-dasharray="4,2" marker-end="url(#${sec.arr})" />`;
+            }
+            const lx = H.clamp(lp.x, 54, 626);
+            const ly = H.clamp(lp.y, 24, 396);
+            const txt = `${sec.name} = ${sec.val}°`;
+            const pw = Math.max(72, txt.length * 7.6 + 16);
+            labelsSvg += `
+              <g pointer-events="none">
+                <rect x="${lx - pw / 2}" y="${ly - 12}" width="${pw}" height="24" rx="7" fill="var(--ml-surface)" fill-opacity="0.94" stroke="${sec.color}" stroke-width="1.4" />
+                <text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${sec.color}">${txt}</text>
+              </g>
+            `;
+          });
+
+          if (ag.a < 0.5 && core.showLabels) {
+            labelsSvg += `
+              <g pointer-events="none">
+                <rect x="${cx + 28}" y="${cy - 34}" width="166" height="24" rx="7" fill="var(--ml-surface)" fill-opacity="0.94" stroke="var(--ml-blue)" stroke-width="1.4" />
+                <text x="${cx + 111}" y="${cy - 18}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ml-blue)">Lines Coincident (0° / 180°)</text>
+              </g>
+            `;
+          }
+
           return `
+            ${sectorsSvg}
+            ${leadersSvg}
             <line x1="${p1B.x}" y1="${p1B.y}" x2="${p1A.x}" y2="${p1A.y}" stroke="var(--ml-blue)" stroke-width="3" marker-start="url(#mlArr_blue)" marker-end="url(#mlArr_blue)" />
             <line x1="${p2B.x}" y1="${p2B.y}" x2="${p2A.x}" y2="${p2A.y}" stroke="var(--ml-orange)" stroke-width="3" marker-start="url(#mlArr_orange)" marker-end="url(#mlArr_orange)" />
             <circle cx="${cx}" cy="${cy}" r="6" fill="var(--ml-purple)" />
-            <text x="${cx + 42}" y="${cy - 18}" font-size="13" font-weight="800" fill="var(--ml-blue)">∠a = ${ag.a}°</text>
-            <text x="${cx - 88}" y="${cy + 26}" font-size="13" font-weight="800" fill="var(--ml-blue)">∠c = ${ag.c}°</text>
-            <text x="${cx - 82}" y="${cy - 24}" font-size="13" font-weight="800" fill="var(--ml-orange)">∠b = ${ag.b}°</text>
-            <text x="${cx + 32}" y="${cy + 30}" font-size="13" font-weight="800" fill="var(--ml-orange)">∠d = ${ag.d}°</text>
-            ${H.svgPoint(H.pointAt({ x: cx, y: cy }, st.a2, 145), 'Drag Line 2', 'var(--ml-orange)', 'rot2', core.showLabels)}
+            ${labelsSvg}
+            ${H.svgPoint(dragPt, 'Drag Line 2', 'var(--ml-orange)', 'rot2', core.showLabels)}
           `;
         },
         onDrag(st, dragId, pos, core, H) {
