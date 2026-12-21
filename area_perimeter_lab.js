@@ -43,7 +43,8 @@ const mathLab = {
 
   // Animation states
   BASE_ANIM_DURATION: 1800,
-  animSpeedValue: 1, // 0 = Slow (0.45x), 1 = Normal (1.0x), 2 = Fast (2.5x)
+  animSpeed: 1, // 0.25x, 0.5x, 1x, 1.5x, 2x (default 1x)
+  animPaused: false,
   animating: false,
   animProgress: 0,
   animId: null,
@@ -64,7 +65,7 @@ const mathLab = {
       const p = sp.get('page') || hp.get('page');
       this.pageMode = (p === 'sim') ? 'sim' : 'prep';
     } catch (_) {}
-    this.setAnimationSpeed(this.animSpeedValue, false);
+    this.setAnimationSpeed(this.animSpeed);
     this.renderFormulasAndInputs();
     this.calculate();
     this.applyPageMode();
@@ -154,7 +155,7 @@ const mathLab = {
         </div>
         <div class="ml-guide-grid">
           <div class="ml-box ml-box-blue"><strong class="ml-box-lbl">Formulas (${isArea ? 'Area cm²' : 'Perimeter cm'})</strong>Rectangle: ${isArea ? 'l × b' : '2(l + b)'} • Square: ${isArea ? 's²' : '4s'} • Triangle: ${isArea ? '½ × b × h' : 'a + b + c'}</div>
-          <div class="ml-box ml-box-orange"><strong class="ml-box-lbl">Avoid Mistake</strong>${isArea ? 'Area counts 1×1 inside tiles (cm²). Never multiply slant edge as perpendicular height!' : 'Perimeter walks outer edges (cm). Sum of any 2 triangle sides must exceed the 3rd side!'}</div>
+          <div class="ml-box ml-box-purple"><strong class="ml-box-lbl">Verification Rule</strong>${isArea ? 'Unit squares inside cover the full closed region (cm²). Measure perpendicular height for triangles.' : 'Perimeter walks the complete closed outer edge loop (cm). Check that every two triangle sides sum strictly above the third side.'}</div>
         </div>
       </div>
     `;
@@ -244,9 +245,9 @@ const mathLab = {
             </ol>
           </article>
           <article class="ml-prep-card">
-            <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">G–H</span><h3>Worked Example &amp; Common Mistakes</h3></div>
-            <div class="ml-box ml-box-green"><strong class="ml-box-lbl">Worked Example (Rectangle l=6 cm, b=3 cm)</strong>Area = 6 × 3 = 18 cm² (18 unit squares) &bull; Perimeter = 2 × (6 + 3) = 2 × 9 = 18 cm boundary.</div>
-            <div class="ml-box ml-box-orange"><strong class="ml-box-lbl">⚠️ Avoid Mistake</strong>Never write Perimeter in cm² or Area in cm; for Triangles, use perpendicular height h, NOT a slant side!</div>
+            <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">G</span><h3>Worked Example</h3></div>
+            <div class="ml-box ml-box-green"><strong class="ml-box-lbl">Rectangle Example (l = 6 cm, b = 3 cm)</strong>Area = 6 × 3 = 18 cm² (18 unit squares inside) &bull; Perimeter = 2 × (6 + 3) = 2 × 9 = 18 cm outer boundary.</div>
+            <div class="ml-box ml-box-blue"><strong class="ml-box-lbl">Triangle Height Check (b = 8 cm, h = 5 cm)</strong>Area = ½ × 8 × 5 = 20 cm² — always measured perpendicular from base to apex.</div>
           </article>
         </div>
         <div class="ml-prep-cta-foot">
@@ -639,28 +640,22 @@ const mathLab = {
     const shape = this.activeShape;
     const guides = {
       'area:rectangle': {
-        why: 'Covering a rectangle with 1 cm × 1 cm unit squares forms rows and columns, so multiplying rows × columns counts every square cleanly.',
-        mistake: 'Adding 2×(l+b) gives boundary Perimeter (cm), whereas Area multiplies l×b and uses square units (cm²).'
+        why: 'Covering a rectangle with 1 cm × 1 cm unit squares forms rows and columns, so multiplying rows × columns counts every square cleanly.'
       },
       'area:square': {
-        why: 'A square has all 4 sides equal, so Length = Breadth = Side (s), giving s × s unit squares inside.',
-        mistake: 'Confusing 4 × s (Perimeter) with s × s (Area). For example, when s = 3, Area = 9 cm² while Perimeter = 12 cm.'
+        why: 'A square has all 4 sides equal, so Length = Breadth = Side (s), giving s × s unit squares inside.'
       },
       'area:triangle': {
-        why: 'Any triangle occupies exact half of a rectangle sharing the same Base (b) and perpendicular Height (h), so Area = ½ × b × h.',
-        mistake: 'Using a slanted edge as height or forgetting to divide b × h by 2!'
+        why: 'Any triangle occupies exact half of a rectangle sharing the same Base (b) and perpendicular Height (h), so Area = ½ × b × h.'
       },
       'perimeter:rectangle': {
-        why: 'Walking completely around a rectangle crosses two Lengths and two Breadths: l + b + l + b = 2 × (l + b).',
-        mistake: 'Forgetting to double (l + b) and counting only two adjacent sides instead of all four.'
+        why: 'Walking completely around a rectangle crosses two Lengths and two Breadths: l + b + l + b = 2 × (l + b).'
       },
       'perimeter:square': {
-        why: 'All 4 boundary sides share identical length s, so walking around sums s + s + s + s = 4 × s.',
-        mistake: 'Multiplying s × s (that gives enclosed Area, not outer boundary Perimeter).'
+        why: 'All 4 boundary sides share identical length s, so walking around sums s + s + s + s = 4 × s.'
       },
       'perimeter:triangle': {
-        why: 'Perimeter is the total boundary distance walked along all three edges (a + b + c), provided any two sides exceed the third side.',
-        mistake: 'Mixing linear cm² units into perimeter, or assuming any 3 side lengths automatically close into a triangle.'
+        why: 'Perimeter is the total boundary distance walked along all three edges (a + b + c), provided any two sides exceed the third side.'
       }
     };
     const info = guides[`${isArea ? 'area' : 'perimeter'}:${shape}`] || guides['area:rectangle'];
@@ -696,77 +691,86 @@ const mathLab = {
         <span class="step-badge">💡 Why This Formula Works</span>
         <div class="step-math" style="font-size:0.8rem; font-weight:500;">${info.why}</div>
       </div>
-      <div class="calc-step-card step-revealed" style="margin-top:6px; border-left:3px solid #fb923c;">
-        <span class="step-badge">⚠️ Common Mistake Alert</span>
-        <div class="step-math" style="font-size:0.8rem; font-weight:500;">${info.mistake}</div>
-      </div>
     `;
   },
 
-  getAnimSpeedInfo(val = this.animSpeedValue) {
-    const v = Math.max(0, Math.min(2, parseFloat(val) || 0));
-    // Smooth interpolation: 0 -> 0.45x (4000ms), 1 -> 1.0x (1800ms), 2 -> 2.5x (720ms)
-    const multiplier = v <= 1
-      ? 0.45 + (1.0 - 0.45) * v
-      : 1.0 + (2.5 - 1.0) * (v - 1);
-    let label = 'Normal';
-    let key = 'normal';
-    if (v < 0.7) {
-      label = 'Slow';
-      key = 'slow';
-    } else if (v > 1.35) {
-      label = 'Fast';
-      key = 'fast';
-    }
+  getAnimSpeedInfo(val = this.animSpeed) {
+    const allowed = [0.25, 0.5, 1, 1.5, 2];
+    const parsed = parseFloat(val);
+    const speed = allowed.includes(parsed) ? parsed : 1;
     return {
-      value: v,
-      multiplier,
-      durationMs: this.BASE_ANIM_DURATION / multiplier,
-      label,
-      key
+      value: speed,
+      multiplier: speed,
+      durationMs: this.BASE_ANIM_DURATION / speed,
+      label: `${speed}x`,
+      key: String(speed)
     };
   },
 
-  setAnimationSpeed(val, syncSlider = true) {
-    const parsed = parseFloat(val);
-    this.animSpeedValue = Number.isNaN(parsed) ? 1 : Math.max(0, Math.min(2, parsed));
-    const info = this.getAnimSpeedInfo(this.animSpeedValue);
-
-    const slider = document.getElementById('labAnimSpeedSlider');
-    if (slider && syncSlider) slider.value = String(this.animSpeedValue);
+  setAnimationSpeed(val) {
+    const info = this.getAnimSpeedInfo(val);
+    this.animSpeed = info.value;
 
     const badge = document.getElementById('labAnimSpeedBadge');
-    if (badge) badge.textContent = `${info.label} (${info.multiplier.toFixed(1)}x)`;
+    if (badge) badge.textContent = `${info.label}${info.value === 1 ? ' (Normal)' : ''}`;
 
-    const slowMark = document.getElementById('speedMarkSlow');
-    const normMark = document.getElementById('speedMarkNormal');
-    const fastMark = document.getElementById('speedMarkFast');
-    if (slowMark) slowMark.classList.toggle('active', info.key === 'slow');
-    if (normMark) normMark.classList.toggle('active', info.key === 'normal');
-    if (fastMark) fastMark.classList.toggle('active', info.key === 'fast');
+    [0.25, 0.5, 1, 1.5, 2].forEach(spd => {
+      const btn = document.getElementById(`ch6Spd_${String(spd).replace('.', '_')}`);
+      if (btn) btn.classList.toggle('active', spd === info.value);
+    });
   },
 
-  startAnimation() {
+  syncPauseButton() {
+    const btn = document.getElementById('btnCh6PauseResume');
+    if (!btn) return;
+    if (!this.animating && this.animProgress >= 1) {
+      btn.textContent = '▶ Replay';
+    } else {
+      btn.textContent = this.animPaused ? '▶ Resume' : '⏸ Pause';
+    }
+  },
+
+  toggleAnimPause() {
+    if (!this.animating && this.animProgress >= 1) {
+      this.startAnimation();
+      return;
+    }
+    this.animPaused = !this.animPaused;
+    if (!this.animPaused && this.animProgress < 1 && !this.animId) {
+      this.resumeAnimLoop();
+    } else {
+      this.syncPauseButton();
+    }
+  },
+
+  restartAnimation() {
+    this.animPaused = false;
+    this.startAnimation();
+  },
+
+  resumeAnimLoop() {
     if (this.animId) cancelAnimationFrame(this.animId);
     this.animating = true;
-    this.animProgress = 0;
     let lastTime = performance.now();
+    this.syncPauseButton();
 
     const loop = (time) => {
       const dt = Math.max(0, Math.min(100, time - lastTime));
       lastTime = time;
+      if (this.animPaused) {
+        this.animId = null;
+        this.syncPauseButton();
+        return;
+      }
       const duration = this.getAnimSpeedInfo().durationMs;
       const progress = Math.min(1, this.animProgress + (dt / duration));
       this.animProgress = progress;
 
-      // Reveal step cards progressively
       const totalSteps = 5;
       const currentActiveStep = Math.floor(progress * totalSteps);
       for (let i = 0; i < totalSteps; i++) {
         const el = document.getElementById(`stepCard_${i}`);
-        if (el) {
-          el.classList.toggle('step-revealed', i <= currentActiveStep);
-        }
+        if (el) el.classList.toggle('step-revealed', i <= currentActiveStep);
       }
 
       this.drawCanvas(progress);
@@ -775,10 +779,18 @@ const mathLab = {
         this.animId = requestAnimationFrame(loop);
       } else {
         this.animating = false;
+        this.animId = null;
+        this.syncPauseButton();
       }
     };
-
     this.animId = requestAnimationFrame(loop);
+  },
+
+  startAnimation() {
+    if (this.animId) cancelAnimationFrame(this.animId);
+    this.animPaused = false;
+    this.animProgress = 0;
+    this.resumeAnimLoop();
   },
 
   // =========================================================================

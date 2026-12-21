@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="dream-garden/css/style.css?v=4.6">
   <link rel="stylesheet" href="dream-garden/css/game.css?v=4.6">
   <link rel="stylesheet" href="dream-garden/css/animations.css?v=4.6">
-  <link rel="stylesheet" href="lines-angles/css/lab.css?v=1.4">
-  <link rel="stylesheet" href="math-labs/css/labs.css?v=1.7">
+  <link rel="stylesheet" href="lines-angles/css/lab.css?v=1.5">
+  <link rel="stylesheet" href="math-labs/css/labs.css?v=1.8">
 </head>
 <body class="dark-theme">
 
@@ -338,11 +338,18 @@
         </section>
 
         <!-- ============================================================== -->
+        <!-- SCREEN 3B: CHAPTER CATEGORY VIEW (Videos/Simulations/Games/Quizzes) -->
+        <!-- ============================================================== -->
+        <section class="view-screen hidden" id="screenChapterCategory">
+          <div id="chapterCategoryMount"></div>
+        </section>
+
+        <!-- ============================================================== -->
         <!-- SCREEN 4A: CONCEPT VIDEOS (CONCEPTS 1 TO 6 INLINE ACCORDIONS)  -->
         <!-- ============================================================== -->
         <section class="view-screen hidden" id="screenModuleVideo">
           <div class="view-screen-header">
-            <button class="btn-back-nav" onclick="app.openChapter('Chapter 6: Perimeter and Area')">&larr; Back to Chapter Options</button>
+            <button class="btn-back-nav" onclick="app.openChapterOverview(6, 6)">&larr; Back to Chapter Overview</button>
             <span class="view-tag-badge">MODULE 1 • NCERT CONCEPT VIDEO</span>
             <h1 class="view-main-heading">Perimeter & Area Micro-Lesson (Concept 1)</h1>
             <p class="view-sub-heading">Click on Concept 1 below to expand the video player directly inside the card:</p>
@@ -546,24 +553,17 @@
                   <!-- Animation Speed Control -->
                   <div class="lab-speed-control">
                     <div class="lab-speed-header">
-                      <label for="labAnimSpeedSlider" class="lab-speed-label">Animation Speed</label>
-                      <span class="lab-speed-value" id="labAnimSpeedBadge">Normal (1x)</span>
+                      <span class="lab-speed-label">Animation Speed</span>
+                      <span class="lab-speed-value" id="labAnimSpeedBadge">1x (Normal)</span>
                     </div>
-                    <input
-                      type="range"
-                      id="labAnimSpeedSlider"
-                      class="lab-speed-slider"
-                      min="0"
-                      max="2"
-                      step="0.05"
-                      value="1"
-                      aria-label="Animation Speed"
-                      oninput="mathLab.setAnimationSpeed(this.value)"
-                    >
-                    <div class="lab-speed-scale">
-                      <span class="speed-mark" id="speedMarkSlow" onclick="mathLab.setAnimationSpeed(0)">Slow</span>
-                      <span class="speed-mark active" id="speedMarkNormal" onclick="mathLab.setAnimationSpeed(1)">Normal</span>
-                      <span class="speed-mark" id="speedMarkFast" onclick="mathLab.setAnimationSpeed(2)">Fast</span>
+                    <div class="ml-speed-bar" role="group" aria-label="Animation Speed">
+                      <button type="button" class="ml-spd-btn" id="ch6Spd_0_25" onclick="mathLab.setAnimationSpeed(0.25)">0.25x</button>
+                      <button type="button" class="ml-spd-btn" id="ch6Spd_0_5" onclick="mathLab.setAnimationSpeed(0.5)">0.5x</button>
+                      <button type="button" class="ml-spd-btn active" id="ch6Spd_1" onclick="mathLab.setAnimationSpeed(1)">1x</button>
+                      <button type="button" class="ml-spd-btn" id="ch6Spd_1_5" onclick="mathLab.setAnimationSpeed(1.5)">1.5x</button>
+                      <button type="button" class="ml-spd-btn" id="ch6Spd_2" onclick="mathLab.setAnimationSpeed(2)">2x</button>
+                      <button type="button" class="ml-spd-btn" id="btnCh6PauseResume" onclick="mathLab.toggleAnimPause()">⏸ Pause</button>
+                      <button type="button" class="ml-spd-btn" onclick="mathLab.restartAnimation()">↺ Restart</button>
                     </div>
                   </div>
 
@@ -808,7 +808,8 @@
         <!-- ============================================================== -->
         <section class="view-screen hidden" id="screenModuleLinesAngles">
           <div class="view-screen-header" style="margin-bottom: 12px;">
-            <button class="btn-back-nav" onclick="app.openChapter('Chapter 2: Lines and Angles')">&larr; Back to Chapter Options</button>
+            <button class="btn-back-nav" onclick="app.openChapterOverview(6, 2)">&larr; Back to Chapter Overview</button>
+            <button class="btn-back-nav" style="margin-left:8px;" onclick="app.openChapterBlock(6, 2, 'simulations')">&larr; All Ch 2 Simulations</button>
             <span class="view-tag-badge">MODULE 2 • CHAPTER 2 INTERACTIVE SIMULATION</span>
           </div>
           <div id="laEduVerseMount"></div>
@@ -827,7 +828,7 @@
 
   <!-- Scripts (Cache-Busted for Immediate Update) -->
   <script src="adaptive_quiz.js?v=19.0"></script>
-  <script src="area_perimeter_lab.js?v=20.0"></script>
+  <script src="area_perimeter_lab.js?v=21.0"></script>
   <script src="dream-garden/js/geometry.js?v=4.6"></script>
   <script src="dream-garden/js/storage.js?v=4.6"></script>
   <script src="dream-garden/js/catalog.js?v=4.6"></script>
@@ -837,13 +838,13 @@
   <script src="dream-garden/js/main.js?v=4.7"></script>
   <script src="lines-angles/js/geo.js?v=1.2"></script>
   <script src="lines-angles/js/modules_part1.js?v=1.3"></script>
-  <script src="lines-angles/js/modules_part2.js?v=1.2"></script>
-  <script src="lines-angles/js/app.js?v=1.4"></script>
-  <script src="math-labs/js/core.js?v=1.7"></script>
-  <script src="math-labs/js/class9_engine.js?v=1.3"></script>
+  <script src="lines-angles/js/modules_part2.js?v=1.3"></script>
+  <script src="lines-angles/js/app.js?v=1.5"></script>
+  <script src="math-labs/js/core.js?v=1.8"></script>
+  <script src="math-labs/js/class9_engine.js?v=1.4"></script>
   <script src="math-labs/class9/ch9_quizzes.js?v=1.0"></script>
   <script src="math-labs/js/class10_engine.js?v=1.1"></script>
   <script src="math-labs/class10/ch10_quizzes.js?v=1.0"></script>
-  <script src="app.js?v=36.0"></script>
+  <script src="app.js?v=37.0"></script>
 </body>
 </html>

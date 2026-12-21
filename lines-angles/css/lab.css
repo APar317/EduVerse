@@ -884,10 +884,18 @@ body.light-theme #laLab .la-btn.primary:hover {
   color: var(--la-ink);
 }
 
-#laLab .la-insight-box.mistake {
-  background: rgba(251, 146, 60, 0.12);
-  border-left: 3px solid var(--la-orange, #fb923c);
-  color: var(--la-ink);
+#laLab .la-speed-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+#laLab .la-speed-lbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--la-sub);
+  margin-right: 2px;
 }
 
 /* Two-Page Architecture Additions for Lines & Angles Lab */

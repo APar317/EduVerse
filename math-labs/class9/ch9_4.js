@@ -234,7 +234,7 @@
         title: '4.4 (x + p)(x + q) Expansion & Missing Term Verifier',
         explore: 'Compare the general rectangle product (x + p)(x + q) = x² + (p + q)x + pq and test numerical checks against common student errors!',
         realWorld: 'Quadratic area growth models expand products of linear shifts into polynomial form.',
-        keyTerms: 'Sum of Constants (p+q), Product (pq), Common Mistake Check.',
+        keyTerms: 'Sum of Constants (p+q), Product (pq), Binomial Expansion Verification.',
         instruction: 'Change x, p, q to verify every term of x² + (p+q)x + pq.',
         initState() { return { x: 10, p: 4, q: -2 }; },
         getReadout(st) {

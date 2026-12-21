@@ -339,7 +339,7 @@ const LAModulesPart2 = {
     steps: [
       'First estimate the hidden angle using the Estimate slider and click "Check Estimate".',
       'Toggle Virtual Protractor ON, drag its center onto Vertex O, and rotate it onto Arm OA.',
-      'Test "Common Mistakes" to see why center/baseline alignment matters, or reveal exact degrees.'
+      'Test protractor alignment presets (center & baseline) to see why alignment matters, or reveal exact degrees.'
     ],
 
     initState() {
@@ -369,10 +369,10 @@ const LAModulesPart2 = {
 
     getObservation(st) {
       if (st.mistakeDemo === 'off_vertex') {
-        return 'Common Mistake: Center crosshair is NOT on Vertex O! The reading at arm OB is shifted and inaccurate.';
+        return 'Misalignment Comparison: Center crosshair is NOT on Vertex O! The reading at arm OB is shifted and inaccurate.';
       }
       if (st.mistakeDemo === 'tilted_base') {
-        return 'Common Mistake: Protractor baseline is NOT lined up with base arm OA! You are not starting from 0°.';
+        return 'Misalignment Comparison: Protractor baseline is NOT lined up with base arm OA! You are not starting from 0°.';
       }
       if (st.mistakeDemo === 'aligned') {
         return `Correct Alignment: Center sits on Vertex O and 0° baseline sits along Arm OA. Read the ${st.scaleHighlight} scale straight at ${st.targetDeg}°!`;
@@ -439,10 +439,10 @@ const LAModulesPart2 = {
         </div>
 
         <div class="la-ctrl-group">
-          <div class="la-ctrl-label"><span>Alignment Mistakes Demo</span></div>
+          <div class="la-ctrl-label"><span>Protractor Alignment Comparison</span></div>
           <div class="la-btn-row">
-            <button class="la-btn ${st.mistakeDemo === 'off_vertex' ? 'orange' : ''}" onclick="LinesAnglesLab.modAction('mistake', 'off_vertex')">❌ Center Off</button>
-            <button class="la-btn ${st.mistakeDemo === 'tilted_base' ? 'orange' : ''}" onclick="LinesAnglesLab.modAction('mistake', 'tilted_base')">❌ Base Tilted</button>
+            <button class="la-btn ${st.mistakeDemo === 'off_vertex' ? 'orange' : ''}" onclick="LinesAnglesLab.modAction('mistake', 'off_vertex')">Center Off</button>
+            <button class="la-btn ${st.mistakeDemo === 'tilted_base' ? 'orange' : ''}" onclick="LinesAnglesLab.modAction('mistake', 'tilted_base')">Base Tilted</button>
           </div>
           <button class="la-btn" style="margin-top:4px;" onclick="LinesAnglesLab.modAction('newChallenge')">🎲 New Mystery Angle</button>
         </div>

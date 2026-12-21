@@ -112,6 +112,7 @@
 
     stopStepAnim() {
       if (this.stepAnimTimer) {
+        clearTimeout(this.stepAnimTimer);
         clearInterval(this.stepAnimTimer);
         this.stepAnimTimer = null;
       }
@@ -127,7 +128,7 @@
       if (!steps.length) return;
       this.stepVisibleCount = 1;
       core.renderWorkspaceOnly();
-      this.stepAnimTimer = setInterval(() => {
+      const tick = () => {
         if (this.stepVisibleCount === null || this.stepVisibleCount >= steps.length) {
           this.stopStepAnim();
           this.stepVisibleCount = null;
@@ -136,7 +137,11 @@
         }
         this.stepVisibleCount += 1;
         core.renderWorkspaceOnly();
-      }, 850);
+        const spd = Math.max(0.25, Math.min(2, Number(core.animSpeed) || 1));
+        this.stepAnimTimer = setTimeout(tick, Math.round(850 / spd));
+      };
+      const spd0 = Math.max(0.25, Math.min(2, Number(core.animSpeed) || 1));
+      this.stepAnimTimer = setTimeout(tick, Math.round(850 / spd0));
     },
 
     showAllSteps() {
