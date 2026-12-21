@@ -14,7 +14,6 @@
       {
         id: '10.6.1', num: '6.1', shortTitle: 'BPT / Thales Lab',
         title: '6.1 Basic Proportionality Theorem (Thales Theorem: AD/DB = AE/EC)',
-        titleHi: '6.1 आधारभूत समानुपातिकता प्रमेय (थेल्स प्रमेय)',
         explore: 'Slide parallel segment DE up and down inside △ABC (with DE ∥ BC). Moving D changes individual side lengths continuously yet keeps AD/DB and AE/EC STRICTLY EQUAL!',
         keyTerms: 'DE ∥ BC, AD / DB = AE / EC, Converse of BPT.',
         instruction: 'Adjust split fraction t (along AB and AC) OR tilt DE slightly off-parallel to see AD/DB break from AE/EC!',

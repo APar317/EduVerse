@@ -65,7 +65,6 @@
       {
         id: '10.13.1', num: '13.1', shortTitle: 'Grouped Data & Marks',
         title: '13.1 Grouped Frequency & Class Marks xᵢ = (Lower + Upper) / 2',
-        titleHi: '13.1 वर्गीकृत बारंबारता और वर्ग चिन्ह xᵢ',
         explore: 'Continuous grouped classes replace individual observations with the Class Mark xᵢ = midpoint of each interval! Adjust bar heights to see how N = Σfᵢ and class midpoints behave.',
         realWorld: 'School exam mark distributions, daily electricity bills, age brackets in census reports.',
         keyTerms: 'Class Interval [Lower – Upper), Class Size h, Class Mark xᵢ = (Lower+Upper)/2, Total Frequency N = Σfᵢ.',
@@ -103,7 +102,6 @@
       {
         id: '10.13.2', num: '13.2', shortTitle: 'Mean (3 Methods)',
         title: '13.2 Three Methods of Mean: Direct, Assumed Mean (dᵢ) & Step-Deviation (uᵢ)',
-        titleHi: '13.2 माध्य की तीनों विधियाँ (प्रत्यक्ष, कल्पित माध्य, पग-विचलन)',
         explore: 'ALL THREE NCERT methods ALWAYS yield the EXACT SAME Mean x̄! Assumed Mean (dᵢ = xᵢ − a) and Step-Deviation (uᵢ = dᵢ/h) exist simply to make big arithmetic smaller!',
         keyTerms: 'Direct x̄ = Σfᵢxᵢ/Σfᵢ, Assumed Mean a + Σfᵢdᵢ/Σfᵢ, Step-Deviation a + (Σfᵢuᵢ/Σfᵢ)×h.',
         instruction: 'Switch between Direct, Assumed Mean, and Step-Deviation OR move Assumed Mean index a — notice the final x̄ never changes!',
@@ -180,7 +178,6 @@
       {
         id: '10.13.3', num: '13.3', shortTitle: 'Grouped Median',
         title: '13.3 Grouped Median Explorer: Median = l + [(n/2 − cf) / f] × h',
-        titleHi: '13.3 वर्गीकृत माध्यक (Median) प्रयोगशाला',
         explore: 'Spot why cf in the Median formula is the cumulative frequency of the class PRECEDING the median class, NOT the median class itself!',
         keyTerms: 'Cumulative Frequency (cf), Median Class (first cf ≥ n/2), Lower Limit l, Frequency f.',
         instruction: 'Adjust class frequencies and locate the Median Class where cumulative frequency cf first crosses n/2.',
@@ -216,7 +213,6 @@
       {
         id: '10.13.4', num: '13.4', shortTitle: 'Grouped Mode',
         title: '13.4 Grouped Mode Explorer: Mode = l + [(f₁ − f₀) / (2f₁ − f₀ − f₂)] × h',
-        titleHi: '13.4 वर्गीकृत बहुलक (Mode) प्रयोगशाला',
         explore: 'The Modal Class has the tallest bar (f₁). Notice how neighboring bars f₀ (left) and f₂ (right) pull the Mode slightly toward whichever neighbor is taller!',
         keyTerms: 'Modal Class (max f₁), Preceding f₀, Succeeding f₂, Pull Effect.',
         instruction: 'Increase f₀ vs f₂ around f₁ and watch the Mode shift left toward f₀ or right toward f₂!',
@@ -252,7 +248,6 @@
       {
         id: '10.13.5', num: '13.5', shortTitle: 'Ogive Curves',
         title: '13.5 Less-Than & More-Than Ogive Curves (Graphical Median at Intersection)',
-        titleHi: '13.5 संचयी बारंबारता वक्र (ओजाइव) और माध्यक',
         explore: 'Plot Less-Than Ogive (Upper Limits vs CF) alongside More-Than Ogive (Lower Limits vs Reverse CF)! Where the two curves cross, dropping down to the x-axis gives the EXACT Median!',
         keyTerms: 'Less-Than Ogive (Rising), More-Than Ogive (Falling), Graphical Median Intersection (y = N/2).',
         instruction: 'Toggle Less-Than, More-Than, or Both Ogives and adjust frequencies to move the Median intersection.',
@@ -318,7 +313,6 @@
       {
         id: '10.13.6', num: '13.6', shortTitle: 'Empirical Rule & Outlier',
         title: '13.6 Empirical Relation: 3·Median = Mode + 2·Mean & Outlier Resistance',
-        titleHi: '13.6 आनुभविक संबंध और आउटलायर प्रभाव',
         explore: 'Drag one extreme outlier salary upward and watch Mean shoot upward while Median barely budges! Also verify NCERT’s empirical bridge: 3 × Median = Mode + 2 × Mean.',
         keyTerms: '3·Median = Mode + 2·Mean, Mean Sensitivity to Outliers, Median Stability.',
         instruction: 'Slide the 5th value (Outlier) from 20 up to 200 and compare Mean vs Median jump!',

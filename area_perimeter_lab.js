@@ -308,7 +308,7 @@ const mathLab = {
 
     const titleTag = document.getElementById('modeTitleTag');
     const descTag = document.getElementById('modeDescTag');
-    if (titleTag) titleTag.textContent = mode === 'area' ? 'EXPLORING AREA (क्षेत्रफल)' : 'EXPLORING PERIMETER (परिमाप)';
+    if (titleTag) titleTag.textContent = mode === 'area' ? 'EXPLORING AREA' : 'EXPLORING PERIMETER';
     if (descTag) {
       descTag.textContent = mode === 'area' 
         ? 'Area is the total 2D surface enclosed inside a shape. Measured in square units (cm²).' 

@@ -22,7 +22,6 @@
       {
         id: '10.8.1', num: '8.1', shortTitle: 'Right Triangle O/A/H',
         title: '8.1 Interactive Right Triangle: Opposite, Adjacent & Hypotenuse',
-        titleHi: '8.1 समकोण त्रिभुज और त्रिकोणमितीय अनुपात प्रयोगशाला',
         explore: 'Switching reference angle from A to C SWAPS Opposite and Adjacent sides while Hypotenuse ALWAYS stays opposite 90°! Change scale factor k or θ to inspect all 6 ratios.',
         keyTerms: 'Opposite (P), Adjacent (B), Hypotenuse (H), Sin/Cos/Tan/Csc/Sec/Cot.',
         instruction: 'Adjust base b, height p, or toggle Focus Angle (θ vs Complement 90°−θ) to see P and B labels swap!',

@@ -17,7 +17,6 @@
       {
         id: '10.7.1', num: '7.1', shortTitle: 'Cartesian Plane',
         title: '7.1 Interactive Coordinate Plane (Axes, Quadrants & Distance to Axes)',
-        titleHi: '7.1 कार्तीय तल और निर्देशांक प्रयोगशाला',
         explore: 'Drag point P(x, y) across all 4 quadrants and onto axes! Abscissa x measures perpendicular distance from the Y-axis; Ordinate y measures perpendicular distance from the X-axis.',
         keyTerms: 'Abscissa (x), Ordinate (y), Origin (0,0), Four Quadrants, Distance From Axes.',
         instruction: 'Drag P or move sliders to observe sign rules and perpendicular axis projections.',

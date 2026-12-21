@@ -14,7 +14,6 @@
       {
         id: '10.10.1', num: '10.1', shortTitle: 'Tangent 90° Lab',
         title: '10.1 Tangent Construction Laboratory (Radius OP ⊥ Tangent at 90°)',
-        titleHi: '10.1 वृत्त की स्पर्श रेखा और त्रिज्या लंब (90°) प्रयोगशाला',
         explore: 'Drag contact point P anywhere around the circle! Notice the tangent line stays strictly perpendicular (90°) to radius OP — any secant tilting slightly cuts the circle TWICE instead of once!',
         keyTerms: 'Tangent (1 Point of Contact), Secant (2 Intersections), OP ⊥ Tangent.',
         instruction: 'Rotate point P around the circle or toggle Tangent vs Secant comparison.',

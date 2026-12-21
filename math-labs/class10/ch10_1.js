@@ -48,9 +48,7 @@
       {
         id: '10.1.1', num: '1.1', shortTitle: 'Euclid’s Division Lab',
         title: '1.1 Euclid’s Division Algorithm Laboratory (a = bq + r)',
-        titleHi: '1.1 यूक्लिड विभाजन एल्गोरिथ्म प्रयोगशाला (a = bq + r)',
         explore: 'Step through Euclid’s division algorithm a = bq + r (0 ≤ r < b). Every remainder shrinks strictly while keeping the exact same common divisors until r = 0 reveals HCF(a, b)!',
-        exploreHi: 'यूक्लिड विभाजन प्रमेयिका a = bq + r (0 ≤ r < b) के प्रत्येक चरण को देखें जब तक शेषफल r = 0 न हो जाए।',
         realWorld: 'Scheduling recurring bus maintenance cycles and cutting identical square tiles cleanly without waste depend on exact HCF.',
         keyTerms: 'Dividend (a), Divisor (b), Quotient (q), Remainder (r), 0 ≤ r < b.',
         instruction: 'Adjust A and B (or click an NCERT preset), then use Step Forward / Show All to trace each division step.',

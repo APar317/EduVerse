@@ -1047,7 +1047,7 @@ const app = {
         mathsStatus.textContent = '14 Interactive Labs + Adaptive Quizzes Ready';
         mathsStatus.classList.remove('badge-soon');
       }
-      if (mathsDesc) mathsDesc.textContent = 'Complete CBSE/NCERT Class 10 Mathematics: Step-by-Step Teaching, Formula Derivations, Proof Tutors, Bilingual EN/हिंदी Mode & 280+ Adaptive Quiz Questions.';
+      if (mathsDesc) mathsDesc.textContent = 'Complete CBSE/NCERT Class 10 Mathematics: Step-by-Step Teaching, Formula Derivations, Proof Tutors & 280+ Adaptive Quiz Questions.';
       if (mathsBtn) mathsBtn.innerHTML = 'Open Class 10 Mathematics &rarr;';
     } else if (this.activeClass === 9) {
       if (badge) badge.textContent = 'CLASS 9 CBSE • GANITA MANJARI (PART I + PART II)';
@@ -1132,7 +1132,7 @@ const app = {
       if (this.activeClass === 10 && subjectName === 'Maths') {
         if (tagEl) tagEl.textContent = 'CLASS 10 • CBSE / NCERT MATHEMATICS • ALL 14 CHAPTERS';
         if (titleEl) titleEl.textContent = 'Class 10 – NCERT Mathematics';
-        if (subEl) subEl.textContent = 'All 14 CBSE Class 10 Chapters with Explore, Learn Step-by-Step, Independent Challenges, Interactive Proof Tutors, Formula Cards, Bilingual EN/हिंदी Switch & 280+ Adaptive Quiz Questions.';
+        if (subEl) subEl.textContent = 'All 14 CBSE Class 10 Chapters with Explore, Learn Step-by-Step, Independent Challenges, Interactive Proof Tutors, Formula Cards & 280+ Adaptive Quiz Questions.';
 
         const renderCard10 = ch => `
           <div class="card-chapter-primary" role="button" tabindex="0"

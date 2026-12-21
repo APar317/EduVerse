@@ -60,7 +60,6 @@
       {
         id: '10.3.1', num: '3.1', shortTitle: 'Two-Line Graph Lab',
         title: '3.1 Two-Line Graph Laboratory: Standard Form a₁x + b₁y + c₁ = 0',
-        titleHi: '3.1 दो रेखाओं का ग्राफ़ प्रयोगशाला',
         explore: 'Every point on Line 1 solves Equation 1 and every point on Line 2 solves Equation 2. The common intersection point (x, y) solves BOTH equations simultaneously!',
         keyTerms: 'Simultaneous Linear System, Unique Intersection, Parallel, Coincident.',
         instruction: 'Adjust coefficients of Line 1 and Line 2 to watch lines tilt and locate their exact common solution.',

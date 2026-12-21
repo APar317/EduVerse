@@ -1325,8 +1325,7 @@
       const progPct = isSingle ? Math.round(((curIdx + 1) / total) * 100) : 100;
 
       const isC10 = ch && ch.grade === 10 && global.Class10Engine;
-      const isHi = !!(isC10 && global.Class10Engine.lang === 'hi');
-      const kickerTxt = isC10 ? (isHi ? 'चरणबद्ध सीखें (LEARN STEP BY STEP)' : 'LEARN STEP BY STEP') : 'LIVE STEP-BY-STEP MATHEMATICAL TEACHING';
+      const kickerTxt = isC10 ? 'LEARN STEP BY STEP' : 'LIVE STEP-BY-STEP MATHEMATICAL TEACHING';
 
       return `
         <div class="c9-steps-panel ml-how-panel" aria-label="Live Step-by-Step Mathematical Teaching">

@@ -73,7 +73,6 @@
       {
         id: '10.2.1', num: '2.1', shortTitle: 'Polynomial Graph Lab',
         title: '2.1 Geometrical Meaning of Zeroes: Linear & Quadratic Graphs',
-        titleHi: '2.1 बहुपद के शून्यकों का ज्यामितीय अर्थ (ग्राफ़ प्रयोगशाला)',
         explore: 'For P(x) = ax² + bx + c, zeroes are the EXACT x-coordinates where the curve crosses or touches the X-axis (y = 0). A quadratic has at most 2 zeroes — 2 distinct, 1 repeated (touching), or 0 real zeroes!',
         realWorld: 'Arch bridges and projectile fountain arcs follow parabolas whose x-intercepts mark ground launch & landing points.',
         keyTerms: 'Degree of Polynomial, X-intercepts (P(x) = 0), Concave Up (a > 0) vs Down (a < 0).',

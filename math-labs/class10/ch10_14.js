@@ -14,7 +14,6 @@
       {
         id: '10.14.1', num: '14.1', shortTitle: 'Multi-Coin Tosses',
         title: '14.1 Multi-Coin Toss Lab: Empirical Convergence vs Theoretical P(E)',
-        titleHi: '14.1 सिक्का उछाल प्रयोग (सैद्धांतिक बनाम प्रायोगिक प्रायिकता)',
         explore: 'Run genuine random coin flips (1, 10, 50, or 200 tosses at a time)! Notice small sample sizes scatter widely, while large trials converge cleanly toward exact theoretical P(E)!',
         realWorld: 'Sports coin tosses, quality-control sampling, weather forecasts, genetics ratios.',
         keyTerms: 'Sample Space S = {H,T}ⁿ, Equally Likely Outcomes, Experimental vs Theoretical Probability.',
@@ -102,7 +101,6 @@
       {
         id: '10.14.2', num: '14.2', shortTitle: 'Dice 6×6 Sample Space',
         title: '14.2 Two-Dice 6×6 Sample Space Explorer (36 Ordered Pairs)',
-        titleHi: '14.2 दो पासे (6×6 = 36 परिणाम) प्रयोगशाला',
         explore: 'Inspect the complete 6 × 6 = 36 outcome table for rolling two dice! Highlight Sums, Doubles, or roll genuine random pairs to compare counts.',
         keyTerms: '36 Ordered Pairs (i, j), Sum = 7 Peak (6/36), Doublet (6/36 = 1/6).',
         instruction: 'Select a target condition (Sum = 7, Sum ≥ 10, Doublets, Sum Even) or roll two dice live!',
@@ -165,7 +163,6 @@
       {
         id: '10.14.3', num: '14.3', shortTitle: '52-Card Deck & Spinner',
         title: '14.3 52-Card Deck Breakdown (Suits, Honours, Face Cards & Random Draw)',
-        titleHi: '14.3 ताश के 52 पत्ते और स्पिनर प्रयोग',
         explore: 'Master the exact structure of a standard 52-card deck: 4 Suits (13 each), 26 Red + 26 Black, 4 Aces, and 12 Face Cards (J, Q, K — Aces are NOT face cards!).',
         keyTerms: '52 Cards, 26 Red / 26 Black, 12 Face Cards (4J + 4Q + 4K), 6 Red Face Cards.',
         instruction: 'Highlight different card events (Ace, Red Card, Face Card, King of Spades, Diamond) and draw a random card!',
@@ -232,7 +229,6 @@
       {
         id: '10.14.4', num: '14.4', shortTitle: 'Bounds 0 ≤ P(E) ≤ 1',
         title: '14.4 Theoretical Formula P(E) = n(E)/n(S) & Universal Bounds [0, 1]',
-        titleHi: '14.4 सैद्धांतिक सूत्र और सीमा 0 ≤ P(E) ≤ 1',
         explore: 'Probability is ALWAYS bounded between 0 (Impossible Event) and 1 (Sure Event)! A student claiming P(E) = 1.2 or −0.3 is ALWAYS mathematically impossible.',
         keyTerms: '0 ≤ P(E) ≤ 1, Impossible Event (P = 0), Sure/Certain Event (P = 1).',
         instruction: 'Adjust favourable marbles k inside an urn of N total marbles and watch P(E) glide across the [0, 1] meter.',
@@ -281,7 +277,6 @@
       {
         id: '10.14.5', num: '14.5', shortTitle: 'Complementary P(not E)',
         title: '14.5 Complementary Events: P(E) + P(not E) = 1',
-        titleHi: '14.5 पूरक घटना: P(E) + P(Ē) = 1',
         explore: 'Splitting a bag into Winning vs Losing marbles shows WHY P(E) and P(not E) ALWAYS sum to 1! Knowing P(E) immediately gives P(not E) = 1 − P(E).',
         keyTerms: 'Complement Ē ("not E"), P(Ē) = 1 − P(E), Exhaustive Split.',
         instruction: 'Adjust P(E) directly or marble counts and watch P(E) + P(not E) always add up to 1.00.',
@@ -327,7 +322,6 @@
       {
         id: '10.14.6', num: '14.6', shortTitle: 'Prediction vs Simulation',
         title: '14.6 Probability Prediction Challenge (Guess Before Simulating!)',
-        titleHi: '14.6 प्रायिकता पूर्वानुमान बनाम वास्तविक प्रयोग चुनौती',
         explore: 'Enter your predicted percentage BEFORE running a live random marble simulation! Watch how genuine random draws wobble in short runs and stabilize near your prediction in long runs!',
         keyTerms: 'Prediction, Random Fluctuation (Small N), Law of Large Numbers (Large N).',
         instruction: 'Bag contains 3 Red, 2 Blue, and 5 Green marbles (Total 10). Set your predicted P(Red %) FIRST, then simulate 50 or 500 random draws!',

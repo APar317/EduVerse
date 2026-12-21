@@ -56,7 +56,6 @@
       {
         id: '10.4.1', num: '4.1', shortTitle: 'Quadratic Visualiser',
         title: '4.1 Quadratic Equation Visualiser (ax² + bx + c = 0)',
-        titleHi: '4.1 द्विघात समीकरण दृश्य प्रयोगशाला (ax² + bx + c = 0)',
         explore: 'Solutions (roots) of ax² + bx + c = 0 are the exact x-coordinates where parabola y = ax² + bx + c cuts the X-axis! Vertex x = −b/(2a) marks the curve’s turning symmetry axis.',
         keyTerms: 'Standard Form ax² + bx + c = 0 (a ≠ 0), Vertex, Symmetric Roots.',
         instruction: 'Change a, b, c and observe how shifting c shifts the parabola vertically — creating, merging, or removing real roots!',

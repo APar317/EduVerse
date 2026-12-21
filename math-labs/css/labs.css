@@ -1263,28 +1263,8 @@ body.light-theme .ml-part-badge.part2 {
 }
 
 /* =========================================================================
-   CLASS 10 BILINGUAL, FORMULA REFERENCE, PROOF TUTOR & ADAPTIVE QUIZ UI
+   CLASS 10 FORMULA REFERENCE, PROOF TUTOR & ADAPTIVE QUIZ UI
    ========================================================================= */
-.c10-lang-btn {
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--ml-cyan);
-  background: var(--ml-blue-soft);
-  color: var(--ml-cyan);
-  font-size: 0.74rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-.c10-lang-btn:hover { filter: brightness(1.1); }
-.c10-hi-banner {
-  padding: 7px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  background: rgba(56, 189, 248, 0.08);
-  color: var(--ml-ink);
-  font-size: 0.8rem;
-  line-height: 1.5;
-}
 .c10-formula-card {
   padding: 10px 12px;
   border-radius: 10px;

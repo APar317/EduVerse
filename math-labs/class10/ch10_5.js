@@ -14,7 +14,6 @@
       {
         id: '10.5.1', num: '5.1', shortTitle: 'Sequence Pattern',
         title: '5.1 Sequence Pattern Explorer & Predicting Missing Terms',
-        titleHi: '5.1 समांतर श्रेढ़ी (AP) पैटर्न प्रयोगशाला',
         explore: 'An Arithmetic Progression (AP) starts at first term a and adds the exact same fixed difference d (positive, zero, or negative!) at every single step.',
         keyTerms: 'First Term (a), Common Difference (d), Finite vs Infinite AP.',
         instruction: 'Adjust first term a and common difference d (try negative or 0!) and inspect generated tiles and stair steps.',

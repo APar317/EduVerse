@@ -16,7 +16,6 @@
       {
         id: '10.11.1', num: '11.1', shortTitle: 'Circle Basics',
         title: '11.1 Circle Measurement Laboratory (Circumference 2πr vs Area πr²)',
-        titleHi: '11.1 वृत्त की परिधि और क्षेत्रफल प्रयोगशाला',
         explore: 'Compare linear outer rim Circumference (cm) against 2D enclosed Area (cm²)! Doubling radius r doubles rim length (2×) while quadrupling enclosed area (4×)!',
         keyTerms: 'Circumference C = 2πr (Linear cm), Area A = πr² (Square cm²), Wheel Revolutions.',
         instruction: 'Adjust radius r (cm) and see formula substitution with π = 22/7 or 3.1416.',
@@ -58,7 +57,6 @@
       {
         id: '10.11.2', num: '11.2', shortTitle: 'Sector & Arc Lab',
         title: '11.2 Sector Explorer: Central Fraction θ/360°, Sector Area & Arc Length',
-        titleHi: '11.2 त्रिज्यखंड (Sector) क्षेत्रफल और चाप लंबाई प्रयोगशाला',
         explore: 'A sector with central angle θ takes exact fraction (θ / 360°) of BOTH complete circumference 2πr (Arc Length) and complete circle area πr² (Sector Area)!',
         keyTerms: 'Minor vs Major Sector, Arc Length l = (θ/360)·2πr, Sector Area = (θ/360)·πr².',
         instruction: 'Slide radius r and angle θ (watch clock minute-hand angle = 6°/min!).',

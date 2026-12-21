@@ -103,7 +103,6 @@
       {
         id: '10.12.1', num: '12.1', shortTitle: '3D Solid Builder',
         title: '12.1 Interactive 3D Solid Builder (Cube, Cuboid, Cylinder, Cone, Sphere & Hemisphere)',
-        titleHi: '12.1 संवादात्मक 3D ठोस आकृति निर्माता',
         explore: 'Switch freely between all 6 NCERT solids, rotate viewing yaw angle, or toggle Radius vs Diameter input mode! Watch how Cone slant height l = √(r²+h²) emerges from Pythagoras!',
         realWorld: 'Packaging boxes, cylindrical water pipes, conical circus tents, spherical balls, and hemispherical domes.',
         keyTerms: 'CSA/LSA (curved/lateral walls), TSA (walls + lids), Volume (3D inner space), Slant Height l = √(r²+h²).',
@@ -186,7 +185,6 @@
       {
         id: '10.12.2', num: '12.2', shortTitle: '8-Step Formula Lab',
         title: '12.2 Formula & Calculation 8-Step Lab (CSA vs TSA vs Volume Units)',
-        titleHi: '12.2 सूत्र और 8-चरणीय गणना प्रयोगशाला',
         explore: 'Walk through the complete 8-step NCERT substitution workflow distinguishing open-ended Curved Surface Area, closed Total Surface Area, and inner Volume capacity.',
         keyTerms: 'cm² (2D Surface), cm³ (3D Space), Open Cylinder vs Closed Cylinder.',
         instruction: 'Choose Cylinder, Cone, or Hemisphere and adjust r and h to inspect every step.',
@@ -237,7 +235,6 @@
       {
         id: '10.12.3', num: '12.3', shortTitle: 'Cone vs Cylinder 1:3',
         title: '12.3 Cone vs Cylinder Volume Filling (Exact 1 : 3 Ratio Experiment)',
-        titleHi: '12.3 शंकु बनाम बेलन आयतन (1:3 अनुपात प्रयोग)',
         explore: 'Pour 1, 2, or 3 full Cones of water (radius r, height h) into a Cylinder with IDENTICAL radius r and height h! Exactly 3 full cones fill 1 cylinder!',
         keyTerms: 'V_cone = ⅓ πr²h, V_cylinder = πr²h, Equal Base & Height Ratio 1:3.',
         instruction: 'Pour cones (1, 2, or 3 pours) and resize r and h to verify 3 × V_cone = V_cylinder always holds.',
@@ -289,7 +286,6 @@
       {
         id: '10.12.4', num: '12.4', shortTitle: '2D Nets Unfold',
         title: '12.4 2D Nets Unfolding Lab (Cube, Cylinder & Cone Flat Wrapping)',
-        titleHi: '12.4 2D नेट खुलना (सतही क्षेत्रफल दृश्य)',
         explore: 'Unfold 3D solids flat into 2D geometry! See WHY Cylinder CSA = 2πrh (a rectangle of width 2πr × height h) and Cone CSA = πrl (a sector of radius l and arc 2πr)!',
         keyTerms: 'Cylinder Unfolded Rectangle (2πr × h), Cone Sector Net (Radius l, Arc 2πr).',
         instruction: 'Select Cube, Cylinder, or Cone and slide Unfold % from 0 to 100.',
@@ -358,7 +354,6 @@
       {
         id: '10.12.5', num: '12.5', shortTitle: 'Combined Solids',
         title: '12.5 Combination of Solids (Capsule, Cone-on-Cylinder & Hemisphere-on-Cylinder)',
-        titleHi: '12.5 संयुक्त ठोसों का पृष्ठीय क्षेत्रफल एवं आयतन',
         explore: 'CRITICAL NCERT RULE: When two solids are glued together, internal glued circles vanish from Surface Area, while Volumes STILL ADD! Never add TSA + TSA!',
         keyTerms: 'Combined Surface Area (Exposed Outer Walls Only!), Combined Volume = V₁ + V₂.',
         instruction: 'Choose Capsule, Tent/Rocket, or Toy (Cone on Hemisphere), adjust r and h, and compare WRONG TSA+TSA vs TRUE Exposed SA.',
@@ -446,7 +441,6 @@
       {
         id: '10.12.6', num: '12.6', shortTitle: 'Conversion of Solids',
         title: '12.6 Melting & Recasting Lab (Exact Volume Conservation)',
-        titleHi: '12.6 ठोसों का रूपांतरण (आयतन संरक्षण)',
         explore: 'When metal is melted and recast into another solid, SHAPE & SURFACE AREA CHANGE — ONLY VOLUME REMAINS CONSTANT! Watch Sphere (r) recast cleanly into a Cylinder (R, H)!',
         keyTerms: 'Volume Conserved (V_old = V_new), Melting & Recasting, Surface Area Changes.',
         instruction: 'Change Sphere radius r and new Cylinder radius R to compute exact recast Cylinder height H!',
@@ -495,7 +489,6 @@
       {
         id: '10.12.7', num: '12.7', shortTitle: 'Capacity & Packaging',
         title: '12.7 Tank Capacity & Ice-Cream Cone Challenge (1000 cm³ = 1 Litre)',
-        titleHi: '12.7 टंकी क्षमता और पैकेजिंग चुनौती',
         explore: 'Convert cubic geometry directly into Litres! Remember: 1000 cm³ = 1 Litre, while 1 m³ = 1000 Litres!',
         keyTerms: '1000 cm³ = 1 L, 1 m³ = 1000 L, Cylindrical Tank & Conical Ice-Cream Scoop.',
         instruction: 'Slide tank dimensions and switch between Tank (Litres) and Ice-Cream Cone+Hemisphere Scoop.',

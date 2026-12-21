@@ -3,29 +3,12 @@
  * Modes: Explore | Learn Step-by-Step | Challenge | Adaptive Quiz
  * Includes: Explainable Adaptive Difficulty (Foundation / Medium / Hard),
  *           Formula Reference Cards, Interactive Proof Tutor Support,
- *           Bilingual UI (English / हिन्दी), and Genuine XP/Badges Mastery.
+ *           and Genuine XP/Badges Mastery.
  */
 (function (global) {
   'use strict';
 
   const STORAGE_KEY = 'eduverse_cl10_progress_v1';
-
-  const CH_TITLES_HI = {
-    1: 'वास्तविक संख्याएँ',
-    2: 'बहुपद',
-    3: 'दो चरों वाले रैखिक समीकरण युग्म',
-    4: 'द्विघात समीकरण',
-    5: 'समांतर श्रेढ़ियाँ (AP)',
-    6: 'त्रिभुज',
-    7: 'निर्देशांक ज्यामिति',
-    8: 'त्रिकोणमिति का परिचय',
-    9: 'त्रिकोणमिति के कुछ अनुप्रयोग',
-    10: 'वृत्त',
-    11: 'वृत्तों से संबंधित क्षेत्रफल',
-    12: 'पृष्ठीय क्षेत्रफल और आयतन',
-    13: 'सांख्यिकी',
-    14: 'प्रायिकता'
-  };
 
   const UI_DICT = {
     en: {
@@ -42,7 +25,6 @@
       hideHint: 'Hide Hint',
       verifyBtn: 'Verify Solution',
       whyBtn: 'Why Does This Happen?',
-      mistakeBtn: 'Common Misconceptions',
       prev: '← Prev',
       next: 'Next Step →',
       completeLearn: 'Complete Guided Lesson (+10 XP)',
@@ -50,29 +32,6 @@
       backSim: '🔬 Back to Simulations',
       retakeQuiz: '↺ Retake Adaptive Quiz',
       adaptiveLabel: 'Adaptive Engine'
-    },
-    hi: {
-      explore: 'खोजें (Explore)',
-      learn: 'चरणबद्ध सीखें',
-      challenge: 'चुनौती (Challenge)',
-      quiz: 'अनुकूली क्विज़',
-      conceptIntro: 'अवधारणा परिचय',
-      realWorld: 'दैनिक जीवन में उपयोग',
-      keyTerms: 'मुख्य शब्द और शर्तें',
-      howExp: 'प्रयोग कैसे करें',
-      formulaRef: 'सूत्र संदर्भ (Formula Reference)',
-      hintBtn: 'संकेत (Hint)',
-      hideHint: 'संकेत छिपाएँ',
-      verifyBtn: 'उत्तर जाँचें',
-      whyBtn: 'ऐसा क्यों होता है?',
-      mistakeBtn: 'सामान्य गलतियाँ',
-      prev: '← पिछला',
-      next: 'अगला चरण →',
-      completeLearn: 'चरणबद्ध पाठ पूर्ण करें (+10 XP)',
-      learnedDone: '✓ पूर्ण (+10 XP)',
-      backSim: '🔬 सिमुलेशन पर लौटें',
-      retakeQuiz: '↺ क्विज़ पुनः शुरू करें',
-      adaptiveLabel: 'अनुकूली प्रणाली'
     }
   };
 
@@ -106,7 +65,7 @@
 
   const Class10Engine = {
     mode: 'explore', // 'explore' | 'learn' | 'challenge' | 'quiz'
-    lang: (function () { try { return localStorage.getItem('eduverse_cl10_lang') || 'en'; } catch (_) { return 'en'; } })(),
+    lang: 'en',
     learnStepIdx: {},
     challengeFeedback: {},
     proofState: {}, // modId -> { revealedSteps, selectedReason, reasonFeedback }
@@ -137,14 +96,7 @@
     },
 
     t(key) {
-      const dict = UI_DICT[this.lang] || UI_DICT.en;
-      return dict[key] || UI_DICT.en[key] || key;
-    },
-
-    toggleLang() {
-      this.lang = this.lang === 'en' ? 'hi' : 'en';
-      try { localStorage.setItem('eduverse_cl10_lang', this.lang); } catch (_) {}
-      if (global.MathLabCore) global.MathLabCore.renderShell();
+      return UI_DICT.en[key] || key;
     },
 
     loadStore() {
@@ -236,10 +188,6 @@
         { id: 'challenge', icon: '🎯', label: this.t('challenge') },
         { id: 'quiz', icon: '📝', label: this.t('quiz') }
       ];
-      const hiSub = this.lang === 'hi' && CH_TITLES_HI[ch.num]
-        ? `<div class="c10-hi-banner" lang="hi"><strong>अध्याय ${ch.num}:</strong> ${CH_TITLES_HI[ch.num]} • सभी प्रमुख अवधारणाएँ और सूत्र द्विभाषी मोड में</div>`
-        : '';
-
       return `
         <div class="c9-top-bar" role="region" aria-label="Class 10 Learning Modes and Progress">
           <div class="c9-mode-tabs" role="tablist" aria-label="Class 10 Learning Modes">
@@ -252,9 +200,6 @@
             `).join('')}
           </div>
           <div class="c9-gamify-bar">
-            <button class="c10-lang-btn" onclick="Class10Engine.toggleLang()" aria-label="Switch language between English and Hindi" title="Toggle English / हिन्दी">
-              🌐 ${this.lang === 'en' ? 'EN / हिंदी' : 'हिंदी / EN'}
-            </button>
             <span class="c9-stat-pill xp" title="Verified Experience Points">⚡ ${store.xp} XP</span>
             <span class="c9-stat-pill streak" title="Current Correct Streak">🔥 ${store.streak}</span>
             <span class="c9-stat-pill prog" title="Chapter Completion">${prog.done}/${prog.total} (${prog.pct}%)</span>
@@ -263,7 +208,6 @@
             </button>
           </div>
         </div>
-        ${hiSub}
         ${this.showBadgesDrawer ? this.renderBadgesDrawer(store) : ''}
       `;
     },
@@ -303,7 +247,7 @@
         const curIdx = Math.min(steps.length - 1, this.learnStepIdx[mod.id] || 0);
         const isLearned = !!store.learned[mod.id];
         el.innerHTML = `
-          <h3 class="ml-topic-heading">${H.escapeHtml(this.lang === 'hi' && mod.titleHi ? mod.titleHi : mod.title)}</h3>
+          <h3 class="ml-topic-heading">${H.escapeHtml(mod.title)}</h3>
           <div class="ml-box ml-box-blue">
             <strong class="ml-box-lbl">${this.t('learn')} (${curIdx + 1} / ${steps.length})</strong>
             Follow every conceptual step and watch the simulation + derivations update simultaneously.
@@ -336,10 +280,10 @@
       }
 
       el.innerHTML = `
-        <h3 class="ml-topic-heading">${H.escapeHtml(this.lang === 'hi' && mod.titleHi ? mod.titleHi : mod.title)}</h3>
+        <h3 class="ml-topic-heading">${H.escapeHtml(mod.title)}</h3>
         <div class="ml-box ml-box-blue">
           <strong class="ml-box-lbl">${this.t('conceptIntro')}</strong>
-          ${H.escapeHtml((this.lang === 'hi' && mod.exploreHi) ? mod.exploreHi : (mod.explore || ''))}
+          ${H.escapeHtml(mod.explore || '')}
         </div>
         ${mod.realWorld ? `
           <div class="ml-box ml-box-green">
@@ -356,7 +300,7 @@
         ${mod.instruction ? `
           <div class="ml-box ml-box-orange">
             <strong class="ml-box-lbl">${this.t('howExp')}</strong>
-            ${H.escapeHtml((this.lang === 'hi' && mod.instructionHi) ? mod.instructionHi : mod.instruction)}
+            ${H.escapeHtml(mod.instruction)}
           </div>
         ` : ''}
         ${this.renderFormulaCard(mod, H)}

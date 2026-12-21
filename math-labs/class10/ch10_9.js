@@ -14,7 +14,6 @@
       {
         id: '10.9.1', num: '9.1', shortTitle: 'Height & Distance Lab',
         title: '9.1 Height & Distance Laboratory (Horizontal Ground + Line of Sight)',
-        titleHi: '9.1 ऊँचाई और दूरी प्रयोगशाला',
         explore: 'Observe how standing further away from a tower or raising eye angle θ builds a right triangle whose Opposite = Tower Height (minus observer eye height!) and Adjacent = Horizontal Distance!',
         keyTerms: 'Line of Sight, Horizontal Level, Angle of Elevation θ, Tangent Ratio.',
         instruction: 'Adjust horizontal distance d and elevation angle θ (30°, 45°, 60°) to compute exact tower height.',
