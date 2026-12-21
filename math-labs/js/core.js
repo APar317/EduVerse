@@ -182,6 +182,39 @@
         .replace(/"/g, '&quot;');
     },
 
+    svgCoordPlane(opts = {}) {
+      const { ox = 340, oy = 210, step = 30, minX = -9, maxX = 9, minY = -6, maxY = 6, showQuadrants = false } = opts;
+      let out = '';
+      for (let gx = minX; gx <= maxX; gx++) {
+        const x = ox + gx * step;
+        const isAxis = gx === 0;
+        out += `<line x1="${x}" y1="${oy - maxY * step - 12}" x2="${x}" y2="${oy - minY * step + 12}" stroke="${isAxis ? 'var(--ml-sub)' : 'var(--ml-grid-major)'}" stroke-width="${isAxis ? 2 : 0.9}" ${isAxis ? 'marker-start="url(#mlArr_sub)" marker-end="url(#mlArr_sub)"' : ''} />`;
+        if (!isAxis && gx % 2 === 0 || (Math.abs(gx) <= 5 && gx !== 0 && step >= 34)) {
+          out += `<text x="${x}" y="${oy + 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ml-muted)">${gx}</text>`;
+        }
+      }
+      for (let gy = minY; gy <= maxY; gy++) {
+        const y = oy - gy * step;
+        const isAxis = gy === 0;
+        out += `<line x1="${ox + minX * step - 12}" y1="${y}" x2="${ox + maxX * step + 12}" y2="${y}" stroke="${isAxis ? 'var(--ml-sub)' : 'var(--ml-grid-major)'}" stroke-width="${isAxis ? 2 : 0.9}" ${isAxis ? 'marker-start="url(#mlArr_sub)" marker-end="url(#mlArr_sub)"' : ''} />`;
+        if (!isAxis && (gy % 2 === 0 || step >= 34)) {
+          out += `<text x="${ox - 12}" y="${y + 4}" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--ml-muted)">${gy}</text>`;
+        }
+      }
+      out += `<text x="${ox + maxX * step + 18}" y="${oy + 4}" font-size="12" font-weight="800" fill="var(--ml-sub)">X</text>`;
+      out += `<text x="${ox + 8}" y="${oy - maxY * step - 12}" font-size="12" font-weight="800" fill="var(--ml-sub)">Y</text>`;
+      out += `<text x="${ox - 9}" y="${oy + 14}" font-size="10.5" font-weight="800" fill="var(--ml-cyan)">O</text>`;
+      if (showQuadrants) {
+        out += `
+          <text x="${ox + (maxX * step) * 0.55}" y="${oy - (maxY * step) * 0.55}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ml-blue)" fill-opacity="0.45">Quadrant I (+, +)</text>
+          <text x="${ox + (minX * step) * 0.55}" y="${oy - (maxY * step) * 0.55}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ml-purple)" fill-opacity="0.45">Quadrant II (−, +)</text>
+          <text x="${ox + (minX * step) * 0.55}" y="${oy - (minY * step) * 0.55}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ml-orange)" fill-opacity="0.45">Quadrant III (−, −)</text>
+          <text x="${ox + (maxX * step) * 0.55}" y="${oy - (minY * step) * 0.55}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ml-green)" fill-opacity="0.45">Quadrant IV (+, −)</text>
+        `;
+      }
+      return out;
+    },
+
     svgDefs(showGrid = true, gridStep = 40) {
       return `
         <defs>
@@ -419,6 +452,7 @@
       this.activeModId = modId;
       this.validationMsg = '';
       this.ensureState(this.activeChapterId, modId);
+      if (global.Class9Engine) global.Class9Engine.onModuleChange();
       if (typeof global.app !== 'undefined') {
         if (global.app.syncUrlRoute) global.app.syncUrlRoute();
         if (global.app.renderLeftSidebar) global.app.renderLeftSidebar();
@@ -549,6 +583,8 @@
       const gradeNum = ch.grade || 6;
       const partTxt = ch.part === 1 ? ' • Part I' : ch.part === 2 ? ' • Part II' : '';
       const dispNum = ch.displayNum || ch.num;
+      const bookName = gradeNum === 9 ? 'Ganita Manjari' : 'Ganita Prakash';
+      const c9Bar = (gradeNum === 9 && global.Class9Engine) ? global.Class9Engine.renderTopStrip(ch, mod) : '';
 
       this.mountEl.innerHTML = `
         <div class="ml-root" id="mlLabRoot" data-chapter="${ch.num}" data-grade="${gradeNum}">
@@ -556,7 +592,7 @@
             <div class="ml-title-group">
               <div class="ml-brand-badge" aria-hidden="true">${ch.icon || dispNum}</div>
               <div>
-                <div class="ml-ch-kicker">NCERT Class ${gradeNum} • Ganita Prakash${partTxt} • Chapter ${dispNum}</div>
+                <div class="ml-ch-kicker">NCERT Class ${gradeNum} • ${bookName}${partTxt} • Chapter ${dispNum}</div>
                 <h1 class="ml-main-title">${MathLabHelpers.escapeHtml(ch.title)}</h1>
                 <p class="ml-subtitle">${MathLabHelpers.escapeHtml(ch.subtitle)}</p>
               </div>
@@ -578,6 +614,8 @@
               </button>
             `).join('')}
           </nav>
+
+          ${c9Bar}
 
           <div class="ml-grid ${this.learnCollapsed ? 'learn-collapsed' : ''} ${this.ctrlCollapsed ? 'ctrl-collapsed' : ''}">
             <aside class="ml-panel ml-learn-col ${this.learnCollapsed ? 'collapsed' : ''}" id="mlLearnPanel">
@@ -621,8 +659,12 @@
 
     renderLearningPanel() {
       const el = this.mountEl && this.mountEl.querySelector('#mlLearnBody');
+      const ch = this.getChapter();
       const mod = this.getModule();
       if (!el || !mod) return;
+      if (ch && ch.grade === 9 && global.Class9Engine && global.Class9Engine.renderLearningPanel(el, ch, mod, MathLabHelpers)) {
+        return;
+      }
 
       el.innerHTML = `
         ${mod.isExtension ? `<span class="ml-ext-tag">Explore Further (Optional Extension)</span>` : ''}
@@ -647,30 +689,45 @@
     },
 
     renderWorkspaceOnly() {
+      const ch = this.getChapter();
       const mod = this.getModule();
       const st = this.getState();
       if (!mod || !this.mountEl) return;
 
+      const isC9Quiz = !!(ch && ch.grade === 9 && global.Class9Engine && global.Class9Engine.mode === 'quiz');
       const ro = this.mountEl.querySelector('#mlReadouts');
-      if (ro && typeof mod.getReadout === 'function') {
-        const pills = mod.getReadout(st, MathLabHelpers) || [];
-        ro.innerHTML = pills.map(p => `<span class="ml-pill ${p.cls || ''}">${MathLabHelpers.escapeHtml(p.text)}</span>`).join('');
+      if (ro) {
+        if (isC9Quiz) {
+          ro.innerHTML = `<span class="ml-pill blue">Chapter ${ch.num} Assessment</span><span class="ml-pill green">60s Timer • Foundation / Medium / Hard</span>`;
+        } else if (typeof mod.getReadout === 'function') {
+          const pills = mod.getReadout(st, MathLabHelpers) || [];
+          ro.innerHTML = pills.map(p => `<span class="ml-pill ${p.cls || ''}">${MathLabHelpers.escapeHtml(p.text)}</span>`).join('');
+        }
       }
 
       const canvas = this.mountEl.querySelector('#mlWorkspaceCanvas');
       if (canvas) {
-        if (typeof mod.renderStage === 'function') {
-          canvas.innerHTML = `<div class="ml-html-stage">${mod.renderStage(st, this, MathLabHelpers)}</div>`;
-        } else if (typeof mod.renderSVG === 'function') {
-          const inner = mod.renderSVG(st, this, MathLabHelpers);
-          canvas.innerHTML = `<svg id="mlBoardSVG" class="ml-svg-board" viewBox="0 0 ${MathLabHelpers.W} ${MathLabHelpers.H}" xmlns="http://www.w3.org/2000/svg">${MathLabHelpers.svgDefs(this.showGrid, mod.gridStep || 40)}${inner}</svg>`;
+        if (isC9Quiz) {
+          canvas.innerHTML = global.Class9Engine.renderQuizStage(ch, MathLabHelpers);
+        } else {
+          const overlay = (ch && ch.grade === 9 && global.Class9Engine) ? global.Class9Engine.renderStageOverlay(ch, mod, MathLabHelpers) : '';
+          if (typeof mod.renderStage === 'function') {
+            canvas.innerHTML = `${overlay}<div class="ml-html-stage">${mod.renderStage(st, this, MathLabHelpers)}</div>`;
+          } else if (typeof mod.renderSVG === 'function') {
+            const inner = mod.renderSVG(st, this, MathLabHelpers);
+            canvas.innerHTML = `${overlay}<svg id="mlBoardSVG" class="ml-svg-board" viewBox="0 0 ${MathLabHelpers.W} ${MathLabHelpers.H}" xmlns="http://www.w3.org/2000/svg">${MathLabHelpers.svgDefs(this.showGrid, mod.gridStep || 40)}${inner}</svg>`;
+          }
+          this.attachCanvasEvents();
         }
-        this.attachCanvasEvents();
       }
 
       const obsText = this.mountEl.querySelector('#mlObsText');
-      if (obsText && typeof mod.getObservation === 'function') {
-        obsText.textContent = mod.getObservation(st, MathLabHelpers);
+      if (obsText) {
+        if (isC9Quiz) {
+          obsText.textContent = 'Select or enter your answer before the 60-second timer ends. Read each mathematical explanation to strengthen conceptual mastery.';
+        } else if (typeof mod.getObservation === 'function') {
+          obsText.textContent = mod.getObservation(st, MathLabHelpers);
+        }
       }
 
       const fLine = this.mountEl.querySelector('#mlFormulaLine');
