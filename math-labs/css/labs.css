@@ -1173,3 +1173,85 @@ body.light-theme .ml-part-badge.part2 {
 .c9-tier-breakdown { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .c9-tb-card { background: var(--ml-card); border: 1px solid var(--ml-border-soft); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 3px; }
 .c9-tb-lbl { font-size: 0.68rem; text-transform: uppercase; color: var(--ml-sub); font-weight: 800; }
+
+/* Step-by-Step Working Panel */
+.c9-steps-panel {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.c9-steps-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.c9-steps-kicker {
+  font-size: 0.71rem;
+  font-weight: 800;
+  color: var(--ml-cyan);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.c9-steps-count {
+  font-size: 0.71rem;
+  color: var(--ml-sub);
+  margin-left: 8px;
+  font-weight: 600;
+}
+.c9-steps-btns { display: flex; gap: 6px; }
+.c9-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px;
+}
+.c9-calc-step {
+  background: var(--ml-card);
+  border: 1px solid var(--ml-border-soft);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.c9-calc-step.highlight {
+  border-color: var(--ml-cyan);
+  background: var(--ml-blue-soft);
+}
+.c9-calc-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.c9-calc-num {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--ml-blue-soft);
+  color: var(--ml-blue);
+}
+.c9-calc-title { font-size: 0.77rem; color: var(--ml-ink); flex: 1 1 auto; }
+.c9-calc-res {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--ml-green);
+}
+.c9-calc-formula {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ml-orange);
+}
+.c9-calc-sub {
+  font-size: 0.73rem;
+  color: var(--ml-sub);
+  line-height: 1.4;
+}

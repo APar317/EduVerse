@@ -39,6 +39,13 @@
             { cls: 'green', text: `a_${st.n} = ${terms[st.n - 1]}` }
           ];
         },
+        getSteps(st) {
+          const terms = apTerms(st.a, st.d, st.n);
+          return [
+            { title: 'Count Common-Difference Jumps', formula: '(n − 1) steps', sub: `From term 1 to term ${st.n} takes ${st.n - 1} jumps of d = ${st.d}`, result: `${(st.n - 1) * st.d}` },
+            { title: 'Add to First Term a', formula: 'aₙ = a + (n − 1)d', sub: `${st.a} + ${st.n - 1} × (${st.d}) = ${st.a} + ${(st.n - 1) * st.d}`, result: `a_${st.n} = ${terms[st.n - 1]}` }
+          ];
+        },
         getObservation(st) {
           const terms = apTerms(st.a, st.d, st.n);
           return `Sequence: ${terms.join(', ')}. Formula: a_${st.n} = ${st.a} + (${st.n} − 1)×(${st.d}) = ${terms[st.n - 1]}.`;

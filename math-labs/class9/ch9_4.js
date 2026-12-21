@@ -39,6 +39,15 @@
             { cls: 'green', text: `${r.a2} + ${r.twoAb} + ${r.b2} = ${r.rhs}` }
           ];
         },
+        getSteps(st) {
+          const r = verifySquareSum(st.a, st.b);
+          return [
+            { title: 'Blue Square Region (a × a)', formula: 'a²', sub: `${st.a} × ${st.a}`, result: `${r.a2}` },
+            { title: 'Two Orange Rectangle Strips', formula: '2 × (a × b)', sub: `2 × (${st.a} × ${st.b}) = ${st.a * st.b} + ${st.a * st.b}`, result: `${r.twoAb}` },
+            { title: 'Green Corner Square (b × b)', formula: 'b²', sub: `${st.b} × ${st.b}`, result: `${r.b2}` },
+            { title: 'Sum All 4 Area Tiles', formula: '(a + b)² = a² + 2ab + b²', sub: `${r.a2} + ${r.twoAb} + ${r.b2} = (${st.a + st.b})²`, result: `${r.rhs}` }
+          ];
+        },
         getObservation(st) {
           const r = verifySquareSum(st.a, st.b);
           return `Total area (${st.a}+${st.b})² = ${r.lhs} equals a² (${r.a2}) + 2ab (${r.twoAb}) + b² (${r.b2}) = ${r.rhs}. Notice the two orange ab rectangles are why (a+b)² ≠ a² + b²!`;
@@ -152,6 +161,13 @@
           return [
             { cls: 'blue', text: `a² − b² = ${st.a * st.a} − ${st.b * st.b} = ${r.rhs}` },
             { cls: 'green', text: `(a+b)(a−b) = ${st.a + st.b} × ${st.a - st.b} = ${r.lhs}` }
+          ];
+        },
+        getSteps(st) {
+          const r = verifyDiffSquares(st.a, st.b);
+          return [
+            { title: 'Subtract Corner b² from a²', formula: 'a² − b²', sub: `${st.a * st.a} − ${st.b * st.b}`, result: `${r.rhs}` },
+            { title: 'Rearranged Rectangle Dimensions', formula: '(a + b) × (a − b)', sub: `(${st.a} + ${st.b}) × (${st.a} − ${st.b}) = ${st.a + st.b} × ${st.a - st.b}`, result: `${r.lhs}` }
           ];
         },
         getObservation(st) {

@@ -148,6 +148,14 @@
             { cls: 'purple', text: `Midpoint M(${r.mx}, ${r.my})` }
           ];
         },
+        getSteps(st) {
+          const r = distAndMid(st.ax, st.ay, st.bx, st.by);
+          return [
+            { title: 'Find Horizontal & Vertical Shifts', formula: 'Δx = x₂ − x₁, Δy = y₂ − y₁', sub: `Δx = ${st.bx} − (${st.ax}) = ${r.dx},  Δy = ${st.by} − (${st.ay}) = ${r.dy}`, result: `(${r.dx}, ${r.dy})` },
+            { title: 'Apply Distance Formula (Pythagoras)', formula: 'AB = √(Δx² + Δy²)', sub: `√((${r.dx})² + (${r.dy})²) = √(${r.dx * r.dx} + ${r.dy * r.dy}) = √${r.distSq}`, result: `${r.dist} units` },
+            { title: 'Average Coordinates for Midpoint', formula: 'M = ((x₁+x₂)/2, (y₁+y₂)/2)', sub: `((${st.ax}+${st.bx})/2, (${st.ay}+${st.by})/2)`, result: `(${r.mx}, ${r.my})` }
+          ];
+        },
         getObservation(st) {
           const r = distAndMid(st.ax, st.ay, st.bx, st.by);
           return `Right triangle legs |Δx| = ${Math.abs(r.dx)} and |Δy| = ${Math.abs(r.dy)} give AB² = ${r.dx * r.dx} + ${r.dy * r.dy} = ${r.distSq}, so AB = ${r.dist}. Midpoint M averages x and y: (${r.mx}, ${r.my}).`;

@@ -222,6 +222,13 @@
             { cls: 'green', text: `Solution: (${sol.x}, ${sol.y})` }
           ];
         },
+        getSteps(st) {
+          const sol = solve2x2(1, 1, st.c1, 1, -1, st.c2);
+          return [
+            { title: 'Add Both Equations to Eliminate y', formula: '(x + y) + (x − y) = c₁ + c₂', sub: `2x = ${st.c1} + (${st.c2}) = ${st.c1 + st.c2}`, result: `x = ${sol.x}` },
+            { title: 'Substitute x to Find y', formula: 'y = c₁ − x', sub: `${st.c1} − (${sol.x})`, result: `y = ${sol.y}` }
+          ];
+        },
         getObservation(st) {
           const sol = solve2x2(1, 1, st.c1, 1, -1, st.c2);
           return `Adding equations gives 2x = ${st.c1 + st.c2} → x = ${sol.x}, y = ${sol.y}, matching the exact intersection on the graph!`;

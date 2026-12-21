@@ -104,6 +104,15 @@
             { cls: 'orange', text: `Simple (m₁+m₂)/2 = ${naive}` }
           ];
         },
+        getSteps(st) {
+          const s1 = st.n1 * st.m1, s2 = st.n2 * st.m2, tot = st.n1 + st.n2;
+          const wm = weightedMean(st.n1, st.m1, st.n2, st.m2);
+          return [
+            { title: 'Group A Total Contribution', formula: 'n₁ × m₁', sub: `${st.n1} × ${st.m1}`, result: `${s1}` },
+            { title: 'Group B Total Contribution', formula: 'n₂ × m₂', sub: `${st.n2} × ${st.m2}`, result: `${s2}` },
+            { title: 'Divide Total Sum by Total Count', formula: '(n₁m₁ + n₂m₂) ÷ (n₁ + n₂)', sub: `(${s1} + ${s2}) ÷ (${st.n1} + ${st.n2}) = ${s1 + s2} ÷ ${tot}`, result: `${wm}` }
+          ];
+        },
         getObservation(st) {
           const wm = weightedMean(st.n1, st.m1, st.n2, st.m2);
           return `Total score = ${st.n1}×${st.m1} + ${st.n2}×${st.m2} = ${st.n1 * st.m1 + st.n2 * st.m2} across ${st.n1 + st.n2} students → ${wm}. Notice it pulls closer to the larger group!`;

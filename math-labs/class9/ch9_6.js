@@ -90,6 +90,16 @@
             ? [{ cls: 'blue', text: `s = ${r.s} cm` }, { cls: 'green', text: `Area = ${r.area} cm²` }]
             : [{ cls: 'rose', text: 'Invalid Triangle Sides!' }];
         },
+        getSteps(st) {
+          const r = heronArea(st.a, st.b, st.c);
+          if (!r) return [{ title: 'Triangle Inequality Check', formula: 'a + b > c', sub: 'Two sides must sum strictly greater than the 3rd side.', result: 'Invalid' }];
+          const prod = (r.s * (r.s - st.a) * (r.s - st.b) * (r.s - st.c)).toFixed(2);
+          return [
+            { title: 'Compute Semi-Perimeter s', formula: 's = (a + b + c) / 2', sub: `(${st.a} + ${st.b} + ${st.c}) ÷ 2`, result: `${r.s} cm` },
+            { title: 'Find Side Differences', formula: '(s−a), (s−b), (s−c)', sub: `${(r.s - st.a).toFixed(1)}, ${(r.s - st.b).toFixed(1)}, ${(r.s - st.c).toFixed(1)}`, result: `Product = ${prod}` },
+            { title: 'Take Square Root for Area', formula: '√(s(s−a)(s−b)(s−c))', sub: `√${prod}`, result: `${r.area} cm²` }
+          ];
+        },
         getObservation(st) {
           const r = heronArea(st.a, st.b, st.c);
           return r
@@ -154,6 +164,14 @@
           return [
             { cls: 'green', text: `Total Area = ${m.area} m²` },
             { cls: 'orange', text: `Outer Perimeter = ${m.perim} m` }
+          ];
+        },
+        getSteps(st) {
+          const m = lShapeMetrics(st.w1, st.h1, st.w2, st.h2);
+          return [
+            { title: 'Blue Wing Area (R₁)', formula: 'w₁ × h₁', sub: `${st.w1} × ${st.h1}`, result: `${st.w1 * st.h1} m²` },
+            { title: 'Orange Wing Area (R₂)', formula: 'w₂ × h₂', sub: `${st.w2} × ${st.h2}`, result: `${st.w2 * st.h2} m²` },
+            { title: 'Total Composite Area', formula: 'R₁ + R₂', sub: `${st.w1 * st.h1} + ${st.w2 * st.h2}`, result: `${m.area} m²` }
           ];
         },
         getObservation(st) {

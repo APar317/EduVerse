@@ -46,6 +46,15 @@
             { cls: 'green', text: `P(${st.x}) = ${val}` }
           ];
         },
+        getSteps(st) {
+          const prod = st.a * st.x;
+          const val = evalLinear(st.a, st.b, st.x);
+          return [
+            { title: 'Substitute Input x', formula: 'P(x) = a·x + b', sub: `Replace x with ${st.x}: (${st.a})(${st.x}) + (${st.b})`, result: `${st.a}×${st.x} + ${st.b}` },
+            { title: 'Multiply Coefficient a by x', formula: 'a × x', sub: `${st.a} × ${st.x} = ${prod}`, result: `${prod}` },
+            { title: 'Add Constant Shift b', formula: '(a·x) + b', sub: `${prod} + (${st.b}) = ${val}`, result: `P(${st.x}) = ${val}` }
+          ];
+        },
         getObservation(st) {
           const val = evalLinear(st.a, st.b, st.x);
           return `P(${st.x}) = (${st.a})(${st.x}) + (${st.b}) = ${st.a * st.x} + (${st.b}) = ${val}. Notice when a = 0, the x-term vanishes and the polynomial becomes constant (degree 0).`;
@@ -117,6 +126,14 @@
           return [
             { cls: 'blue', text: `P(x) = ${formatPoly(st.a, st.b)}` },
             { cls: z === null ? 'rose' : 'green', text: z === null ? (st.b === 0 ? 'Every x is a zero (0 = 0)' : 'No Zero (a = 0, parallel to X-axis)') : `Zero x = ${z}` }
+          ];
+        },
+        getSteps(st) {
+          const z = zeroOfLinear(st.a, st.b);
+          if (z === null) return [{ title: 'Set P(x) = 0', formula: `${st.b} = 0`, sub: 'Coefficient a = 0 leaves a horizontal line that cannot solve ax + b = 0.', result: 'No unique zero' }];
+          return [
+            { title: 'Set Output P(x) = 0', formula: 'ax + b = 0', sub: `${st.a}x + (${st.b}) = 0`, result: `${st.a}x = ${-st.b}` },
+            { title: 'Isolate x by Dividing by a', formula: 'x = −b / a', sub: `−(${st.b}) ÷ ${st.a}`, result: `x = ${z}` }
           ];
         },
         getObservation(st) {

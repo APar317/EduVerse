@@ -629,6 +629,7 @@
             <section class="ml-stage" aria-label="Interactive Workspace">
               <div class="ml-readouts" id="mlReadouts"></div>
               <div class="ml-workspace-canvas" id="mlWorkspaceCanvas"></div>
+              <div id="c9StepsHost"></div>
               <div class="ml-observe-bar" id="mlObserveBar">
                 <span class="ml-obs-head">Notice &amp; Observation</span>
                 <div class="ml-obs-text" id="mlObsText"></div>
@@ -728,6 +729,13 @@
         } else if (typeof mod.getObservation === 'function') {
           obsText.textContent = mod.getObservation(st, MathLabHelpers);
         }
+      }
+
+      const stepsHost = this.mountEl.querySelector('#c9StepsHost');
+      if (stepsHost) {
+        stepsHost.innerHTML = (!isC9Quiz && ch && ch.grade === 9 && global.Class9Engine)
+          ? global.Class9Engine.renderStepsPanel(ch, mod, st, MathLabHelpers)
+          : '';
       }
 
       const fLine = this.mountEl.querySelector('#mlFormulaLine');

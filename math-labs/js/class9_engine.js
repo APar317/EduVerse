@@ -39,6 +39,8 @@
     learnStepIdx: {}, // modId -> step idx
     challengeFeedback: {}, // modId -> { ok, msg, showHint }
     showBadgesDrawer: false,
+    stepVisibleCount: null, // null = show all live; number = animated reveal
+    stepAnimTimer: null,
 
     // Chapter Quiz runtime state
     quiz: {
@@ -102,8 +104,104 @@
 
     onModuleChange() {
       this.stopQuizTimer();
+      this.stopStepAnim();
+      this.stepVisibleCount = null;
       if (this.mode === 'quiz') this.mode = 'explore';
       this.showBadgesDrawer = false;
+    },
+
+    stopStepAnim() {
+      if (this.stepAnimTimer) {
+        clearInterval(this.stepAnimTimer);
+        this.stepAnimTimer = null;
+      }
+    },
+
+    animateSteps() {
+      this.stopStepAnim();
+      const core = global.MathLabCore;
+      if (!core) return;
+      const mod = core.getModule();
+      const st = core.getState();
+      const steps = this.getModuleSteps(mod, st, global.MathLabHelpers);
+      if (!steps.length) return;
+      this.stepVisibleCount = 1;
+      core.renderWorkspaceOnly();
+      this.stepAnimTimer = setInterval(() => {
+        if (this.stepVisibleCount === null || this.stepVisibleCount >= steps.length) {
+          this.stopStepAnim();
+          this.stepVisibleCount = null;
+          core.renderWorkspaceOnly();
+          return;
+        }
+        this.stepVisibleCount += 1;
+        core.renderWorkspaceOnly();
+      }, 850);
+    },
+
+    showAllSteps() {
+      this.stopStepAnim();
+      this.stepVisibleCount = null;
+      if (global.MathLabCore) global.MathLabCore.renderWorkspaceOnly();
+    },
+
+    getModuleSteps(mod, st, H) {
+      if (mod && typeof mod.getSteps === 'function') {
+        const list = mod.getSteps(st, H);
+        if (Array.isArray(list) && list.length) return list;
+      }
+      const pills = (mod && typeof mod.getReadout === 'function') ? (mod.getReadout(st, H) || []) : [];
+      const obs = (mod && typeof mod.getObservation === 'function') ? mod.getObservation(st, H) : '';
+      const steps = [];
+      if (mod && mod.explore) {
+        steps.push({ title: 'Concept & Model Setup', formula: mod.keyTerms || mod.shortTitle || 'Live Simulation', sub: mod.explore, result: 'Model Active' });
+      }
+      if (pills.length) {
+        steps.push({
+          title: 'Live Computed Values',
+          formula: pills.map(p => p.text).join('  |  '),
+          sub: 'Changing any slider or dragging a handle recalculates these values immediately.',
+          result: pills[pills.length - 1].text
+        });
+      }
+      if (obs) {
+        steps.push({ title: 'Why It Works (Mathematical Rule)', formula: 'Result Check', sub: obs, result: 'Verified' });
+      }
+      return steps;
+    },
+
+    renderStepsPanel(ch, mod, st, H) {
+      const steps = this.getModuleSteps(mod, st, H);
+      if (!steps.length) return '';
+      const limit = this.stepVisibleCount === null ? steps.length : Math.min(steps.length, this.stepVisibleCount);
+      const isAnim = this.stepAnimTimer !== null;
+      return `
+        <div class="c9-steps-panel" aria-label="Step-by-Step Calculation Breakdown">
+          <div class="c9-steps-head">
+            <div>
+              <span class="c9-steps-kicker">STEP-BY-STEP WORKING &amp; WHAT HAPPENS</span>
+              <span class="c9-steps-count">${limit} of ${steps.length} steps shown</span>
+            </div>
+            <div class="c9-steps-btns">
+              <button class="ml-btn ${isAnim ? 'active' : ''}" onclick="Class9Engine.animateSteps()">▶ Animate Steps</button>
+              ${this.stepVisibleCount !== null ? `<button class="ml-btn" onclick="Class9Engine.showAllSteps()">Show All</button>` : ''}
+            </div>
+          </div>
+          <div class="c9-steps-grid">
+            ${steps.slice(0, limit).map((s, idx) => `
+              <div class="c9-calc-step ${idx === limit - 1 && isAnim ? 'highlight' : ''}">
+                <div class="c9-calc-top">
+                  <span class="c9-calc-num">Step ${idx + 1}</span>
+                  <strong class="c9-calc-title">${H.escapeHtml(s.title)}</strong>
+                  ${s.result ? `<span class="c9-calc-res">${H.escapeHtml(s.result)}</span>` : ''}
+                </div>
+                ${s.formula ? `<div class="c9-calc-formula">${H.escapeHtml(s.formula)}</div>` : ''}
+                ${s.sub ? `<div class="c9-calc-sub">${H.escapeHtml(s.sub)}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
     },
 
     setMode(nextMode) {

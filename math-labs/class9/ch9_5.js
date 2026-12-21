@@ -176,6 +176,15 @@
             { cls: 'orange', text: `Full Chord AB = ${L} cm` }
           ];
         },
+        getSteps(st) {
+          const L = chordLength(st.r, st.d);
+          const diff = Math.round((st.r * st.r - st.d * st.d) * 100) / 100;
+          return [
+            { title: 'Form Right Triangle OMB', formula: 'OM² + MB² = OB²', sub: `Distance d = ${st.d}, Hypotenuse r = ${st.r}`, result: '∠OMB = 90°' },
+            { title: 'Solve Half-Chord MB', formula: 'MB = √(r² − d²)', sub: `√(${st.r}² − ${st.d}²) = √${diff}`, result: `${(L / 2).toFixed(2)} cm` },
+            { title: 'Double for Full Bisected Chord', formula: 'AB = 2 × MB', sub: `2 × ${(L / 2).toFixed(2)}`, result: `${L} cm` }
+          ];
+        },
         getObservation(st) {
           const L = chordLength(st.r, st.d);
           return `In right ΔOMB, OB² − OM² = ${st.r}² − ${st.d}² = ${st.r * st.r - st.d * st.d} → MB = ${(L / 2).toFixed(2)} cm, so full chord AB = 2 × MB = ${L} cm.`;
