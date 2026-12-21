@@ -178,11 +178,12 @@ const app = {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
         return;
       }
+      const pg = (window.MathLabCore && MathLabCore.pageMode) ? `&page=${encodeURIComponent(MathLabCore.pageMode)}` : '';
       if (this.activeClass === 10) {
         const ch10 = this.chapterCatalogClass10.find(c => c.key === this.activeChapter);
         if (!ch10) return;
         const mod = (window.MathLabCore && MathLabCore.activeModId) ? `&mod=${encodeURIComponent(MathLabCore.activeModId)}` : '';
-        const targetHash = `#grade=10&ch=${ch10.num}${mod}`;
+        const targetHash = `#grade=10&ch=${ch10.num}${mod}${pg}`;
         if (window.location.hash !== targetHash) window.history.replaceState(null, '', targetHash);
         return;
       }
@@ -190,7 +191,7 @@ const app = {
         const ch9 = this.chapterCatalogClass9.find(c => c.key === this.activeChapter);
         if (!ch9) return;
         const mod = (window.MathLabCore && MathLabCore.activeModId) ? `&mod=${encodeURIComponent(MathLabCore.activeModId)}` : '';
-        const targetHash = `#grade=9&ch=${ch9.num}${mod}`;
+        const targetHash = `#grade=9&ch=${ch9.num}${mod}${pg}`;
         if (window.location.hash !== targetHash) window.history.replaceState(null, '', targetHash);
         return;
       }
@@ -198,7 +199,7 @@ const app = {
         const ch8 = this.chapterCatalogClass8.find(c => c.key === this.activeChapter);
         if (!ch8) return;
         const mod = (window.MathLabCore && MathLabCore.activeModId) ? `&mod=${encodeURIComponent(MathLabCore.activeModId)}` : '';
-        const targetHash = `#grade=8&ch=${ch8.num}${mod}`;
+        const targetHash = `#grade=8&ch=${ch8.num}${mod}${pg}`;
         if (window.location.hash !== targetHash) window.history.replaceState(null, '', targetHash);
         return;
       }
@@ -206,7 +207,7 @@ const app = {
         const ch7 = this.chapterCatalogClass7.find(c => c.key === this.activeChapter);
         if (!ch7) return;
         const mod = (window.MathLabCore && MathLabCore.activeModId) ? `&mod=${encodeURIComponent(MathLabCore.activeModId)}` : '';
-        const targetHash = `#grade=7&ch=${ch7.num}${mod}`;
+        const targetHash = `#grade=7&ch=${ch7.num}${mod}${pg}`;
         if (window.location.hash !== targetHash) {
           window.history.replaceState(null, '', targetHash);
         }
@@ -215,7 +216,7 @@ const app = {
       const ch = this.chapterCatalog.find(c => c.key === this.activeChapter);
       if (!ch) return;
       const mod = (ch.kind === 'lab' && window.MathLabCore && MathLabCore.activeModId) ? `&mod=${encodeURIComponent(MathLabCore.activeModId)}` : (this.activeModule ? `&mod=${encodeURIComponent(this.activeModule)}` : '');
-      const targetHash = `#ch=${ch.num}${mod}`;
+      const targetHash = `#ch=${ch.num}${mod}${ch.kind === 'lab' ? pg : ''}`;
       if (window.location.hash !== targetHash) {
         window.history.replaceState(null, '', targetHash);
       }

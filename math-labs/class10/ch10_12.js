@@ -125,6 +125,15 @@
         },
         getSteps(st) {
           const m = calcSolid(st.shape, st);
+          if (st.shape === 'cylinder') {
+            const r2 = st.r * st.r, coeff = r2 * st.h, raw = (coeff * 3.14159).toFixed(4);
+            return [
+              { title: '1. Identify Solid & Given Values', what: 'Confirm radius r (converted from diameter d/2 if needed) and perpendicular height h.', formula: `Cylinder: r = ${st.r} cm, h = ${st.h} cm`, sub: 'Circular base radius r is perpendicular to height h.', result: `r=${st.r}, h=${st.h}` },
+              { title: '2. Select & Substitute Volume Formula', what: 'Multiply circular base area πr² by height h.', formula: `V = πr²h = π × ${st.r}² × ${st.h}`, sub: 'Square applies ONLY to radius r (compute r² first!).', result: `π×${st.r}²×${st.h}` },
+              { title: '3. Square Radius & Multiply by Height', what: `Calculate ${st.r}² = ${r2}, then multiply ${r2} × ${st.h} = ${coeff}.`, formula: `V = ${coeff}π cm³ (exact)`, sub: `Exact π form prevents rounding drift before final step.`, result: `${coeff}π cm³` },
+              { title: '4. Compute Approximate Decimal Value & Surface Area', what: 'Replace π ≈ 3.14159 for volume alongside CSA and TSA.', formula: `V = ${coeff} × 3.14159 = ${raw} ≈ ${m.vol.toFixed(2)} cm³ | CSA = ${m.lsa.toFixed(2)} cm², TSA = ${m.tsa.toFixed(2)} cm²`, sub: '≈ indicates decimal approximation of irrational π.', result: `≈ ${m.vol.toFixed(2)} cm³` }
+            ];
+          }
           const steps = [];
           if (st.shape === 'cone') {
             steps.push({ title: '1. Find Slant Height l via Pythagoras', formula: `l = √(${st.r}² + ${st.h}²) = √(${st.r * st.r + st.h * st.h}) = ${m.slant.toFixed(2)} cm`, sub: 'Vertical height h, radius r, and slant l form a right triangle.', result: `${m.slant.toFixed(2)} cm` });

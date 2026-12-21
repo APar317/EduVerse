@@ -37,7 +37,7 @@
         realWorld: 'Packaging boxes, water tanks, ice-cream cones, and basketballs require exact surface-area material and volume capacity.',
         keyTerms: 'Total Surface Area (TSA), Curved/Lateral Surface Area (CSA), Volume (cm³).',
         instruction: 'Choose a solid, rotate its 3D view, and change r, h, l, b dimensions.',
-        initState() { return { kind: 'cylinder', r: 4, h: 6, l: 6, b: 4, yaw: 25, focus: 'all' }; },
+        initState() { return { kind: 'cylinder', r: 5, h: 6, l: 6, b: 4, yaw: 25, focus: 'all' }; },
         getReadout(st) {
           const m = solidMetrics(st.kind, st.r, st.h, st.l, st.b);
           return [
@@ -50,13 +50,20 @@
           const pi = '3.1416';
           const m = solidMetrics(st.kind, st.r, st.h, st.l, st.b);
           if (st.kind === 'cylinder') {
-            const base = (PI * st.r * st.r).toFixed(2);
-            const twoBase = (2 * PI * st.r * st.r).toFixed(2);
+            const r2 = st.r * st.r;
+            const coeff = r2 * st.h;
+            const exactApprox = (coeff * PI).toFixed(2);
+            const rawApprox = (coeff * 3.14159).toFixed(4);
             return [
-              { title: 'Top & Bottom Circular Lids', formula: '2 × π × r²', sub: `2 × ${pi} × ${st.r}² = 2 × ${base} (each circular lid = ${base} cm²)`, result: `${twoBase} cm²` },
-              { title: 'Curved Side Wall (Unrolls to 2πr × h)', formula: 'CSA = 2 × π × r × h', sub: `2 × ${pi} × ${st.r} × ${st.h} = circumference (${(2 * PI * st.r).toFixed(2)}) × height (${st.h})`, result: `${m.csa} cm²` },
-              { title: 'Total Surface Area (Wall + 2 Lids)', formula: 'TSA = CSA + 2πr²', sub: `${m.csa} + ${twoBase} = total outer wrapping area`, result: `${m.tsa} cm²` },
-              { title: 'Inner Volume (Stacking Base Circles)', formula: 'V = π × r² × h', sub: `Base area (${base} cm²) stacked to height ${st.h} cm`, result: `${m.vol} cm³` }
+              { title: 'Identify the Solid', what: 'Study the circular cylinder and understand its flat lids vs curved wall vs 3D capacity.', formula: 'Solid = Right Circular Cylinder', why: 'Has 2 congruent circular bases of radius r joined by a perpendicular curved wall of height h.', working: `Inspect top/bottom circular faces (r = ${st.r} cm) and vertical side axis (h = ${st.h} cm).`, result: 'Cylinder Identified' },
+              { title: 'Identify Given Values', what: 'Read the radius r and perpendicular height h directly from the active simulation controls.', formula: `r = ${st.r} cm,  h = ${st.h} cm`, why: 'Every surface area and volume calculation requires exact radius r and height h in matching units.', working: `Given Radius r = ${st.r} cm (circular base); Perpendicular Height h = ${st.h} cm.`, result: `r=${st.r}, h=${st.h}` },
+              { title: 'Identify What We Need to Find', what: 'Determine Volume (inner 3D space) alongside Curved & Total Surface Area.', formula: 'Target: Volume (cm³)', why: 'Volume measures 3D space inside in cubic centimetres (cm³) because linear inputs are in cm.', working: `Dimensions are in cm ⇒ Volume unit = cm³, Surface Area unit = cm².`, result: 'Unit: cm³' },
+              { title: 'Select the Correct Formula', what: 'Select V = πr²h by multiplying circular Base Area (πr²) by Height (h).', formula: 'V = πr²h', why: 'A cylinder keeps constant circular cross-section area πr² from bottom to top height h.', working: 'Volume = (Circular Base Area) × Height = (π × r²) × h.', result: 'V = πr²h' },
+              { title: 'Substitute Given Values', what: `Replace variable r with ${st.r} and variable h with ${st.h}.`, formula: `V = π × ${st.r}² × ${st.h}`, why: 'Exponents apply ONLY to radius r (not to π or h).', working: `Original: V = πr²h  ⇒  Substituted: V = π × ${st.r}² × ${st.h}`, result: `π × ${st.r}² × ${st.h}` },
+              { title: 'Calculate the Square of Radius', what: `Square the radius ${st.r} before multiplying by height or π.`, formula: `${st.r}² = ${st.r} × ${st.r} = ${r2}`, why: 'Order of operations (BIDMAS/PEMDAS) evaluates powers first: squared radius = base area factor in cm².', working: `V = π × ${r2} × ${st.h}`, result: `r² = ${r2} cm²` },
+              { title: 'Multiply by Height (Exact π Form)', what: `Multiply squared radius ${r2} by perpendicular height ${st.h}.`, formula: `${r2} × ${st.h} = ${coeff}`, why: 'Keeping π symbolic preserves exact precision without premature decimal rounding error.', working: `V = ${coeff}π cm³`, result: `V = ${coeff}π cm³` },
+              { title: 'Calculate Decimal Approximation', what: 'Replace π with 3.14159 and round to 2 decimal places.', formula: `V = ${coeff} × 3.14159 = ${rawApprox}`, why: 'Since π is irrational, any decimal representation gives an APPROXIMATE (≈) numerical value.', working: `Rounded to 2 d.p.: V ≈ ${exactApprox} cm³  (CSA = ${m.csa} cm², TSA = ${m.tsa} cm²)`, result: `≈ ${exactApprox} cm³` },
+              { title: 'Interpret the Final Answer', what: 'Connect the computed cubic centimetres to physical 3D capacity.', formula: `Final Volume ≈ ${m.vol} cm³`, why: `Means ${m.vol} unit cubes (1 cm × 1 cm × 1 cm) fill the interior cleanly.`, working: `Try changing radius r (notice r² scales quadratically!) or height h (scales linearly).`, result: `${m.vol} cm³` }
             ];
           }
           if (st.kind === 'cuboid') {
@@ -91,10 +98,13 @@
           if (st.kind === 'cone') return `Cone (r=${st.r}, h=${st.h}, slant l=${m.slant}): CSA = πrl = ${m.csa} cm², Volume = ⅓πr²h = ${m.vol} cm³.`;
           return `Sphere (r=${st.r}): Surface Area = 4πr² = ${m.tsa} cm², Volume = (4/3)πr³ = ${m.vol} cm³.`;
         },
-        renderSVG(st) {
+        renderSVG(st, core) {
           const cx = 340, cy = 215, sc = 18;
           const tiltRatio = 0.22 + (st.yaw / 90) * 0.25;
-          const f = st.focus || 'all';
+          const hs = core && typeof core.highlightStep === 'number' ? core.highlightStep : -1;
+          const f = hs >= 0 && st.kind === 'cylinder'
+            ? (hs === 0 || hs === 3 || hs === 5 ? 'base' : (hs === 1 ? 'all' : 'vol'))
+            : (st.focus || 'all');
           const m = solidMetrics(st.kind, st.r, st.h, st.l, st.b);
           if (st.kind === 'cylinder') {
             const rx = st.r * sc, ry = Math.max(10, rx * tiltRatio), hh = st.h * sc;

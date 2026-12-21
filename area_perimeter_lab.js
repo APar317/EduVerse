@@ -33,6 +33,14 @@ const mathLab = {
     tri_peri_c: 5
   },
 
+  // Two-Page Architecture State
+  pageMode: 'prep', // 'prep' (Page 1 Concept Prep) | 'sim' (Page 2 Simulation Workspace)
+  simMode: 'explore', // 'explore' | 'guided' | 'challenge'
+  guideOpen: false,
+  stepNavMode: 'all', // 'all' | 'single'
+  stepNavIndex: 0,
+  challengeFeedback: null,
+
   // Animation states
   BASE_ANIM_DURATION: 1800,
   animSpeedValue: 1, // 0 = Slow (0.45x), 1 = Normal (1.0x), 2 = Fast (2.5x)
@@ -44,15 +52,231 @@ const mathLab = {
     this.canvas = document.getElementById('labCanvas');
     if (this.canvas) {
       this.ctx = this.canvas.getContext('2d');
-      // Responsive canvas size adjustment
       this.adjustCanvasSize();
       window.addEventListener('resize', () => {
         this.adjustCanvasSize();
         this.drawCanvas(1);
       });
     }
+    try {
+      const sp = new URLSearchParams(window.location.search || '');
+      const hp = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+      const p = sp.get('page') || hp.get('page');
+      this.pageMode = (p === 'sim') ? 'sim' : 'prep';
+    } catch (_) {}
     this.setAnimationSpeed(this.animSpeedValue, false);
     this.renderFormulasAndInputs();
+    this.calculate();
+    this.applyPageMode();
+  },
+
+  startSimulation() {
+    this.pageMode = 'sim';
+    this.guideOpen = false;
+    this.applyPageMode();
+    this.adjustCanvasSize();
+    this.calculate();
+  },
+
+  openPrepPage() {
+    this.pageMode = 'prep';
+    this.guideOpen = false;
+    this.applyPageMode();
+  },
+
+  setSimMode(mode) {
+    this.simMode = mode;
+    if (mode === 'guided') {
+      this.stepNavMode = 'single';
+      this.stepNavIndex = 0;
+    } else if (mode === 'explore') {
+      this.stepNavMode = 'all';
+    }
+    this.challengeFeedback = null;
+    this.applyPageMode();
+    this.calculate();
+  },
+
+  toggleGuide() {
+    this.guideOpen = !this.guideOpen;
+    this.renderGuideDrawer();
+  },
+
+  applyPageMode() {
+    const prep = document.getElementById('ch6PrepView');
+    const sim = document.getElementById('ch6SimView');
+    const pill = document.getElementById('ch6PagePill');
+    const backBtn = document.getElementById('ch6BackPrepBtn');
+    const modeStrip = document.getElementById('ch6ModeStrip');
+    const guideBtn = document.getElementById('ch6GuideBtn');
+    const isSim = this.pageMode === 'sim';
+
+    if (prep) {
+      prep.classList.toggle('hidden', isSim);
+      if (!isSim) this.renderPrepPage();
+    }
+    if (sim) sim.classList.toggle('hidden', !isSim);
+    if (pill) {
+      pill.textContent = isSim ? '🔬 Page 2 of 2: Interactive Simulation & Live Math' : '📖 Page 1 of 2: Learn Concept Before Simulation';
+      pill.classList.toggle('sim', isSim);
+    }
+    if (backBtn) backBtn.classList.toggle('hidden', !isSim);
+    if (modeStrip) modeStrip.classList.toggle('hidden', !isSim);
+    if (guideBtn) guideBtn.classList.toggle('hidden', !isSim);
+
+    ['Explore', 'Guided', 'Challenge'].forEach(lbl => {
+      const b = document.getElementById(`ch6Mode${lbl}`);
+      if (b) b.classList.toggle('active', this.simMode === lbl.toLowerCase());
+    });
+
+    this.renderGuideDrawer();
+    this.renderChallengeCard();
+  },
+
+  renderGuideDrawer() {
+    const host = document.getElementById('ch6GuideHost');
+    const btn = document.getElementById('ch6GuideBtn');
+    if (!host) return;
+    if (btn) btn.classList.toggle('active', this.guideOpen);
+    if (!this.guideOpen || this.pageMode !== 'sim') {
+      host.innerHTML = '';
+      return;
+    }
+    const isArea = this.activeMode === 'area';
+    host.innerHTML = `
+      <div class="ml-guide-drawer" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong>📚 Chapter 6 Quick Reference Guide (State Preserved)</strong>
+          <div style="display:flex;gap:8px;">
+            <button class="ml-btn" onclick="mathLab.openPrepPage()">📖 Full Concept Page 1</button>
+            <button class="ml-btn primary" onclick="mathLab.toggleGuide()">✕ Close</button>
+          </div>
+        </div>
+        <div class="ml-guide-grid">
+          <div class="ml-box ml-box-blue"><strong class="ml-box-lbl">Formulas (${isArea ? 'Area cm²' : 'Perimeter cm'})</strong>Rectangle: ${isArea ? 'l × b' : '2(l + b)'} • Square: ${isArea ? 's²' : '4s'} • Triangle: ${isArea ? '½ × b × h' : 'a + b + c'}</div>
+          <div class="ml-box ml-box-orange"><strong class="ml-box-lbl">Avoid Mistake</strong>${isArea ? 'Area counts 1×1 inside tiles (cm²). Never multiply slant edge as perpendicular height!' : 'Perimeter walks outer edges (cm). Sum of any 2 triangle sides must exceed the 3rd side!'}</div>
+        </div>
+      </div>
+    `;
+  },
+
+  renderChallengeCard() {
+    const host = document.getElementById('ch6ChallengeHost');
+    if (!host) return;
+    if (this.pageMode !== 'sim' || this.simMode !== 'challenge') {
+      host.innerHTML = '';
+      return;
+    }
+    const isArea = this.activeMode === 'area';
+    const prompt = isArea
+      ? 'Set Rectangle dimensions to Length = 9 cm and Breadth = 4 cm, or compute its Area in cm²:'
+      : 'Find Perimeter (cm) of a Square with Side = 7 cm:';
+    const expected = isArea ? 36 : 28;
+    const fb = this.challengeFeedback;
+    host.innerHTML = `
+      <div class="c9-challenge-banner" style="margin-bottom:12px;">
+        <div class="c9-ch-top"><span class="c9-ch-tag">🎯 Chapter 6 Challenge</span></div>
+        <p class="c9-ch-prompt">${prompt}</p>
+        <div class="c9-ch-actions">
+          <input class="ml-input c9-ch-input" id="ch6ChInput" type="number" step="any" placeholder="Enter value...">
+          <button class="ml-btn primary" onclick="mathLab.verifyCh6Challenge(${expected})">Verify Answer</button>
+        </div>
+        ${fb ? `<div class="c9-ch-fb ${fb.ok ? 'ok' : 'err'}">${fb.msg}</div>` : ''}
+      </div>
+    `;
+  },
+
+  verifyCh6Challenge(expected) {
+    const inp = document.getElementById('ch6ChInput');
+    const val = inp ? parseFloat(inp.value) : NaN;
+    if (Number.isNaN(val)) {
+      this.challengeFeedback = { ok: false, msg: 'Enter a numeric value before verifying.' };
+    } else if (val === expected) {
+      this.challengeFeedback = { ok: true, msg: `Exact! ${expected} ${this.activeMode === 'area' ? 'cm²' : 'cm'} matches the formula cleanly!` };
+    } else {
+      this.challengeFeedback = { ok: false, msg: `Not quite — check ${this.activeMode === 'area' ? 'Length × Breadth = 9 × 4 (units cm²)' : '4 × Side = 4 × 7 (units cm)'}!` };
+    }
+    this.renderChallengeCard();
+  },
+
+  renderPrepPage() {
+    const el = document.getElementById('ch6PrepView');
+    if (!el) return;
+    el.innerHTML = `
+      <div class="ml-prep-shell">
+        <div class="ml-prep-hero">
+          <div style="flex:1;min-width:240px;">
+            <span class="ml-prep-kicker">PAGE 1 OF 2 • LEARN BEFORE SIMULATION &bull; CLASS 6 CH 6</span>
+            <h2>Perimeter and Area Virtual Mathematics Laboratory</h2>
+            <p class="ml-prep-text">Master the fundamental difference between <strong>1D Perimeter (outer boundary length in cm)</strong> and <strong>2D Area (enclosed square tiles in cm²)</strong> before launching live animations.</p>
+          </div>
+          <button class="ml-start-sim-btn" id="ch6StartSimBtn" onclick="mathLab.startSimulation()">🚀 START SIMULATION ▶</button>
+        </div>
+        <div class="ml-prep-grid">
+          <article class="ml-prep-card">
+            <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">A–B</span><h3>Introduction &amp; Learning Objectives</h3></div>
+            <ul class="ml-prep-list">
+              <li>Understand Perimeter as the total boundary distance walked around a closed polygon (linear unit: cm).</li>
+              <li>Understand Area as the number of 1 cm × 1 cm unit squares fitting inside a closed figure (square unit: cm²).</li>
+              <li>Apply Rectangle, Square, and Triangle formulas cleanly and verify the Triangle Inequality Theorem.</li>
+            </ul>
+          </article>
+          <article class="ml-prep-card">
+            <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">C–D</span><h3>Concept &amp; Required Inputs</h3></div>
+            <p class="ml-prep-text">You will choose <strong>Mode</strong> (Area or Perimeter), pick a <strong>Shape</strong> (Rectangle, Square, Triangle), and enter exact positive lengths (1 to 10,000,000 cm).</p>
+            <div class="ml-box ml-box-purple"><strong class="ml-box-lbl">Default Sample Dimensions</strong>Rectangle l = 6 cm, b = 3 cm &bull; Square s = 4 cm &bull; Triangle b = 8 cm, h = 5 cm (or sides 3, 4, 5 cm).</div>
+          </article>
+          <article class="ml-prep-card full">
+            <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">E</span><h3>Formulas &amp; Mathematical Rules</h3></div>
+            <div class="ml-worked-steps">
+              <div class="ml-worked-item"><span class="ml-worked-lbl">Rectangle</span><div class="ml-worked-math">Area = l × b (cm²) &bull; Perimeter = 2(l + b) (cm)</div></div>
+              <div class="ml-worked-item"><span class="ml-worked-lbl">Square</span><div class="ml-worked-math">Area = s × s = s² (cm²) &bull; Perimeter = 4 × s (cm)</div></div>
+              <div class="ml-worked-item"><span class="ml-worked-lbl">Triangle</span><div class="ml-worked-math">Area = ½ × Base × Height (cm²) &bull; Perimeter = a + b + c (requires a + b &gt; c!)</div></div>
+            </div>
+          </article>
+          <article class="ml-prep-card">
+            <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">F</span><h3>Experiment Procedure</h3></div>
+            <ol class="ml-prep-list">
+              <li>Click <strong>START SIMULATION</strong> below to enter Page 2.</li>
+              <li>Select <strong>Explore Area</strong> or <strong>Explore Perimeter</strong>, then select Rectangle, Square, or Triangle.</li>
+              <li>Enter your dimensions and adjust the <strong>Animation Speed</strong> slider (Slow / Normal / Fast).</li>
+              <li>Trace each live 5-part calculation step from formula selection through unit interpretation.</li>
+            </ol>
+          </article>
+          <article class="ml-prep-card">
+            <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">G–H</span><h3>Worked Example &amp; Common Mistakes</h3></div>
+            <div class="ml-box ml-box-green"><strong class="ml-box-lbl">Worked Example (Rectangle l=6 cm, b=3 cm)</strong>Area = 6 × 3 = 18 cm² (18 unit squares) &bull; Perimeter = 2 × (6 + 3) = 2 × 9 = 18 cm boundary.</div>
+            <div class="ml-box ml-box-orange"><strong class="ml-box-lbl">⚠️ Avoid Mistake</strong>Never write Perimeter in cm² or Area in cm; for Triangles, use perpendicular height h, NOT a slant side!</div>
+          </article>
+        </div>
+        <div class="ml-prep-cta-foot">
+          <strong>Ready to build shapes, watch animated unit-tile grids, and derive answers live?</strong>
+          <button class="ml-start-sim-btn" onclick="mathLab.startSimulation()">🚀 START SIMULATION (PAGE 2) ▶</button>
+        </div>
+      </div>
+    `;
+  },
+
+  prevStepNav() {
+    this.stepNavMode = 'single';
+    this.stepNavIndex = Math.max(0, this.stepNavIndex - 1);
+    this.calculate();
+  },
+
+  nextStepNav() {
+    this.stepNavMode = 'single';
+    this.stepNavIndex = Math.min(4, this.stepNavIndex + 1);
+    this.calculate();
+  },
+
+  showAllStepNav() {
+    this.stepNavMode = 'all';
+    this.calculate();
+  },
+
+  restartStepNav() {
+    this.stepNavMode = 'single';
+    this.stepNavIndex = 0;
     this.calculate();
   },
 
@@ -440,13 +664,30 @@ const mathLab = {
       }
     };
     const info = guides[`${isArea ? 'area' : 'perimeter'}:${shape}`] || guides['area:rectangle'];
+    const total = steps.length;
+    const isSingle = this.stepNavMode === 'single';
+    const curIdx = Math.min(total - 1, Math.max(0, this.stepNavIndex));
+    const shownIndices = isSingle ? [curIdx] : steps.map((_, i) => i);
 
-    container.innerHTML = steps.map((s, idx) => `
-      <div class="calc-step-card" id="stepCard_${idx}">
+    container.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <span style="font-size:0.75rem;font-weight:800;color:#38bdf8;">${isSingle ? `Step ${curIdx + 1} of ${total}` : `All ${total} Live Steps`}</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="ml-btn" onclick="mathLab.prevStepNav()" ${isSingle && curIdx === 0 ? 'disabled' : ''}>◀ Prev Step</button>
+          <button class="ml-btn primary" onclick="mathLab.nextStepNav()" ${isSingle && curIdx >= total - 1 ? 'disabled' : ''}>Next Step ▶</button>
+          ${isSingle ? `<button class="ml-btn" onclick="mathLab.showAllStepNav()">Show All (${total})</button>` : ''}
+          <button class="ml-btn" onclick="mathLab.restartStepNav()">↺ Restart</button>
+        </div>
+      </div>
+    ` + shownIndices.map(idx => {
+      const s = steps[idx];
+      return `
+      <div class="calc-step-card step-revealed" id="stepCard_${idx}">
         <span class="step-badge">${s.label}</span>
         <div class="step-math">${s.math}</div>
+        <div style="font-size:0.75rem;color:var(--text-sub,#94a3b8);margin-top:3px;">Why: ${idx === 1 || idx === 2 ? info.why : 'Follows exact order of operations preserving correct units.'}</div>
       </div>
-    `).join('') + `
+    `; }).join('') + `
       <div class="final-answer-card">
         <span class="final-label">FINAL RESULT:</span>
         <span class="final-value">${finalAnswer}</span>

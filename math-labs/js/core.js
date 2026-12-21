@@ -410,6 +410,10 @@
     showGrid: true,
     learnCollapsed: false,
     ctrlCollapsed: false,
+    pageMode: 'prep', // 'prep' (Page 1 Learn Before Simulation) | 'sim' (Page 2 Simulation Workspace)
+    simMode: 'explore', // 'explore' | 'guided' | 'challenge' (for Classes 6-8; Class 9/10 delegate to their Engines)
+    guideOpen: false,
+    challengeFeedback: {},
     validationMsg: '',
     animRaf: null,
     animTimer: null,
@@ -433,8 +437,25 @@
       this.activeChapterId = String(chId);
       this.onBackCallback = opts.onBack || null;
       this.validationMsg = '';
+      this.guideOpen = false;
+      this.stepIndex = 0;
       const ch = this.chapters[this.activeChapterId];
       if (!this.mountEl || !ch) return false;
+
+      // Read page mode from opts or URL query/hash (?page=sim or #...&page=sim)
+      let reqPage = opts.page || null;
+      if (!reqPage && typeof global.location !== 'undefined') {
+        try {
+          const sp = new URLSearchParams(global.location.search || '');
+          const hp = new URLSearchParams((global.location.hash || '').replace(/^#/, ''));
+          reqPage = sp.get('page') || hp.get('page');
+        } catch (_) {}
+      }
+      this.pageMode = (reqPage === 'sim' || reqPage === 'quiz') ? 'sim' : 'prep';
+      if (reqPage === 'quiz') {
+        if (ch.grade === 9 && global.Class9Engine) global.Class9Engine.mode = 'quiz';
+        if (ch.grade === 10 && global.Class10Engine) global.Class10Engine.mode = 'quiz';
+      }
 
       const mods = ch.modules || [];
       const found = initialModId ? mods.find(m => m.id === initialModId) : null;
@@ -442,6 +463,72 @@
       this.ensureState(this.activeChapterId, this.activeModId);
       this.renderShell();
       return true;
+    },
+
+    startSimulation() {
+      this.cancelTimers();
+      this.pageMode = 'sim';
+      this.guideOpen = false;
+      this.syncPageUrl();
+      this.renderShell();
+      if (this.mountEl && typeof this.mountEl.scrollIntoView === 'function') {
+        try { this.mountEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+      }
+    },
+
+    openPrepPage() {
+      this.cancelTimers();
+      this.pageMode = 'prep';
+      this.guideOpen = false;
+      this.syncPageUrl();
+      this.renderShell();
+    },
+
+    toggleGuide() {
+      this.guideOpen = !this.guideOpen;
+      const dr = this.mountEl && this.mountEl.querySelector('#mlGuideDrawerHost');
+      const btn = this.mountEl && this.mountEl.querySelector('#mlGuideToggleBtn');
+      if (dr) {
+        dr.innerHTML = this.guideOpen ? this.renderGuideDrawer(this.getChapter(), this.getModule(), this.getState(), MathLabHelpers) : '';
+      }
+      if (btn) {
+        btn.classList.toggle('active', this.guideOpen);
+        btn.setAttribute('aria-expanded', this.guideOpen ? 'true' : 'false');
+      }
+    },
+
+    syncPageUrl() {
+      if (typeof global.app !== 'undefined' && typeof global.app.syncUrlRoute === 'function') {
+        global.app.syncUrlRoute();
+        return;
+      }
+      if (typeof global.history !== 'undefined' && typeof global.location !== 'undefined') {
+        try {
+          const u = new URL(global.location.href);
+          u.searchParams.set('page', this.pageMode);
+          if (this.activeModId) u.searchParams.set('mod', this.activeModId);
+          global.history.replaceState(null, '', u.pathname + u.search + u.hash);
+        } catch (_) {}
+      }
+    },
+
+    setSimMode(mode) {
+      this.cancelTimers();
+      this.simMode = mode;
+      if (mode === 'guided') {
+        this.stepMode = 'single';
+        this.stepIndex = 0;
+      } else if (mode === 'explore') {
+        this.stepMode = 'all';
+      }
+      this.renderShell();
+    },
+
+    restartSteps() {
+      this.cancelTimers();
+      this.stepMode = 'single';
+      this.stepIndex = 0;
+      this.renderWorkspaceOnly();
     },
 
     unmount() {
@@ -535,6 +622,7 @@
         if (global.app.syncUrlRoute) global.app.syncUrlRoute();
         if (global.app.renderLeftSidebar) global.app.renderLeftSidebar();
       }
+      this.syncPageUrl();
       this.renderShell();
     },
 
@@ -627,6 +715,433 @@
         clearInterval(this.stepTimer);
         this.stepTimer = null;
       }
+    },
+
+    detectConceptDomain(ch, mod) {
+      const text = `${(ch && ch.title) || ''} ${(mod && (mod.title || mod.shortTitle)) || ''} ${(mod && mod.keyTerms) || ''}`.toLowerCase();
+      if (/volume|surface area|cuboid|cylinder|cone|sphere|hemisphere|frustum|3d|nets?/.test(text)) return 'mensuration3d';
+      if (/trig|sin|cos|tan|elevation|depression|height/.test(text) && (ch && (ch.num === 8 || ch.num === 9) && ch.grade === 10)) return 'trig';
+      if (/mean|median|mode|ogive|histogram|frequency|data|bar graph|pictograph|outlier|weighted/.test(text)) return 'statistics';
+      if (/probab|coin|dice|card|sample space|complementary event|spinner|chance/.test(text)) return 'probability';
+      if (/coord|quadrant|cartesian|distance formula|section formula|midpoint|ordered pair/.test(text)) return 'coordinate';
+      if (/polynomial|quadratic|discriminant|linear equation|algebra|expression|identity|progression|arithmetic prop|factori|substitution|elimination|variable|unknown/.test(text)) return 'algebra';
+      if (/triangle|circle|tangent|secant|sector|segment|bpt|thales|pythagoras|theorem|congruen|similar|angle|parallel|transversal|quadrilateral|symmetr|reflect|construct|compass|bisector/.test(text)) {
+        return /sector|segment|perimeter|area|heron|mensuration/.test(text) ? 'mensuration2d' : 'geometry';
+      }
+      if (/perimeter|area|heron|tile|fencing/.test(text)) return 'mensuration2d';
+      return 'numbers';
+    },
+
+    getDomainMeta(domain, ch, mod, st, H) {
+      const guide = CHAPTER_TEACHING_GUIDE[String(ch.num === ch.displayNum && ch.grade === 6 ? ch.num : `${ch.grade}-${ch.num}`)] || CHAPTER_TEACHING_GUIDE[this.activeChapterId] || {};
+      const map = {
+        algebra: {
+          label: 'Algebraic Reasoning',
+          objectives: [
+            `Model "${mod.shortTitle || mod.title}" symbolically with variables and operations.`,
+            'Apply balanced algebraic transformations (preserve equality on both sides).',
+            'Substitute values step-by-step and verify solutions against the original equation or graph.'
+          ],
+          procedure: [
+            'Inspect the initial expression, coefficients, or equations in Required Information.',
+            'Click START SIMULATION to enter the spacious interactive workspace.',
+            'Adjust coefficients, sliders, or solution methods and watch algebraic steps update live.',
+            'Navigate steps with Prev Step / Next Step to verify each operation and mathematical reason.',
+            'Switch to Challenge mode to solve a targeted problem independently before checking.'
+          ],
+          ruleWhy: guide.why || 'Every valid algebraic transformation applies inverse operations symmetrically so the solution set remains unchanged.',
+          stepTag: 'Algebraic Operation'
+        },
+        geometry: {
+          label: 'Geometric Construction & Theorems',
+          objectives: [
+            `Identify key geometric elements (points, lines, angles, radii, or triangles) in ${mod.shortTitle || mod.title}.`,
+            'Apply defining geometric theorems and congruence/similarity criteria accurately.',
+            'Distinguish invariants (what stays equal) from properties that vary under dragging or scaling.'
+          ],
+          procedure: [
+            'Study the given theorem/property and notation listed below before starting.',
+            'Click START SIMULATION to open the full-width geometric canvas.',
+            'Drag vertices, rotate arms, or toggle theorems while keeping labels visible.',
+            'Step through Given → Theorem/Rule → Logical Deduction → Conclusion below the diagram.',
+            'Test edge cases in Challenge mode to verify theorem boundaries.'
+          ],
+          ruleWhy: guide.why || 'Geometric theorems hold strictly from shared angles, radii, parallel distances, or congruence criteria.',
+          stepTag: 'Theorem / Deduction'
+        },
+        coordinate: {
+          label: 'Coordinate Geometry',
+          objectives: [
+            'Locate ordered pairs (x, y) accurately relative to the horizontal X-axis and vertical Y-axis.',
+            'Compute horizontal (Δx) and vertical (Δy) separations and apply Pythagoras / Section ratios.',
+            'Connect algebraic coordinate expressions directly to positions on the Cartesian plane.'
+          ],
+          procedure: [
+            'Review the coordinate formulas and sign rules per quadrant.',
+            'Click START SIMULATION to launch the interactive Cartesian grid.',
+            'Drag points P, A, or B on the plane or adjust ratio/coordinate sliders.',
+            'Track the live Δx, Δy, squaring, and root/division steps below the grid.',
+            'Verify solved coordinates using the Challenge check.'
+          ],
+          ruleWhy: guide.why || 'Every line segment on a Cartesian plane forms a right triangle with legs |x₂ − x₁| and |y₂ − y₁|.',
+          stepTag: 'Coordinate Calculation'
+        },
+        trig: {
+          label: 'Trigonometry & Heights',
+          objectives: [
+            'Identify Opposite, Adjacent, and Hypotenuse relative to the active acute reference angle θ.',
+            'Select the appropriate trigonometric ratio (sin, cos, tan) from known and unknown sides.',
+            'Solve triangles cleanly using exact standard values or Pythagorean identities.'
+          ],
+          procedure: [
+            'Confirm which angle is reference θ and identify Opposite vs Adjacent legs.',
+            'Click START SIMULATION to manipulate angle θ or triangle dimensions.',
+            'Notice how scaling side lengths leaves trigonometric ratios completely invariant.',
+            'Follow step-by-step substitution and proof justifications below the right triangle.',
+            'Complete a Challenge calculation without peeking at hints first.'
+          ],
+          ruleWhy: guide.why || 'All similar right triangles with acute angle θ share identical side-length ratios independent of triangle size.',
+          stepTag: 'Trigonometric Step'
+        },
+        statistics: {
+          label: 'Statistics & Data Analysis',
+          objectives: [
+            'Organise raw or grouped observations cleanly into class intervals, class marks xᵢ, and frequencies fᵢ.',
+            'Select the right formula for Mean, Grouped Median, Mode, or Cumulative Frequency Ogive.',
+            'Interpret central tendency and compare sensitivity to outliers.'
+          ],
+          procedure: [
+            'Inspect class intervals, total observations N, and formula symbols below.',
+            'Click START SIMULATION to open the interactive frequency distribution and chart.',
+            'Adjust bar frequencies, assumed mean a, or outlier values and watch graphs shift.',
+            'Follow highlighted columns and cumulative sums step by step below the chart.',
+            'Verify your conceptual intuition with a Challenge exercise.'
+          ],
+          ruleWhy: guide.why || 'Grouping simplifies large datasets via midpoint representatives xᵢ, while cumulative totals N/2 pinpoint the exact middle rank.',
+          stepTag: 'Statistical Computation'
+        },
+        probability: {
+          label: 'Probability & Random Trials',
+          objectives: [
+            'Enumerate all equally likely outcomes in Sample Space S (never collapsing distinct ordered outcomes).',
+            'Compute theoretical probability P(E) = n(E)/n(S) and complementary events P(not E) = 1 − P(E).',
+            'Compare short-run random scatter against long-run empirical convergence toward P(E).'
+          ],
+          procedure: [
+            'Review the sample space size n(S) and favourable count n(E) definitions.',
+            'Click START SIMULATION to interact with coins, dice, cards, or urn trials.',
+            'Enter predictions BEFORE running random batches (+10 / +50 / +500 trials).',
+            'Inspect theoretical vs empirical probabilities step by step below the stage.',
+            'Verify probability bounds 0 ≤ P(E) ≤ 1 in Challenge mode.'
+          ],
+          ruleWhy: guide.why || 'Theoretical probability fixes the ideal proportion n(E)/n(S), toward which genuine random experiments stabilize as trial counts increase.',
+          stepTag: 'Probability Analysis'
+        },
+        mensuration3d: {
+          label: '3D Mensuration & Space',
+          objectives: [
+            'Distinguish Curved/Lateral Surface Area (cm² walls), Total Surface Area (cm² with lids), and Volume (cm³ inner space).',
+            'Substitute dimensions carefully (converting diameter d to radius r = d/2 before squaring).',
+            'Execute powers, products, and π approximations cleanly in exact vs rounded decimal steps.'
+          ],
+          procedure: [
+            'Identify the solid, its radius/length/height symbols, and target unit (cm² vs cm³).',
+            'Click START SIMULATION to manipulate the 3D solid and viewing angle.',
+            'Step through Solid → Given → Formula → Substitution → Squaring → Multiply → Approx → Answer.',
+            'Change radius or height to watch every intermediate step recalculate synchronously.',
+            'Test volume/surface distinctions in Challenge mode.'
+          ],
+          ruleWhy: guide.why || 'Uniform 3D solids stack 2D base area through perpendicular height (V = Base × h), while outer wrapping unrolls into flat 2D nets.',
+          stepTag: '3D Mensuration Step'
+        },
+        mensuration2d: {
+          label: '2D Perimeter & Area',
+          objectives: [
+            'Distinguish 1D linear outer boundary Perimeter (cm) from 2D interior covered Area (cm²).',
+            'Select appropriate sector, segment, triangle, or composite formulas and subtract internal cuts.',
+            'Track exact vs decimal π approximations consistently.'
+          ],
+          procedure: [
+            'Inspect shape dimensions, angles, and units in Required Information.',
+            'Click START SIMULATION to resize boundaries, angles, or composite sections.',
+            'Watch square-unit tiles and boundary arcs update live alongside step derivations.',
+            'Verify each intermediate substitution step before interpreting final area/perimeter.',
+            'Solve the independent Challenge task.'
+          ],
+          ruleWhy: guide.why || 'Perimeter sums outer boundary lengths (linear cm), while Area counts 1×1 square units enclosed inside the region (cm²).',
+          stepTag: 'Area / Boundary Step'
+        },
+        numbers: {
+          label: 'Number Theory & Arithmetic',
+          objectives: [
+            'Represent integers, fractions, decimals, primes, or exponents on visual models.',
+            'Apply place-value, prime factorisation, or inverse arithmetic rules accurately.',
+            'Explain why operations behave identically across concrete and algebraic cases.'
+          ],
+          procedure: [
+            'Review the initial numbers, definitions, and worked example below.',
+            'Click START SIMULATION to interact with number lines, factor trees, or fraction bars.',
+            'Adjust inputs and observe every calculation step update live.',
+            'Use Prev / Next Step to verify each intermediate value and conceptual reason.',
+            'Test your mastery with the Challenge task.'
+          ],
+          ruleWhy: guide.why || 'Arithmetic laws (place value, unique prime factors, common denominators) guarantee predictable results for every number.',
+          stepTag: 'Number Operation'
+        }
+      };
+      const meta = map[domain] || map.numbers;
+      meta.mistake = mod.mistake || guide.mistake || 'Always double-check units, signs, and variable definitions before substituting values.';
+      return meta;
+    },
+
+    enrichStepForConcept(s, idx, total, domain, meta, mod, st, H) {
+      const fTxt = String(s.formula || '');
+      const subTxt = String(s.sub || '');
+      const resTxt = String(s.result || '');
+      const hasPi = /π|≈|3\.14/.test(fTxt + ' ' + subTxt + ' ' + resTxt);
+      const isApprox = /≈/.test(fTxt + ' ' + subTxt + ' ' + resTxt);
+      return {
+        num: idx + 1,
+        total,
+        title: s.title || `Step ${idx + 1}`,
+        what: s.what || `Perform mathematical operation: ${s.title || 'Compute step value'}.`,
+        formula: fTxt || (mod.formulas && mod.formulas[0] && mod.formulas[0].eq) || mod.keyTerms || meta.stepTag,
+        why: s.why || (idx === 0 ? 'Clearly identifying inputs and geometric/algebraic properties prevents wrong formula selection.' : meta.ruleWhy),
+        working: s.working || subTxt || 'Apply the stated mathematical rule to the current simulation values.',
+        result: resTxt || 'Step Verified',
+        meaning: s.meaning || (idx === total - 1
+          ? (typeof mod.getObservation === 'function' ? mod.getObservation(st, H) : 'This final answer completes the current mathematical derivation.')
+          : `Feeds directly into Step ${idx + 2} of ${total}.`),
+        isApprox: isApprox || (hasPi && /\d+\.\d{2}/.test(resTxt) && !/π/.test(resTxt))
+      };
+    },
+
+    renderGuideDrawer(ch, mod, st, H) {
+      if (!ch || !mod) return '';
+      const domain = this.detectConceptDomain(ch, mod);
+      const meta = this.getDomainMeta(domain, ch, mod, st, H);
+      const formulas = (Array.isArray(mod.formulas) && mod.formulas.length)
+        ? mod.formulas
+        : [{ eq: (typeof mod.getFormula === 'function' ? mod.getFormula(st, H) : '') || mod.keyTerms || mod.shortTitle, vars: mod.keyTerms || '', condition: meta.ruleWhy }];
+      return `
+        <div class="ml-guide-drawer" role="region" aria-label="Compact Simulation Guide">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--ml-border-soft);padding-bottom:8px;">
+            <div>
+              <span class="ml-prep-kicker">📚 QUICK LAB GUIDE (NON-DESTRUCTIVE • STATE PRESERVED)</span>
+              <strong style="display:block;font-size:0.95rem;color:var(--ml-ink);margin-top:2px;">${H.escapeHtml(mod.title)}</strong>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="ml-btn" onclick="MathLabCore.openPrepPage()">📖 Full Concept Page 1</button>
+              <button class="ml-btn primary" onclick="MathLabCore.toggleGuide()">✕ Close Guide</button>
+            </div>
+          </div>
+          <div class="ml-guide-grid">
+            <div class="ml-box ml-box-blue">
+              <strong class="ml-box-lbl">Procedure Summary</strong>
+              <ol style="margin:4px 0 0;padding-left:16px;font-size:0.77rem;">
+                ${meta.procedure.slice(0, 4).map(p => `<li>${H.escapeHtml(p)}</li>`).join('')}
+              </ol>
+            </div>
+            <div class="ml-box ml-box-purple">
+              <strong class="ml-box-lbl">Formula Reference</strong>
+              ${formulas.slice(0, 2).map(f => `<div style="font-family:var(--font-mono,monospace);font-weight:700;margin-top:3px;">${H.escapeHtml(f.eq || '')}</div>${f.vars ? `<div style="font-size:0.74rem;opacity:0.9;">${H.escapeHtml(f.vars)}</div>` : ''}`).join('')}
+            </div>
+            <div class="ml-box ml-box-orange">
+              <strong class="ml-box-lbl">Hints &amp; Common Mistake to Avoid</strong>
+              ${mod.instruction ? `<div style="margin-bottom:4px;"><strong>Hint:</strong> ${H.escapeHtml(mod.instruction)}</div>` : ''}
+              <div><strong>Avoid:</strong> ${H.escapeHtml(meta.mistake)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    },
+
+    renderPrepPage(ch, mod, st, H) {
+      const gradeNum = ch.grade || 6;
+      const dispNum = ch.displayNum || ch.num;
+      const domain = this.detectConceptDomain(ch, mod);
+      const meta = this.getDomainMeta(domain, ch, mod, st, H);
+      const rawSteps = this.buildStepsForModule(ch, mod, st, H);
+      const steps5 = rawSteps.map((s, idx) => this.enrichStepForConcept(s, idx, rawSteps.length, domain, meta, mod, st, H));
+      const givenTxt = this.formatGivenInputs(st);
+      const formulas = (Array.isArray(mod.formulas) && mod.formulas.length)
+        ? mod.formulas
+        : [{ eq: (typeof mod.getFormula === 'function' ? mod.getFormula(st, H) : '') || mod.keyTerms || mod.shortTitle || 'Visual & Symbolic Relation', vars: mod.keyTerms || 'Manipulable interactive parameters', condition: meta.ruleWhy, example: (steps5[steps5.length - 1] && steps5[steps5.length - 1].working) || '' }];
+
+      return `
+        <div class="ml-prep-shell" id="mlPrepPage" role="region" aria-label="Page 1: Learn Before Simulation">
+          <div class="ml-prep-hero">
+            <div style="min-width:240px;flex:1;">
+              <span class="ml-prep-kicker">PAGE 1 OF 2 • LEARN BEFORE SIMULATION &bull; CLASS ${gradeNum} CH ${dispNum}</span>
+              <h2>${H.escapeHtml(mod.title)}</h2>
+              <p class="ml-prep-text">${H.escapeHtml(mod.explore || mod.explanation || 'Understand the concept, formula, worked example, and procedure before experimenting interactively.')}</p>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+              <button class="ml-start-sim-btn" id="mlStartSimBtnTop" onclick="MathLabCore.startSimulation()">
+                <span>🚀 START SIMULATION</span><span>▶</span>
+              </button>
+              <span style="font-size:0.74rem;color:var(--ml-sub);font-weight:600;">Domain: ${H.escapeHtml(meta.label)}</span>
+            </div>
+          </div>
+
+          <div class="ml-prep-grid">
+            <!-- A. INTRODUCTION -->
+            <article class="ml-prep-card">
+              <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">A</span><h3>Introduction &amp; Concept Overview</h3></div>
+              <p class="ml-prep-text"><strong>Chapter:</strong> Class ${gradeNum} • Chapter ${dispNum}: ${H.escapeHtml(ch.title)}</p>
+              <p class="ml-prep-text"><strong>Topic:</strong> ${H.escapeHtml(mod.shortTitle || mod.title)}</p>
+              <p class="ml-prep-text">${H.escapeHtml(mod.explore || mod.explanation || '')}</p>
+              ${mod.realWorld ? `<div class="ml-box ml-box-green"><strong class="ml-box-lbl">Real-Life Application</strong>${H.escapeHtml(mod.realWorld)}</div>` : ''}
+            </article>
+
+            <!-- B. LEARNING OBJECTIVES -->
+            <article class="ml-prep-card">
+              <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">B</span><h3>Learning Objectives</h3></div>
+              <p class="ml-prep-text">After completing this simulation, you will be able to:</p>
+              <ul class="ml-prep-list">
+                ${meta.objectives.map(o => `<li>${H.escapeHtml(o)}</li>`).join('')}
+              </ul>
+            </article>
+
+            <!-- C. CONCEPT EXPLANATION -->
+            <article class="ml-prep-card">
+              <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">C</span><h3>Concept Explanation &amp; Notation</h3></div>
+              <p class="ml-prep-text">${H.escapeHtml(meta.ruleWhy)}</p>
+              ${mod.keyTerms ? `<div class="ml-box ml-box-purple"><strong class="ml-box-lbl">Key Mathematical Terms</strong>${H.escapeHtml(mod.keyTerms)}</div>` : ''}
+              ${mod.instruction ? `<div class="ml-box ml-box-blue"><strong class="ml-box-lbl">What You Will Manipulate</strong>${H.escapeHtml(mod.instruction)}</div>` : ''}
+            </article>
+
+            <!-- D. REQUIRED INFORMATION -->
+            <article class="ml-prep-card">
+              <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">D</span><h3>Required Information &amp; Variables</h3></div>
+              <div class="ml-box ml-box-blue">
+                <strong class="ml-box-lbl">Initial Simulation Inputs</strong>
+                <span style="font-family:var(--font-mono,monospace);font-weight:700;">${H.escapeHtml(givenTxt)}</span>
+              </div>
+              <p class="ml-prep-text">Pay careful attention to measurement units (cm, cm², cm³, degrees °, or probability 0–1) and parameter boundaries while experimenting.</p>
+            </article>
+
+            <!-- E. FORMULAS & MATHEMATICAL RULES -->
+            <article class="ml-prep-card full">
+              <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">E</span><h3>Formulas, Symbols &amp; Applicability Rules</h3></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+                ${formulas.map(f => `
+                  <div class="ml-box ml-box-purple">
+                    <div style="font-family:var(--font-mono,monospace);font-weight:800;font-size:0.9rem;color:var(--ml-ink);margin-bottom:4px;">${H.escapeHtml(f.eq || '')}</div>
+                    ${f.vars ? `<div style="font-size:0.78rem;margin-bottom:3px;"><strong>Symbols:</strong> ${H.escapeHtml(f.vars)}</div>` : ''}
+                    ${f.condition ? `<div style="font-size:0.77rem;"><strong>When &amp; Why Used:</strong> ${H.escapeHtml(f.condition)}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </article>
+
+            <!-- F. EXPERIMENT PROCEDURE -->
+            <article class="ml-prep-card">
+              <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">F</span><h3>Experiment Procedure (Step Sequence)</h3></div>
+              <ol class="ml-prep-list">
+                ${meta.procedure.map(p => `<li>${H.escapeHtml(p)}</li>`).join('')}
+              </ol>
+            </article>
+
+            <!-- H. COMMON MISTAKES -->
+            <article class="ml-prep-card">
+              <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">H</span><h3>Common Mistakes to Avoid</h3></div>
+              <div class="ml-box ml-box-orange">
+                <strong class="ml-box-lbl">⚠️ Watch Out Before You Start</strong>
+                ${H.escapeHtml(meta.mistake)}
+              </div>
+              <p class="ml-prep-text">Check units, signs, and formula preconditions carefully before confirming any Challenge or Quiz answer.</p>
+            </article>
+
+            <!-- G. WORKED EXAMPLE (AUTO-GENERATED FROM LIVE DEFAULT STEPS) -->
+            <article class="ml-prep-card full ml-worked-card">
+              <div class="ml-prep-card-head"><span class="ml-prep-sec-badge">G</span><h3>Complete Worked Example (Default Values: ${H.escapeHtml(givenTxt)})</h3></div>
+              <div class="ml-worked-steps">
+                ${steps5.map(st5 => `
+                  <div class="ml-worked-item">
+                    <span class="ml-worked-lbl">Step ${st5.num}: ${H.escapeHtml(st5.title)}</span>
+                    <div class="ml-worked-math">${H.escapeHtml(st5.formula)}</div>
+                    <div style="font-size:0.77rem;color:var(--ml-sub);">${H.escapeHtml(st5.working)}</div>
+                    <div style="font-size:0.79rem;font-weight:800;color:var(--ml-green);">⇒ ${H.escapeHtml(st5.result)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </article>
+          </div>
+
+          <!-- I. PROMINENT START SIMULATION CTA -->
+          <div class="ml-prep-cta-foot">
+            <div>
+              <strong style="font-size:0.98rem;color:var(--ml-ink);display:block;">Ready to Experiment Live?</strong>
+              <span style="font-size:0.82rem;color:var(--ml-sub);">Open Page 2 for the enlarged interactive diagram with real-time step-by-step substitution and verification.</span>
+            </div>
+            <button class="ml-start-sim-btn" id="mlStartSimBtnBottom" onclick="MathLabCore.startSimulation()">
+              <span>🚀 START SIMULATION (PAGE 2)</span><span>▶</span>
+            </button>
+          </div>
+        </div>
+      `;
+    },
+
+    renderChallengeOverlay(ch, mod, H) {
+      if (this.simMode !== 'challenge') return '';
+      const fb = this.challengeFeedback[mod.id] || {};
+      const chObj = mod.challenge || {
+        prompt: `Adjust parameters in "${mod.shortTitle || mod.title}" to inspect the live formula output, then verify how the calculation behaves.`,
+        type: 'state',
+        hint: mod.instruction || 'Use the Controls panel and watch every step in the Live Step-by-Step panel update.',
+        verify: (st) => ({ ok: true, msg: `Verified live state! Observe final step: ${(typeof mod.getObservation === 'function' ? mod.getObservation(st, H) : 'Synchronized cleanly!')}` })
+      };
+      return `
+        <div class="c9-challenge-banner ${fb.ok ? 'solved' : ''}">
+          <div class="c9-ch-top">
+            <span class="c9-ch-tag">${fb.ok ? '✓ Challenge Verified' : '🎯 Challenge Mode — Independent Problem'}</span>
+            <button class="ml-btn" onclick="MathLabCore.toggleChallengeHint('${mod.id}')">${fb.showHint ? 'Hide Hint' : '💡 Show Hint'}</button>
+          </div>
+          <p class="c9-ch-prompt">${H.escapeHtml(chObj.prompt)}</p>
+          ${fb.showHint ? `<div class="c9-ch-hint"><strong>Hint:</strong> ${H.escapeHtml(chObj.hint || '')}</div>` : ''}
+          <div class="c9-ch-actions">
+            ${(chObj.type === 'numeric' || chObj.type === 'text') ? `
+              <input class="ml-input c9-ch-input" id="mlChallengeInput" type="${chObj.type === 'numeric' ? 'number' : 'text'}"
+                step="any" placeholder="Enter your answer..." aria-label="Challenge Answer">
+            ` : ''}
+            <button class="ml-btn primary" onclick="MathLabCore.verifyChallenge()">Verify Answer</button>
+          </div>
+          ${fb.msg ? `<div class="c9-ch-fb ${fb.ok ? 'ok' : 'err'}">${H.escapeHtml(fb.msg)}</div>` : ''}
+        </div>
+      `;
+    },
+
+    toggleChallengeHint(modId) {
+      const cur = this.challengeFeedback[modId] || {};
+      this.challengeFeedback[modId] = { ...cur, showHint: !cur.showHint };
+      this.renderWorkspaceOnly();
+    },
+
+    verifyChallenge() {
+      const ch = this.getChapter(), mod = this.getModule(), st = this.getState();
+      if (!ch || !mod) return;
+      const domain = this.detectConceptDomain(ch, mod);
+      const meta = this.getDomainMeta(domain, ch, mod, st, MathLabHelpers);
+      const chObj = mod.challenge || {
+        type: 'state',
+        verify: () => ({ ok: true, msg: 'Explored & verified!' })
+      };
+      const inp = this.mountEl && this.mountEl.querySelector('#mlChallengeInput');
+      const rawVal = inp ? inp.value.trim() : '';
+      if ((chObj.type === 'numeric' || chObj.type === 'text') && !rawVal) {
+        this.challengeFeedback[mod.id] = { ...(this.challengeFeedback[mod.id] || {}), ok: false, msg: `Enter your answer first! Hint: ${chObj.hint || meta.mistake}` };
+        this.renderWorkspaceOnly();
+        return;
+      }
+      const res = typeof chObj.verify === 'function' ? chObj.verify(st, rawVal, MathLabHelpers) : { ok: true, msg: 'Verified!' };
+      const ok = !!(res && res.ok);
+      let msg = (res && res.msg) || (ok ? 'Verified accurately!' : 'Check your substitution carefully and try again.');
+      if (!ok) {
+        msg += ` (Tip: ${meta.mistake})`;
+      }
+      this.challengeFeedback[mod.id] = { ...(this.challengeFeedback[mod.id] || {}), ok, msg };
+      this.renderWorkspaceOnly();
     },
 
     formatGivenInputs(st) {
@@ -749,59 +1264,70 @@
 
     renderHowItWorksPanel(ch, mod, st, H) {
       if (!ch || !mod) return '';
-      const steps = this.buildStepsForModule(ch, mod, st, H);
-      if (!steps.length) return '';
+      const rawSteps = this.buildStepsForModule(ch, mod, st, H);
+      if (!rawSteps.length) return '';
+      const domain = this.detectConceptDomain(ch, mod);
+      const meta = this.getDomainMeta(domain, ch, mod, st, H);
       const guide = CHAPTER_TEACHING_GUIDE[String(ch.num === ch.displayNum && ch.grade === 6 ? ch.num : `${ch.grade}-${ch.num}`)] || CHAPTER_TEACHING_GUIDE[this.activeChapterId] || {};
       const whyTxt = mod.why || guide.why || '';
       const mistakeTxt = mod.mistake || guide.mistake || '';
-      const total = steps.length;
+      const total = rawSteps.length;
       const curIdx = Math.min(total - 1, Math.max(0, this.stepIndex));
       const isSingle = this.stepMode === 'single';
-      const shown = isSingle ? [steps[curIdx]] : steps;
+      const steps5 = rawSteps.map((s, idx) => this.enrichStepForConcept(s, idx, total, domain, meta, mod, st, H));
+      const shown = isSingle ? [steps5[curIdx]] : steps5;
       const isAnim = this.stepTimer !== null;
+      const progPct = isSingle ? Math.round(((curIdx + 1) / total) * 100) : 100;
 
       const isC10 = ch && ch.grade === 10 && global.Class10Engine;
       const isHi = !!(isC10 && global.Class10Engine.lang === 'hi');
-      const kickerTxt = isC10 ? (isHi ? 'चरणबद्ध सीखें (LEARN STEP BY STEP)' : 'LEARN STEP BY STEP') : 'HOW IT WORKS — STEP BY STEP';
+      const kickerTxt = isC10 ? (isHi ? 'चरणबद्ध सीखें (LEARN STEP BY STEP)' : 'LEARN STEP BY STEP') : 'LIVE STEP-BY-STEP MATHEMATICAL TEACHING';
 
       return `
-        <div class="c9-steps-panel ml-how-panel" aria-label="Learn Step by Step">
+        <div class="c9-steps-panel ml-how-panel" aria-label="Live Step-by-Step Mathematical Teaching">
           <div class="c9-steps-head">
-            <div>
+            <div style="flex:1;min-width:190px;">
               <span class="c9-steps-kicker">${kickerTxt}</span>
               <span class="c9-steps-count">${isSingle ? `Step ${curIdx + 1} of ${total}` : `All ${total} Live Steps`}</span>
+              <div class="ml-step-progress-bar"><div class="ml-step-progress-fill" style="width:${progPct}%;"></div></div>
             </div>
             <div class="c9-steps-btns">
               <button class="ml-btn" onclick="MathLabCore.prevStep()" ${isSingle && curIdx === 0 ? 'disabled' : ''} aria-label="Previous Step">◀ Prev Step</button>
-              <button class="ml-btn" onclick="MathLabCore.nextStep()" ${isSingle && curIdx >= total - 1 ? 'disabled' : ''} aria-label="Next Step">${isSingle ? 'Next Step ▶' : 'Step-by-Step ▶'}</button>
+              <button class="ml-btn primary" onclick="MathLabCore.nextStep()" ${isSingle && curIdx >= total - 1 ? 'disabled' : ''} aria-label="Next Step">${isSingle ? 'Next Step ▶' : 'Step-by-Step ▶'}</button>
               ${isSingle ? `<button class="ml-btn" onclick="MathLabCore.showAllSteps()">Show All (${total})</button>` : ''}
+              <button class="ml-btn" onclick="MathLabCore.restartSteps()" aria-label="Restart Explanation">↺ Restart</button>
               <button class="ml-btn ${isAnim ? 'active' : ''}" onclick="MathLabCore.animateSteps()">${isAnim ? 'Playing...' : '▶ Animate'}</button>
             </div>
           </div>
 
           <div class="c9-steps-grid">
-            ${shown.map((s, idx) => {
-              const num = isSingle ? curIdx + 1 : idx + 1;
-              return `
-                <div class="c9-calc-step ${isSingle ? 'highlight' : ''}">
-                  <div class="c9-calc-top">
-                    <span class="c9-calc-num">Step ${num} of ${total}</span>
-                    <strong class="c9-calc-title">${H.escapeHtml(s.title)}</strong>
-                    ${s.result ? `<span class="c9-calc-res">${H.escapeHtml(s.result)}</span>` : ''}
+            ${shown.map(s5 => `
+              <div class="ml-s5-card ${isSingle ? 'highlight' : ''}">
+                <div class="ml-s5-head">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span class="c9-calc-num">Step ${s5.num} of ${s5.total}</span>
+                    <strong class="c9-calc-title">${H.escapeHtml(s5.title)}</strong>
                   </div>
-                  ${s.formula ? `<div class="c9-calc-formula">${H.escapeHtml(s.formula)}</div>` : ''}
-                  ${s.sub ? `<div class="c9-calc-sub">${H.escapeHtml(s.sub)}</div>` : ''}
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="c9-calc-res">${s5.isApprox ? 'Approx ≈ ' : ''}${H.escapeHtml(s5.result)}</span>
+                  </div>
                 </div>
-              `;
-            }).join('')}
+                <div class="ml-s5-rows">
+                  <div class="ml-s5-cell"><strong>1. What We Are Doing</strong>${H.escapeHtml(s5.what)}</div>
+                  <div class="ml-s5-cell math"><strong>2. Formula / Rule &amp; Why</strong>${H.escapeHtml(s5.formula)}<div style="font-family:inherit;font-weight:500;font-size:0.73rem;color:var(--ml-sub);margin-top:2px;">${H.escapeHtml(s5.why)}</div></div>
+                  <div class="ml-s5-cell math"><strong>3. Substitution &amp; Working</strong>${H.escapeHtml(s5.working)}</div>
+                  <div class="ml-s5-cell"><strong>4. Step Answer &amp; Meaning</strong><strong>${H.escapeHtml(s5.result)}</strong> — ${H.escapeHtml(s5.meaning)}</div>
+                </div>
+              </div>
+            `).join('')}
           </div>
 
           ${(whyTxt || mistakeTxt) ? `
             <div class="ml-why-mistake-row">
-              ${whyTxt ? `<button class="ml-btn ${this.whyOpen ? 'active' : ''}" onclick="MathLabCore.toggleWhy()">💡 Why Does This Happen?</button>` : ''}
+              ${whyTxt ? `<button class="ml-btn ${this.whyOpen ? 'active' : ''}" onclick="MathLabCore.toggleWhy()">💡 Why This Formula Works</button>` : ''}
               ${mistakeTxt ? `<button class="ml-btn ${this.mistakeOpen ? 'active' : ''}" onclick="MathLabCore.toggleMistake()">⚠️ Common Mistake Alert</button>` : ''}
             </div>
-            ${(this.whyOpen && whyTxt) ? `<div class="ml-box ml-box-blue"><strong>Why Does This Happen?</strong> ${H.escapeHtml(whyTxt)}</div>` : ''}
+            ${(this.whyOpen && whyTxt) ? `<div class="ml-box ml-box-blue"><strong>Why This Formula Works:</strong> ${H.escapeHtml(whyTxt)}</div>` : ''}
             ${(this.mistakeOpen && mistakeTxt) ? `<div class="ml-box ml-box-orange"><strong>Common Mistake to Avoid:</strong> ${H.escapeHtml(mistakeTxt)}</div>` : ''}
           ` : ''}
         </div>
@@ -847,53 +1373,89 @@
       const partTxt = ch.part === 1 ? ' • Part I' : ch.part === 2 ? ' • Part II' : '';
       const dispNum = ch.displayNum || ch.num;
       const bookName = gradeNum >= 9 && gradeNum <= 9 ? 'Ganita Manjari' : (gradeNum === 10 ? 'NCERT CBSE Class 10 Mathematics' : 'Ganita Prakash');
-      const c9Bar = (gradeNum === 9 && global.Class9Engine)
-        ? global.Class9Engine.renderTopStrip(ch, mod)
+      const activeEngine = (gradeNum === 9 && global.Class9Engine)
+        ? global.Class9Engine
         : (gradeNum === 10 && global.Class10Engine)
-          ? global.Class10Engine.renderTopStrip(ch, mod)
-          : '';
+          ? global.Class10Engine
+          : null;
+      const isQuizMode = !!(activeEngine && activeEngine.mode === 'quiz');
+      if (isQuizMode) this.pageMode = 'sim';
+      const c9Bar = activeEngine ? activeEngine.renderTopStrip(ch, mod) : '';
+      const st = this.getState();
 
+      const headerAndTabs = `
+        <header class="ml-header">
+          <div class="ml-title-group">
+            <div class="ml-brand-badge" aria-hidden="true">${ch.icon || dispNum}</div>
+            <div>
+              <div class="ml-ch-kicker">NCERT Class ${gradeNum} • ${bookName}${partTxt} • Chapter ${dispNum}</div>
+              <h1 class="ml-main-title">${MathLabHelpers.escapeHtml(ch.title)}</h1>
+              <p class="ml-subtitle">${MathLabHelpers.escapeHtml(ch.subtitle)}</p>
+            </div>
+          </div>
+          <div class="ml-header-actions">
+            <span class="ml-tag">${ch.modules.length} Interactive Modules</span>
+            ${this.onBackCallback ? `<button class="ml-btn" id="mlBackBtn" onclick="MathLabCore.goBack()" aria-label="Back to Chapters">&larr; Chapters</button>` : `<a class="ml-btn" href="${gradeNum >= 7 ? '/?grade=' + gradeNum + '&subj=Maths' : '/'}" style="text-decoration:none;">&larr; EduVerse Hub</a>`}
+          </div>
+        </header>
+
+        <nav class="ml-mod-nav" role="tablist" aria-label="Chapter ${ch.num} Modules">
+          ${ch.modules.map(m => `
+            <button class="ml-mod-tab ${m.id === mod.id ? 'active' : ''}" role="tab"
+              aria-selected="${m.id === mod.id ? 'true' : 'false'}"
+              data-mod="${m.id}"
+              onclick="MathLabCore.selectModule('${m.id}')">
+              <span class="ml-mod-num">${m.num}</span>
+              <span>${MathLabHelpers.escapeHtml(m.shortTitle || m.title)}</span>
+            </button>
+          `).join('')}
+        </nav>
+
+        <div class="ml-two-page-bar" role="region" aria-label="Two-Page Simulation Flow">
+          <div class="ml-tp-left">
+            <span class="ml-page-pill ${this.pageMode === 'sim' ? 'sim' : ''}">
+              ${this.pageMode === 'prep' ? '📖 Page 1 of 2: Learn Concept Before Simulation' : '🔬 Page 2 of 2: Live Interactive Simulation & Steps'}
+            </span>
+            ${this.pageMode === 'sim' ? `
+              <button class="ml-btn" id="mlBackToPrepBtn" onclick="MathLabCore.openPrepPage()">&larr; Learn Concept (Page 1)</button>
+            ` : ''}
+          </div>
+          <div class="ml-tp-right">
+            ${this.pageMode === 'sim' && !activeEngine ? `
+              <div class="ml-mode-strip-compact" role="tablist" aria-label="Simulation Modes">
+                <button class="ml-mode-pill ${this.simMode === 'explore' ? 'active' : ''}" role="tab" aria-selected="${this.simMode === 'explore'}" onclick="MathLabCore.setSimMode('explore')">Explore</button>
+                <button class="ml-mode-pill ${this.simMode === 'guided' ? 'active' : ''}" role="tab" aria-selected="${this.simMode === 'guided'}" onclick="MathLabCore.setSimMode('guided')">Guided Simulation</button>
+                <button class="ml-mode-pill ${this.simMode === 'challenge' ? 'active' : ''}" role="tab" aria-selected="${this.simMode === 'challenge'}" onclick="MathLabCore.setSimMode('challenge')">Challenge</button>
+              </div>
+            ` : ''}
+            ${this.pageMode === 'sim' ? `
+              <button class="ml-btn ${this.guideOpen ? 'active' : ''}" id="mlGuideToggleBtn" aria-expanded="${this.guideOpen ? 'true' : 'false'}" onclick="MathLabCore.toggleGuide()">📚 Guide / Steps</button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      if (this.pageMode === 'prep') {
+        this.mountEl.innerHTML = `
+          <div class="ml-root" id="mlLabRoot" data-chapter="${ch.num}" data-grade="${gradeNum}" data-page="prep">
+            ${headerAndTabs}
+            ${c9Bar}
+            ${this.renderPrepPage(ch, mod, st, MathLabHelpers)}
+          </div>
+        `;
+        return;
+      }
+
+      const showCompactEngineLearn = !!(activeEngine && activeEngine.mode === 'learn');
       this.mountEl.innerHTML = `
-        <div class="ml-root" id="mlLabRoot" data-chapter="${ch.num}" data-grade="${gradeNum}">
-          <header class="ml-header">
-            <div class="ml-title-group">
-              <div class="ml-brand-badge" aria-hidden="true">${ch.icon || dispNum}</div>
-              <div>
-                <div class="ml-ch-kicker">NCERT Class ${gradeNum} • ${bookName}${partTxt} • Chapter ${dispNum}</div>
-                <h1 class="ml-main-title">${MathLabHelpers.escapeHtml(ch.title)}</h1>
-                <p class="ml-subtitle">${MathLabHelpers.escapeHtml(ch.subtitle)}</p>
-              </div>
-            </div>
-            <div class="ml-header-actions">
-              <span class="ml-tag">${ch.modules.length} Interactive Modules</span>
-              ${this.onBackCallback ? `<button class="ml-btn" id="mlBackBtn" onclick="MathLabCore.goBack()" aria-label="Back to Chapters">&larr; Chapters</button>` : `<a class="ml-btn" href="${gradeNum >= 7 ? '/?grade=' + gradeNum + '&subj=Maths' : '/'}" style="text-decoration:none;">&larr; EduVerse Hub</a>`}
-            </div>
-          </header>
-
-          <nav class="ml-mod-nav" role="tablist" aria-label="Chapter ${ch.num} Modules">
-            ${ch.modules.map(m => `
-              <button class="ml-mod-tab ${m.id === mod.id ? 'active' : ''}" role="tab"
-                aria-selected="${m.id === mod.id ? 'true' : 'false'}"
-                data-mod="${m.id}"
-                onclick="MathLabCore.selectModule('${m.id}')">
-                <span class="ml-mod-num">${m.num}</span>
-                <span>${MathLabHelpers.escapeHtml(m.shortTitle || m.title)}</span>
-              </button>
-            `).join('')}
-          </nav>
-
+        <div class="ml-root" id="mlLabRoot" data-chapter="${ch.num}" data-grade="${gradeNum}" data-page="sim">
+          ${headerAndTabs}
           ${c9Bar}
+          <div id="mlGuideDrawerHost">${this.guideOpen ? this.renderGuideDrawer(ch, mod, st, MathLabHelpers) : ''}</div>
 
-          <div class="ml-grid ${this.learnCollapsed ? 'learn-collapsed' : ''} ${this.ctrlCollapsed ? 'ctrl-collapsed' : ''}">
-            <aside class="ml-panel ml-learn-col ${this.learnCollapsed ? 'collapsed' : ''}" id="mlLearnPanel">
-              <div class="ml-panel-head">
-                <h2 class="ml-panel-title">Learning Guide</h2>
-                <button class="ml-collapse-btn" onclick="MathLabCore.togglePanel('learn')" aria-label="Toggle Learning Guide">${this.learnCollapsed ? '» Show' : '« Hide'}</button>
-              </div>
-              <div class="ml-panel-body" id="mlLearnBody" style="display:flex;flex-direction:column;gap:10px;"></div>
-            </aside>
-
+          <div class="ml-grid ml-sim-grid ${this.ctrlCollapsed ? 'ctrl-collapsed' : ''}">
             <section class="ml-stage" aria-label="Interactive Workspace">
+              ${showCompactEngineLearn ? `<div id="mlLearnBody" class="ml-panel" style="padding:12px;"></div>` : ''}
               <div class="ml-readouts" id="mlReadouts"></div>
               <div class="ml-workspace-canvas" id="mlWorkspaceCanvas"></div>
               <div id="mlStepsHost"></div>
@@ -915,7 +1477,7 @@
         </div>
       `;
 
-      this.renderLearningPanel();
+      if (showCompactEngineLearn) this.renderLearningPanel();
       this.renderWorkspaceOnly();
       this.renderControlsOnly();
     },
@@ -986,7 +1548,8 @@
         if (isQuizMode) {
           canvas.innerHTML = activeEngine.renderQuizStage(ch, MathLabHelpers);
         } else {
-          const overlay = activeEngine ? activeEngine.renderStageOverlay(ch, mod, MathLabHelpers) : '';
+          this.highlightStep = this.stepMode === 'single' ? this.stepIndex : -1;
+          const overlay = activeEngine ? activeEngine.renderStageOverlay(ch, mod, MathLabHelpers) : this.renderChallengeOverlay(ch, mod, MathLabHelpers);
           if (typeof mod.renderStage === 'function') {
             canvas.innerHTML = `${overlay}<div class="ml-html-stage">${mod.renderStage(st, this, MathLabHelpers)}</div>`;
           } else if (typeof mod.renderSVG === 'function') {

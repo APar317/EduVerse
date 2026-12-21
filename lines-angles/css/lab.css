@@ -889,3 +889,92 @@ body.light-theme #laLab .la-btn.primary:hover {
   border-left: 3px solid var(--la-orange, #fb923c);
   color: var(--la-ink);
 }
+
+/* Two-Page Architecture Additions for Lines & Angles Lab */
+#laLab .la-two-page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--la-card);
+  border: 1px solid var(--la-border-soft);
+  border-radius: 12px;
+  padding: 9px 14px;
+}
+#laLab .la-tp-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+#laLab .la-page-pill {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--la-blue-soft);
+  color: var(--la-blue);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+#laLab .la-page-pill.sim {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--la-green);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+#laLab .la-start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #04101b;
+  background: linear-gradient(135deg, var(--la-cyan), var(--la-green));
+  box-shadow: 0 6px 18px -4px rgba(0, 229, 255, 0.45);
+  cursor: pointer;
+}
+body.light-theme #laLab .la-start-btn { color: #ffffff; }
+#laLab .la-workspace-grid.la-sim-grid {
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+#laLab .la-prep-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#laLab .la-prep-card {
+  background: var(--la-card);
+  border: 1px solid var(--la-border-soft);
+  border-radius: 14px;
+  padding: 15px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#laLab .la-prep-card.full { grid-column: 1 / -1; }
+#laLab .la-prep-card h3 { margin: 0; font-size: 0.95rem; color: var(--la-ink); }
+#laLab .la-s5-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+#laLab .la-s5-cell {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.75rem;
+  line-height: 1.42;
+  color: var(--la-ink);
+}
+body.light-theme #laLab .la-s5-cell { background: #f8fafc; }
+#laLab .la-s5-cell strong {
+  display: block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: var(--la-cyan);
+  margin-bottom: 2px;
+}
+@media (max-width: 980px) {
+  #laLab .la-workspace-grid.la-sim-grid { grid-template-columns: 1fr; }
+  #laLab .la-prep-grid { grid-template-columns: 1fr; }
+}

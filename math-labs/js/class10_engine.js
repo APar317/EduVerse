@@ -202,7 +202,13 @@
         const ch = global.MathLabCore && global.MathLabCore.getChapter();
         if (ch) this.startQuiz(ch.num, this.quiz.mode || 'adaptive');
       }
-      if (global.MathLabCore) global.MathLabCore.renderShell();
+      if (global.MathLabCore) {
+        if (global.MathLabCore.pageMode !== 'sim') {
+          global.MathLabCore.pageMode = 'sim';
+          global.MathLabCore.syncPageUrl();
+        }
+        global.MathLabCore.renderShell();
+      }
     },
 
     toggleBadges() {

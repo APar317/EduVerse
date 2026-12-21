@@ -18,6 +18,59 @@ const LinesAnglesLab = {
   stepIndex: 0,
   showWhy: false,
   showMistake: false,
+  pageMode: 'prep', // 'prep' (Page 1 Learn Concept) | 'sim' (Page 2 Simulation Workspace)
+  simMode: 'explore', // 'explore' | 'guided' | 'challenge'
+  guideOpen: false,
+  challengeMsg: '',
+
+  startSimulation() {
+    this.cancelAnim();
+    this.pageMode = 'sim';
+    this.guideOpen = false;
+    this.renderShell();
+  },
+
+  openPrepPage() {
+    this.cancelAnim();
+    this.pageMode = 'prep';
+    this.guideOpen = false;
+    this.renderShell();
+  },
+
+  toggleGuide() {
+    this.guideOpen = !this.guideOpen;
+    const host = document.getElementById('laGuideDrawerHost');
+    const btn = document.getElementById('laGuideBtn');
+    if (host) host.innerHTML = this.guideOpen ? this.renderGuideDrawer() : '';
+    if (btn) btn.classList.toggle('active', this.guideOpen);
+  },
+
+  setSimMode(m) {
+    this.simMode = m;
+    if (m === 'guided') {
+      this.stepShowAll = false;
+      this.stepIndex = 0;
+    } else if (m === 'explore') {
+      this.stepShowAll = true;
+    }
+    this.challengeMsg = '';
+    this.renderShell();
+  },
+
+  restartSteps() {
+    this.stepShowAll = false;
+    this.stepIndex = 0;
+    this.renderStepsHost();
+  },
+
+  verifyChallenge() {
+    const mod = this.getActiveModule();
+    if (!mod) return;
+    const st = this.getState(mod);
+    const ro = typeof mod.getReadout === 'function' ? mod.getReadout(st).map(r => r.text).join(' • ') : '';
+    this.challengeMsg = `✓ Live Geometry Checked! Active values: ${ro || mod.shortTitle}. Verify how rotating or dragging vertices updates angle turn without changing vertex rule.`;
+    this.renderShell();
+  },
 
   getModules() {
     const p1 = window.LAModulesPart1 || {};
@@ -55,6 +108,12 @@ const LinesAnglesLab = {
       const m = this.getActiveModule();
       if (m) this.states[m.id] = m.initState();
     }
+    try {
+      const sp = new URLSearchParams(window.location.search || '');
+      const hp = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+      const p = sp.get('page') || hp.get('page');
+      this.pageMode = (p === 'sim') ? 'sim' : 'prep';
+    } catch (_) {}
     this.renderShell();
   },
 
@@ -157,15 +216,96 @@ const LinesAnglesLab = {
     this.animRaf = requestAnimationFrame(tick);
   },
 
+  renderGuideDrawer() {
+    const mod = this.getActiveModule();
+    if (!mod) return '';
+    const st = this.getState(mod);
+    const data = this.buildStepData(mod, st);
+    return `
+      <div class="la-panel" style="border-color:var(--la-cyan);" role="region" aria-label="Compact Simulation Guide">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <strong>📚 Quick Geometry Guide (State Preserved) — ${mod.title}</strong>
+          <div style="display:flex;gap:8px;">
+            <button class="la-mini-btn" onclick="LinesAnglesLab.openPrepPage()">📖 Full Concept Page 1</button>
+            <button class="la-mini-btn active" onclick="LinesAnglesLab.toggleGuide()">✕ Close</button>
+          </div>
+        </div>
+        <div class="la-prep-grid">
+          <div class="la-def-box"><strong>Key Definition &amp; Why</strong>${mod.definition}<br><br>${data.why}</div>
+          <div class="la-insight-box mistake"><strong>Procedure &amp; Mistake to Avoid</strong>${(mod.steps || []).slice(0, 3).map((s, i) => `${i + 1}. ${s}`).join('<br>')}<br><br><strong>⚠️ Avoid:</strong> ${data.mistake}</div>
+        </div>
+      </div>
+    `;
+  },
+
+  renderPrepPage() {
+    const mod = this.getActiveModule();
+    const st = this.getState(mod);
+    const data = this.buildStepData(mod, st);
+    return `
+      <div id="laPrepPage" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="la-header" style="border-color:var(--la-cyan);">
+          <div style="flex:1;min-width:240px;">
+            <div style="font-size:0.72rem;font-weight:800;color:var(--la-cyan);text-transform:uppercase;">PAGE 1 OF 2 • LEARN BEFORE SIMULATION &bull; CLASS 6 CH 2</div>
+            <h2 style="margin:4px 0;font-size:1.25rem;">${mod.title}</h2>
+            <p class="la-short-expl">${mod.explanation}</p>
+          </div>
+          <button class="la-start-btn" id="laStartSimBtn" onclick="LinesAnglesLab.startSimulation()">🚀 START SIMULATION ▶</button>
+        </div>
+
+        <div class="la-prep-grid">
+          <div class="la-prep-card">
+            <h3>A. Concept &amp; Learning Objectives</h3>
+            <p class="la-short-expl">${mod.explanation}</p>
+            <ul class="la-points-list">${(mod.keyPoints || []).map(k => `<li>${k}</li>`).join('')}</ul>
+          </div>
+          <div class="la-prep-card">
+            <h3>B. Key Geometric Definition &amp; Notation</h3>
+            <div class="la-def-box"><strong>Geometric Rule</strong>${mod.definition}</div>
+            <div class="la-observe-box"><strong>Why Does This Rule Hold?</strong>${data.why}</div>
+          </div>
+          <div class="la-prep-card">
+            <h3>C. Experiment Procedure</h3>
+            <ol class="la-points-list" style="padding-left:18px;">
+              <li>Read the Geometric Rule and Initial Live Values first.</li>
+              ${(mod.steps || []).map(s => `<li>${s}</li>`).join('')}
+              <li>Verify angle/length measurements in the Live Step-by-Step Geometry panel.</li>
+            </ol>
+          </div>
+          <div class="la-prep-card">
+            <h3>D. Common Mistakes to Avoid</h3>
+            <div class="la-insight-box mistake"><strong>⚠️ Geometry Trap</strong><br>${data.mistake}</div>
+          </div>
+          <div class="la-prep-card full">
+            <h3>E. Complete Worked Walkthrough (Live Default Construction)</h3>
+            <div class="la-s5-rows">
+              ${data.steps.map((s, i) => `
+                <div class="la-s5-cell">
+                  <strong>Step ${i + 1}: ${s.title}</strong>
+                  <div style="color:var(--la-purple);font-weight:700;">${s.formula}</div>
+                  <div>${s.sub}</div>
+                  <div style="color:var(--la-green);font-weight:800;margin-top:2px;">⇒ ${s.result}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="la-header" style="border-color:var(--la-cyan);">
+          <span style="font-size:0.86rem;font-weight:700;">Ready to drag points, rotate arms, or measure angles on Page 2?</span>
+          <button class="la-start-btn" onclick="LinesAnglesLab.startSimulation()">🚀 START SIMULATION (PAGE 2) ▶</button>
+        </div>
+      </div>
+    `;
+  },
+
   renderShell() {
     if (!this.mountEl) return;
     const mods = this.getModules();
     const mod = this.getActiveModule();
     if (!mod) return;
 
-    this.mountEl.innerHTML = `
-      <div id="laLab">
-        <!-- Header -->
+    const topNavAndTwoPageBar = `
         <header class="la-header">
           <div class="la-title-group">
             <div class="la-brand-badge">∠</div>
@@ -179,7 +319,6 @@ const LinesAnglesLab = {
           </div>
         </header>
 
-        <!-- 11-Module Tab Bar -->
         <nav class="la-module-nav" aria-label="Lines and Angles Modules">
           ${mods.map(m => `
             <button class="la-mod-tab ${m.id === mod.id ? 'active' : ''}" onclick="LinesAnglesLab.selectModule('${m.id}')">
@@ -189,13 +328,49 @@ const LinesAnglesLab = {
           `).join('')}
         </nav>
 
-        <!-- 3-Column Interactive Lab Grid -->
-        <div class="la-workspace-grid">
-          <!-- LEFT PANEL: Learning & Instructions -->
-          <aside class="la-panel la-left-learning" id="laLeftPanel"></aside>
+        <div class="la-two-page-bar">
+          <div class="la-tp-group">
+            <span class="la-page-pill ${this.pageMode === 'sim' ? 'sim' : ''}">
+              ${this.pageMode === 'prep' ? '📖 Page 1 of 2: Learn Concept Before Simulation' : '🔬 Page 2 of 2: Interactive Geometry Workspace'}
+            </span>
+            ${this.pageMode === 'sim' ? `<button class="la-mini-btn" onclick="LinesAnglesLab.openPrepPage()">&larr; Learn Concept (Page 1)</button>` : ''}
+          </div>
+          <div class="la-tp-group">
+            ${this.pageMode === 'sim' ? `
+              <button class="la-mini-btn ${this.simMode === 'explore' ? 'active' : ''}" onclick="LinesAnglesLab.setSimMode('explore')">Explore</button>
+              <button class="la-mini-btn ${this.simMode === 'guided' ? 'active' : ''}" onclick="LinesAnglesLab.setSimMode('guided')">Guided Simulation</button>
+              <button class="la-mini-btn ${this.simMode === 'challenge' ? 'active' : ''}" onclick="LinesAnglesLab.setSimMode('challenge')">Challenge</button>
+              <button class="la-mini-btn ${this.guideOpen ? 'active' : ''}" id="laGuideBtn" onclick="LinesAnglesLab.toggleGuide()">📚 Guide / Steps</button>
+            ` : ''}
+          </div>
+        </div>
+    `;
 
-          <!-- CENTER: Interactive Workspace -->
+    if (this.pageMode === 'prep') {
+      this.mountEl.innerHTML = `<div id="laLab">${topNavAndTwoPageBar}${this.renderPrepPage()}</div>`;
+      return;
+    }
+
+    const challengeStrip = this.simMode === 'challenge' ? `
+      <div class="la-panel" style="border-left:4px solid var(--la-cyan);">
+        <strong>🎯 Geometry Challenge — ${mod.shortTitle}</strong>
+        <span style="font-size:0.82rem;color:var(--la-sub);">${(mod.steps && mod.steps[0]) || mod.explanation} Manipulate the figure below, then click Verify Geometry State!</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="la-start-btn" style="padding:6px 14px;font-size:0.8rem;" onclick="LinesAnglesLab.verifyChallenge()">Verify Geometry State</button>
+          ${this.challengeMsg ? `<span style="font-size:0.8rem;font-weight:700;color:var(--la-green);">${this.challengeMsg}</span>` : ''}
+        </div>
+      </div>
+    ` : '';
+
+    this.mountEl.innerHTML = `
+      <div id="laLab">
+        ${topNavAndTwoPageBar}
+        <div id="laGuideDrawerHost">${this.guideOpen ? this.renderGuideDrawer() : ''}</div>
+
+        <!-- Spacious 2-Area Grid (Full Canvas Priority + Right Controls) -->
+        <div class="la-workspace-grid la-sim-grid">
           <section class="la-center-stage">
+            ${challengeStrip}
             <div class="la-stage-topbar">
               <div class="la-live-readout" id="laReadoutRow"></div>
             </div>
@@ -209,13 +384,11 @@ const LinesAnglesLab = {
             <div id="laStepsHost"></div>
           </section>
 
-          <!-- RIGHT PANEL: Controls -->
           <aside class="la-panel la-right-controls" id="laRightPanel"></aside>
         </div>
       </div>
     `;
 
-    this.renderLeftPanel();
     this.updateWorkspaceOnly();
     this.renderRightPanel();
     this.attachSVGHandlers();
@@ -410,28 +583,33 @@ const LinesAnglesLab = {
     host.innerHTML = `
       <div class="la-how-panel">
         <div class="la-how-head">
-          <div class="la-how-title">HOW IT WORKS — STEP BY STEP</div>
+          <div class="la-how-title">LIVE GEOMETRY — STEP BY STEP</div>
           <div class="la-how-controls">
             <span class="la-step-badge">${this.stepShowAll ? `All ${total} Steps` : `Step ${idx + 1} of ${total}`}</span>
             <button class="la-mini-btn" onclick="LinesAnglesLab.prevStep()" ${!this.stepShowAll && idx === 0 ? 'disabled' : ''}>◀ Prev</button>
             <button class="la-mini-btn" onclick="LinesAnglesLab.nextStep()" ${!this.stepShowAll && idx >= total - 1 ? 'disabled' : ''}>Next ▶</button>
             <button class="la-mini-btn active" onclick="LinesAnglesLab.showAllSteps()">${this.stepShowAll ? 'Step-by-Step Mode' : 'Show All Steps'}</button>
+            <button class="la-mini-btn" onclick="LinesAnglesLab.restartSteps()">↺ Restart</button>
           </div>
         </div>
         <div class="la-how-steps">
           ${visibleSteps.map((s, i) => `
             <div class="la-how-card ${!this.stepShowAll && i === idx ? 'current' : ''}">
               <div class="la-how-card-top">
-                <span class="la-how-step-title">${s.title}</span>
+                <span class="la-how-step-title">Step ${i + 1} of ${total}: ${s.title}</span>
                 <span class="la-how-step-res">${s.result}</span>
               </div>
-              <div class="la-how-formula">${s.formula}</div>
-              <div class="la-how-sub">${s.sub}</div>
+              <div class="la-s5-rows">
+                <div class="la-s5-cell"><strong>1. What We Are Doing</strong>Inspecting and verifying: ${s.title}.</div>
+                <div class="la-s5-cell"><strong>2. Rule / Definition &amp; Why</strong><span style="color:var(--la-purple);font-weight:700;">${s.formula}</span><br><span style="opacity:0.88;">${data.why}</span></div>
+                <div class="la-s5-cell"><strong>3. Construction &amp; Values</strong>${s.sub}</div>
+                <div class="la-s5-cell"><strong>4. Conclusion</strong><strong>${s.result}</strong></div>
+              </div>
             </div>
           `).join('')}
         </div>
         <div class="la-insight-bar">
-          <button class="la-insight-btn ${this.showWhy ? 'active' : ''}" onclick="LinesAnglesLab.toggleWhy()">💡 Why Does This Happen?</button>
+          <button class="la-insight-btn ${this.showWhy ? 'active' : ''}" onclick="LinesAnglesLab.toggleWhy()">💡 Why This Theorem Works</button>
           <button class="la-insight-btn ${this.showMistake ? 'active' : ''}" onclick="LinesAnglesLab.toggleMistake()">⚠️ Common Mistake Alert</button>
         </div>
         ${this.showWhy ? `<div class="la-insight-box why"><strong>Why Does This Happen?</strong> ${data.why}</div>` : ''}

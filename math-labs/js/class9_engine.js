@@ -186,6 +186,10 @@
         if (ch) this.startQuiz(ch.num, this.quiz.tierFilter || 'all');
       }
       if (global.MathLabCore) {
+        if (global.MathLabCore.pageMode !== 'sim') {
+          global.MathLabCore.pageMode = 'sim';
+          global.MathLabCore.syncPageUrl();
+        }
         global.MathLabCore.renderShell();
       }
     },
