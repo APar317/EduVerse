@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class 10 Ch 9: Some Applications of Trigonometry — EduVerse NCERT Mathematics Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/math-labs/css/labs.css?v=1.6">
+</head>
+<body class="ml-standalone dark-theme">
+  <div id="mlStandaloneRoot"></div>
+  <script src="/math-labs/js/core.js?v=1.6"></script>
+  <script src="/math-labs/js/class10_engine.js?v=1.0"></script>
+  <script src="/math-labs/class10/ch10_quizzes.js?v=1.0"></script>
+  <script src="/math-labs/class10/ch10_9.js?v=1.0"></script>
+  <script>
+    if (localStorage.getItem('eduverse_theme') === 'light') {
+      document.body.classList.remove('dark-theme');
+      document.body.classList.add('light-theme');
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const p = new URLSearchParams(location.search || '');
+      MathLabCore.mount('#mlStandaloneRoot', '10-9', p.get('mod'));
+    });
+  </script>
+</body>
+</html>

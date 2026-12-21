@@ -1261,3 +1261,156 @@ body.light-theme .ml-part-badge.part2 {
   flex-wrap: wrap;
   margin-top: 2px;
 }
+
+/* =========================================================================
+   CLASS 10 BILINGUAL, FORMULA REFERENCE, PROOF TUTOR & ADAPTIVE QUIZ UI
+   ========================================================================= */
+.c10-lang-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ml-cyan);
+  background: var(--ml-blue-soft);
+  color: var(--ml-cyan);
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.c10-lang-btn:hover { filter: brightness(1.1); }
+.c10-hi-banner {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--ml-ink);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.c10-formula-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ml-border);
+  background: var(--ml-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.c10-f-item {
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: var(--ml-card);
+  border-left: 3px solid var(--ml-purple);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+.c10-f-eq {
+  font-family: var(--font-mono, monospace);
+  font-weight: 800;
+  color: var(--ml-cyan);
+  font-size: 0.78rem;
+}
+.c10-f-meta { color: var(--ml-sub); margin-top: 2px; }
+.c10-f-ex { color: var(--ml-green); margin-top: 2px; }
+
+.c10-proof-card {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ml-border);
+  background: var(--ml-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.c10-proof-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: var(--ml-ink);
+}
+.c10-proof-prog {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ml-purple-soft);
+  color: var(--ml-purple);
+}
+.c10-proof-meta {
+  font-size: 0.77rem;
+  color: var(--ml-sub);
+  background: var(--ml-card);
+  padding: 8px 10px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.c10-proof-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.c10-p-step {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: var(--ml-card);
+  border: 1px solid var(--ml-border);
+}
+.c10-p-num {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border-radius: 50%;
+  background: var(--ml-blue-soft);
+  color: var(--ml-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.c10-p-stmt { font-size: 0.78rem; font-weight: 700; color: var(--ml-ink); }
+.c10-p-why { font-size: 0.73rem; color: var(--ml-sub); margin-top: 2px; }
+.c10-proof-check {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--ml-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.c10-pc-q { font-size: 0.76rem; color: var(--ml-ink); }
+
+.c10-adapt-banner {
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: var(--ml-blue-soft);
+  border-left: 3px solid var(--ml-cyan);
+  font-size: 0.77rem;
+  color: var(--ml-ink);
+  line-height: 1.45;
+  margin-bottom: 6px;
+}
+.c10-adapt-rev {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(251, 146, 60, 0.12);
+  color: var(--ml-orange);
+  font-size: 0.76rem;
+  margin: 6px 0;
+}
+.c10-case-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ml-purple);
+  background: var(--ml-purple-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}

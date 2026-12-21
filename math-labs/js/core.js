@@ -382,7 +382,21 @@
     '9-11': { why: 'Algorithms achieve speed (like √N divisor pairing and Euclid’s shrinking remainders) by eliminating redundant work mathematically.', mistake: 'Overwriting a variable before saving it (breaking swaps) or looping past √N unnecessarily.' },
     '9-12': { why: 'Midpoint segments of any quadrilateral run parallel to and half the length of the diagonals, locking Varignon’s inner figure into a parallelogram.', mistake: 'Confusing Rhombus (equal sides, 90° diagonals) with Rectangle (90° corners, equal diagonals).' },
     '9-13': { why: 'Every ordered pair on the plotted line solves ax + by = c, so the intersection of two lines simultaneously solves both equations.', mistake: 'Checking only one equation instead of verifying that (x, y) satisfies BOTH lines.' },
-    '9-14': { why: 'Unfolding 3D solids into 2D nets reveals surface area (wrapping paper), while stacking base area through height gives volume (capacity).', mistake: 'Confusing radius with diameter, forgetting r² in πr²h, or confusing CSA (side wall) with TSA (including lids).' }
+    '9-14': { why: 'Unfolding 3D solids into 2D nets reveals surface area (wrapping paper), while stacking base area through height gives volume (capacity).', mistake: 'Confusing radius with diameter, forgetting r² in πr²h, or confusing CSA (side wall) with TSA (including lids).' },
+    '10-1': { why: 'Every step of Euclid’s division algorithm (a = bq + r) preserves the exact common divisors of (a, b), while unique prime factorisation guarantees HCF uses minimum prime powers and LCM uses maximum powers.', mistake: 'Confusing HCF and LCM powers, stopping before remainder reaches 0, or assuming a prime divisor p | a² fails to divide a in irrationality proofs.' },
+    '10-2': { why: 'Zeroes of P(x) are x-intercepts where height y = 0; factoring a(x − α)(x − β) forces α + β = −b/a and αβ = c/a directly from coefficients.', mistake: 'Forgetting the minus sign in α + β = −b/a, or assuming an upward parabola above the x-axis still has real zeroes.' },
+    '10-3': { why: 'Two linear equations represent two straight lines: their ratio pattern (a₁/a₂, b₁/b₂, c₁/c₂) determines immediately whether they intersect uniquely (1), run parallel (0), or coincide (∞).', mistake: 'Applying elimination/substitution without multiplying the ENTIRE equation (forgetting the constant c!), or swapping signs during cross-multiplication.' },
+    '10-4': { why: 'Completing the square isolates (x + b/2a)² = (b² − 4ac)/4a², proving the Quadratic Formula and revealing why D = b² − 4ac controls real root count (D > 0 two, D = 0 one repeated, D < 0 none).', mistake: 'Forgetting ± in the Quadratic Formula, computing (−b)² incorrectly as negative in b² − 4ac, or keeping negative physical lengths/times in word problems.' },
+    '10-5': { why: 'Adding a constant difference d step-by-step means the nth term needs (n − 1) jumps after a₁, while Gauss reverse-pairing adds (a + l) across n/2 symmetric pairs.', mistake: 'Using n·d instead of (n − 1)·d in aₙ, or confusing term index n with term value aₙ.' },
+    '10-6': { why: 'Similar triangles share identical angles (AA) and scaled sides (SSS/SAS) with constant ratio k, scaling 1D lengths by k and 2D enclosed areas by k².', mistake: 'Confusing congruence (k = 1) with similarity (any k), forgetting to square the side ratio k² for area ratio, or mismatching vertex correspondence.' },
+    '10-7': { why: 'Horizontal Δx and vertical Δy legs form a right triangle everywhere on the coordinate plane (giving Pythagoras distance), while weighted ratios m:n interpolate segments linearly.', mistake: 'Swapping section formula weights (writing (mx₁ + nx₂) instead of (mx₂ + nx₁)) or dropping minus signs when subtracting negative coordinates.' },
+    '10-8': { why: 'Because similar right triangles lock side ratios purely by acute angle θ, sin θ, cos θ, tan θ depend ONLY on angle θ and obey sin²θ + cos²θ = 1 directly from Pythagoras.', mistake: 'Confusing Opposite and Adjacent sides when switching focus angle between A and C, or treating sin(A + B) as sin A + sin B.' },
+    '10-9': { why: 'Sight rays above horizontal form angles of Elevation; below horizontal form angles of Depression — equal to alternate interior elevation angles by parallel horizontal lines!', mistake: 'Measuring angle of depression from the VERTICAL wall instead of from the HORIZONTAL eye-level reference line!' },
+    '10-10': { why: 'The shortest path from circle centre O to tangent line XY is perpendicular OP ⊥ XY (90°), making congruent right triangles ΔOPA ≅ ΔOPB force equal tangents PA = PB.', mistake: 'Confusing a tangent (1 point of contact) with a secant (2 intersections), or assuming angle at point of contact can be acute.' },
+    '10-11': { why: 'A sector of central angle θ spans fraction θ/360° of both the full circle circumference (2πr) and full area (πr²), while a segment subtracts the triangle area ΔOAB.', mistake: 'Mixing arc length (linear cm) with sector area (cm²), or forgetting to subtract triangle ΔOAB from sector OAB when finding segment area!' },
+    '10-12': { why: 'Combining 3D solids hides internal joined faces (excluded from outer TSA!) while always adding or subtracting 3D volumes directly; recasting/melting strictly conserves volume.', mistake: 'Using diameter instead of radius r, adding hidden glued circular caps inside composite TSA, or omitting slant height l = √(r² + h²) in cone CSA = πrl.' },
+    '10-13': { why: 'Assumed mean shifts data near centre to shrink arithmetic; Step-Deviation factors out class width h cleanly; cumulative frequency ogives locate exact 50% median height N/2.', mistake: 'Using cumulative frequency instead of modal class frequency in Mode, forgetting upper-limit boundaries in Less-Than Ogives, or omitting h in Step-Deviation!' },
+    '10-14': { why: 'Theoretical probability P(E) = n(E)/n(S) counts equally likely outcomes (0 ≤ P ≤ 1) with P(not E) = 1 − P(E), while real random trials show statistical scatter around P(E).', mistake: 'Treating 2 coins as having 3 outcomes ({2H, 2T, 1H1T}) instead of 4 equally likely outcomes ({HH, HT, TH, TT}), or forgetting total cards = 52.' }
   };
 
   const MathLabCore = {
@@ -514,7 +528,9 @@
       this.stepMode = 'all';
       this.stepIndex = 0;
       this.ensureState(this.activeChapterId, modId);
-      if (global.Class9Engine) global.Class9Engine.onModuleChange();
+      const ch = this.getChapter();
+      if (ch && ch.grade === 9 && global.Class9Engine) global.Class9Engine.onModuleChange();
+      if (ch && ch.grade === 10 && global.Class10Engine) global.Class10Engine.onModuleChange();
       if (typeof global.app !== 'undefined') {
         if (global.app.syncUrlRoute) global.app.syncUrlRoute();
         if (global.app.renderLeftSidebar) global.app.renderLeftSidebar();
@@ -744,11 +760,15 @@
       const shown = isSingle ? [steps[curIdx]] : steps;
       const isAnim = this.stepTimer !== null;
 
+      const isC10 = ch && ch.grade === 10 && global.Class10Engine;
+      const isHi = !!(isC10 && global.Class10Engine.lang === 'hi');
+      const kickerTxt = isC10 ? (isHi ? 'चरणबद्ध सीखें (LEARN STEP BY STEP)' : 'LEARN STEP BY STEP') : 'HOW IT WORKS — STEP BY STEP';
+
       return `
-        <div class="c9-steps-panel ml-how-panel" aria-label="How It Works Step by Step">
+        <div class="c9-steps-panel ml-how-panel" aria-label="Learn Step by Step">
           <div class="c9-steps-head">
             <div>
-              <span class="c9-steps-kicker">HOW IT WORKS — STEP BY STEP</span>
+              <span class="c9-steps-kicker">${kickerTxt}</span>
               <span class="c9-steps-count">${isSingle ? `Step ${curIdx + 1} of ${total}` : `All ${total} Live Steps`}</span>
             </div>
             <div class="c9-steps-btns">
@@ -826,8 +846,12 @@
       const gradeNum = ch.grade || 6;
       const partTxt = ch.part === 1 ? ' • Part I' : ch.part === 2 ? ' • Part II' : '';
       const dispNum = ch.displayNum || ch.num;
-      const bookName = gradeNum === 9 ? 'Ganita Manjari' : 'Ganita Prakash';
-      const c9Bar = (gradeNum === 9 && global.Class9Engine) ? global.Class9Engine.renderTopStrip(ch, mod) : '';
+      const bookName = gradeNum >= 9 && gradeNum <= 9 ? 'Ganita Manjari' : (gradeNum === 10 ? 'NCERT CBSE Class 10 Mathematics' : 'Ganita Prakash');
+      const c9Bar = (gradeNum === 9 && global.Class9Engine)
+        ? global.Class9Engine.renderTopStrip(ch, mod)
+        : (gradeNum === 10 && global.Class10Engine)
+          ? global.Class10Engine.renderTopStrip(ch, mod)
+          : '';
 
       this.mountEl.innerHTML = `
         <div class="ml-root" id="mlLabRoot" data-chapter="${ch.num}" data-grade="${gradeNum}">
@@ -909,6 +933,9 @@
       if (ch && ch.grade === 9 && global.Class9Engine && global.Class9Engine.renderLearningPanel(el, ch, mod, MathLabHelpers)) {
         return;
       }
+      if (ch && ch.grade === 10 && global.Class10Engine && global.Class10Engine.renderLearningPanel(el, ch, mod, MathLabHelpers)) {
+        return;
+      }
 
       el.innerHTML = `
         ${mod.isExtension ? `<span class="ml-ext-tag">Explore Further (Optional Extension)</span>` : ''}
@@ -938,10 +965,15 @@
       const st = this.getState();
       if (!mod || !this.mountEl) return;
 
-      const isC9Quiz = !!(ch && ch.grade === 9 && global.Class9Engine && global.Class9Engine.mode === 'quiz');
+      const activeEngine = (ch && ch.grade === 9 && global.Class9Engine)
+        ? global.Class9Engine
+        : (ch && ch.grade === 10 && global.Class10Engine)
+          ? global.Class10Engine
+          : null;
+      const isQuizMode = !!(activeEngine && activeEngine.mode === 'quiz');
       const ro = this.mountEl.querySelector('#mlReadouts');
       if (ro) {
-        if (isC9Quiz) {
+        if (isQuizMode) {
           ro.innerHTML = `<span class="ml-pill blue">Chapter ${ch.num} Assessment</span><span class="ml-pill green">60s Timer • Foundation / Medium / Hard</span>`;
         } else if (typeof mod.getReadout === 'function') {
           const pills = mod.getReadout(st, MathLabHelpers) || [];
@@ -951,10 +983,10 @@
 
       const canvas = this.mountEl.querySelector('#mlWorkspaceCanvas');
       if (canvas) {
-        if (isC9Quiz) {
-          canvas.innerHTML = global.Class9Engine.renderQuizStage(ch, MathLabHelpers);
+        if (isQuizMode) {
+          canvas.innerHTML = activeEngine.renderQuizStage(ch, MathLabHelpers);
         } else {
-          const overlay = (ch && ch.grade === 9 && global.Class9Engine) ? global.Class9Engine.renderStageOverlay(ch, mod, MathLabHelpers) : '';
+          const overlay = activeEngine ? activeEngine.renderStageOverlay(ch, mod, MathLabHelpers) : '';
           if (typeof mod.renderStage === 'function') {
             canvas.innerHTML = `${overlay}<div class="ml-html-stage">${mod.renderStage(st, this, MathLabHelpers)}</div>`;
           } else if (typeof mod.renderSVG === 'function') {
@@ -967,7 +999,7 @@
 
       const obsText = this.mountEl.querySelector('#mlObsText');
       if (obsText) {
-        if (isC9Quiz) {
+        if (isQuizMode) {
           obsText.textContent = 'Select or enter your answer before the 60-second timer ends. Read each mathematical explanation to strengthen conceptual mastery.';
         } else if (typeof mod.getObservation === 'function') {
           obsText.textContent = mod.getObservation(st, MathLabHelpers);
@@ -976,7 +1008,7 @@
 
       const stepsHost = this.mountEl.querySelector('#mlStepsHost');
       if (stepsHost) {
-        stepsHost.innerHTML = !isC9Quiz ? this.renderHowItWorksPanel(ch, mod, st, MathLabHelpers) : '';
+        stepsHost.innerHTML = !isQuizMode ? this.renderHowItWorksPanel(ch, mod, st, MathLabHelpers) : '';
       }
 
       const fLine = this.mountEl.querySelector('#mlFormulaLine');
