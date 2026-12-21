@@ -440,6 +440,20 @@
             { cls: 'purple', text: `Revealed: ${st.revealed}/8` }
           ];
         },
+        getSteps(st) {
+          const gen = [];
+          let v = st.start;
+          for (let i = 0; i < st.revealed; i++) {
+            gen.push(v);
+            v = st.rule === 'add' ? v + st.param : st.rule === 'sub' ? v - st.param : st.rule === 'double' ? v * 2 : v + (i + 1);
+          }
+          const ruleTxt = st.rule === 'add' ? `+${st.param}` : st.rule === 'sub' ? `−${st.param}` : st.rule === 'double' ? '×2' : `+(1, 2, 3...)`;
+          return [
+            { title: '1. Identify Starting Term & Rule', formula: `Term₁ = ${st.start}, Rule = ${ruleTxt}`, sub: `Observe how consecutive terms change across the first ${st.revealed} revealed terms.`, result: `a₁ = ${st.start}` },
+            { title: '2. Generate Sequence Step-by-Step', formula: gen.join(' → '), sub: `Apply "${ruleTxt}" repeatedly from left to right.`, result: `a${st.revealed} = ${gen[gen.length - 1]}` },
+            { title: '3. Predict the Next Term', formula: `Next = Term${st.revealed} ${st.rule === 'double' ? '× 2' : ruleTxt} = ${v}`, sub: 'Extending a rule reliably predicts future terms before revealing them.', result: `Next = ${v}` }
+          ];
+        },
         getObservation(st) {
           return `Using the assumed rule (${st.rule === 'add' ? `Add ${st.param}` : st.rule === 'sub' ? `Subtract ${st.param}` : st.rule === 'double' ? 'Multiply by 2' : 'Add +1, then +2, then +3...'}), each new term is built from the previous one. Note: more than one rule can sometimes fit just 2 or 3 starting numbers!`;
         },
@@ -547,6 +561,15 @@
             { cls: 'purple', text: `Total: ${st.rows * st.cols}` }
           ];
         },
+        getSteps(st) {
+          const tot = st.rows * st.cols;
+          const sumTxt = Array(st.rows).fill(st.cols).join(' + ');
+          return [
+            { title: '1. Count Equal Rows & Columns', formula: `Rows = ${st.rows}, Dots per Row = ${st.cols}`, sub: 'Every row contains the exact same number of dots in a rectangular array.', result: `${st.rows} × ${st.cols}` },
+            { title: '2. Connect Repeated Addition to Multiplication', formula: `${sumTxt} = ${st.rows} × ${st.cols}`, sub: `Adding ${st.cols} repeatedly ${st.rows} times multiplies rows × columns.`, result: `${tot} dots` },
+            { title: '3. Interpret Rectangular Grid', formula: `Area / Count = ${tot} units`, sub: `Total dots = ${tot}. Notice swapping rows and columns gives the exact same total!`, result: `${tot} Total` }
+          ];
+        },
         getObservation(st) {
           const sumExpr = Array(st.rows).fill(st.cols).join(' + ');
           return `${st.rows} equal rows with ${st.cols} objects in each row give ${sumExpr} = ${st.rows * st.cols}. Adding 1 row always adds ${st.cols} objects.`;
@@ -615,6 +638,14 @@
             { cls: 'blue', text: `Triangle Step: ${st.n}` },
             { cls: 'orange', text: `Bottom Row: +${st.n} dots` },
             { cls: 'purple', text: `Total Dots: ${this.tri(st.n)}` }
+          ];
+        },
+        getSteps(st) {
+          const terms = Array.from({ length: st.n }, (_, i) => i + 1);
+          const tot = this.tri(st.n);
+          return [
+            { title: '1. List Dots Added Per Row', formula: `Row 1..${st.n}: ${terms.join(' + ')}`, sub: `Each new layer adds 1 more dot than the layer above it.`, result: `Last row = ${st.n}` },
+            { title: '2. Substitute Into Triangular Sum', formula: `T(${st.n}) = ${st.n} × (${st.n} + 1) ÷ 2 = ${st.n * (st.n + 1)} ÷ 2`, sub: `Pairing two identical triangles of n rows forms a ${st.n}×${st.n + 1} rectangle!`, result: `T(${st.n}) = ${tot}` }
           ];
         },
         getObservation(st) {
@@ -706,6 +737,14 @@
             { cls: 'blue', text: `Side: ${st.side} × ${st.side}` },
             { cls: 'orange', text: `New Outer Border: +${added}` },
             { cls: 'purple', text: `Total Squares: ${tot}` }
+          ];
+        },
+        getSteps(st) {
+          const odds = Array.from({ length: st.side }, (_, i) => 2 * i + 1);
+          const tot = st.side * st.side;
+          return [
+            { title: '1. Sum of Consecutive Odd Layers', formula: `${odds.join(' + ')}`, sub: `Each L-shaped border around an ${st.side - 1}×${st.side - 1} square adds 2(${st.side})−1 = ${2 * st.side - 1} tiles.`, result: `+${2 * st.side - 1} border` },
+            { title: '2. Connect Odd Sums to Square Number', formula: `${st.side} × ${st.side} = ${st.side}² = ${tot}`, sub: `The sum of the first ${st.side} odd numbers always builds an exact ${st.side}×${st.side} square!`, result: `${tot} squares` }
           ];
         },
         getObservation(st) {

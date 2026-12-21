@@ -131,6 +131,13 @@
             { cls: 'purple', text: `Legs: √${st.n - 1} and 1` }
           ];
         },
+        getSteps(st) {
+          const val = (Math.sqrt(st.n)).toFixed(4);
+          return [
+            { title: '1. Construct Right Triangle With Legs √(n−1) and 1', formula: `a = √${st.n - 1},   b = 1`, sub: 'The Spiral of Theodorus chains right angles using unit perpendicular steps b = 1.', result: `a²=${st.n - 1}, b²=1` },
+            { title: '2. Apply Pythagoras to Locate Exact Irrational Length', formula: `c² = (√${st.n - 1})² + 1² = ${st.n - 1} + 1 = ${st.n}  ⇒  c = √${st.n} ≈ ${val}`, sub: 'Swinging compass arc of radius √n down to the number line plots the exact geometric position!', result: `√${st.n} ≈ ${val}` }
+          ];
+        },
         getObservation(st) {
           return `Right triangle with base √${st.n - 1} and perpendicular 1 gives hypotenuse √((√${st.n - 1})² + 1²) = √${st.n} ≈ ${(Math.sqrt(st.n)).toFixed(4)} on the number line!`;
         },
@@ -193,6 +200,17 @@
           return [
             { cls: 'blue', text: `${st.p}/${st.q} = ${d.repText}` },
             { cls: d.terminating ? 'green' : 'orange', text: d.terminating ? 'Terminating' : 'Non-Terminating Repeating' }
+          ];
+        },
+        getSteps(st) {
+          const frac = (st.p / st.q).toFixed(6);
+          let qTmp = st.q;
+          while (qTmp % 2 === 0) qTmp /= 2;
+          while (qTmp % 5 === 0) qTmp /= 5;
+          const term = qTmp === 1;
+          return [
+            { title: '1. Factor Denominator q In Lowest Terms', formula: `${st.p}/${st.q} ≈ ${frac}  (Residual after ÷2 & ÷5 = ${qTmp})`, sub: 'Only powers of 2 and 5 divide powers of 10 cleanly.', result: term ? 'Factors: 2, 5 only' : `Factor ${qTmp} present` },
+            { title: '2. Classify Rational Decimal Expansion', formula: term ? 'Terminating Decimal' : 'Non-Terminating Repeating (Cyclic) Decimal', sub: 'Every fraction p/q is Rational (ℚ) — either ending or repeating a block of length ≤ q−1!', result: term ? 'Terminating ✓' : 'Repeating ↻' }
           ];
         },
         getObservation(st) {

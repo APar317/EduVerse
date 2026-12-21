@@ -171,37 +171,10 @@
     },
 
     renderStepsPanel(ch, mod, st, H) {
-      const steps = this.getModuleSteps(mod, st, H);
-      if (!steps.length) return '';
-      const limit = this.stepVisibleCount === null ? steps.length : Math.min(steps.length, this.stepVisibleCount);
-      const isAnim = this.stepAnimTimer !== null;
-      return `
-        <div class="c9-steps-panel" aria-label="Step-by-Step Calculation Breakdown">
-          <div class="c9-steps-head">
-            <div>
-              <span class="c9-steps-kicker">STEP-BY-STEP WORKING &amp; WHAT HAPPENS</span>
-              <span class="c9-steps-count">${limit} of ${steps.length} steps shown</span>
-            </div>
-            <div class="c9-steps-btns">
-              <button class="ml-btn ${isAnim ? 'active' : ''}" onclick="Class9Engine.animateSteps()">▶ Animate Steps</button>
-              ${this.stepVisibleCount !== null ? `<button class="ml-btn" onclick="Class9Engine.showAllSteps()">Show All</button>` : ''}
-            </div>
-          </div>
-          <div class="c9-steps-grid">
-            ${steps.slice(0, limit).map((s, idx) => `
-              <div class="c9-calc-step ${idx === limit - 1 && isAnim ? 'highlight' : ''}">
-                <div class="c9-calc-top">
-                  <span class="c9-calc-num">Step ${idx + 1}</span>
-                  <strong class="c9-calc-title">${H.escapeHtml(s.title)}</strong>
-                  ${s.result ? `<span class="c9-calc-res">${H.escapeHtml(s.result)}</span>` : ''}
-                </div>
-                ${s.formula ? `<div class="c9-calc-formula">${H.escapeHtml(s.formula)}</div>` : ''}
-                ${s.sub ? `<div class="c9-calc-sub">${H.escapeHtml(s.sub)}</div>` : ''}
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
+      if (global.MathLabCore && typeof global.MathLabCore.renderHowItWorksPanel === 'function') {
+        return global.MathLabCore.renderHowItWorksPanel(ch, mod, st, H);
+      }
+      return '';
     },
 
     setMode(nextMode) {

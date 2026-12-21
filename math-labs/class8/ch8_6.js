@@ -66,6 +66,13 @@
             { cls: 'purple', text: `(${st.a}−${st.b})² = (${st.b}−${st.a})² = ${(st.a - st.b) ** 2}` }
           ];
         },
+        getSteps(st) {
+          const sum = st.a + st.b, diff = st.a - st.b, prod = sum * diff;
+          return [
+            { title: '1. Difference of Squares Factor Form', formula: `(${st.a} + ${st.b})(${st.a} − ${st.b}) = ${sum} × ${diff} = ${prod}`, sub: 'Cross-terms +ab and −ab cancel out cleanly!', result: `${prod}` },
+            { title: '2. Verify Squares Subtraction', formula: `${st.a}² − ${st.b}² = ${st.a ** 2} − ${st.b ** 2} = ${st.a ** 2 - st.b ** 2}`, sub: `Also (${st.a}−${st.b})² = ${(st.a - st.b) ** 2}.`, result: `= ${prod} ✓` }
+          ];
+        },
         getObservation(st) {
           return `Notice (${st.a} − ${st.b})² = (${st.b} − ${st.a})² = ${(st.a - st.b) ** 2} because negatives squared cancel! Meanwhile a² − b² factors cleanly into (${st.a} + ${st.b})(${st.a} − ${st.b}).`;
         },

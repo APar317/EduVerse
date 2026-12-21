@@ -164,6 +164,14 @@
             { cls: ev.ok ? 'green' : 'rose', text: ev.ok ? `Value = ${ev.value}` : 'Syntax Error' }
           ];
         },
+        getSteps(st) {
+          const ev = evaluateExpression(st.expr);
+          if (!ev.ok) return [{ title: '1. Syntax Validation', formula: st.expr, sub: ev.error || 'Fix brackets or operators first.', result: 'Fix Syntax' }];
+          return [
+            { title: '1. Parse Valid Arithmetic Expression', formula: `${st.expr}`, sub: `Verify balanced brackets and valid tokens (${(ev.steps || []).length} evaluation step(s)).`, result: 'Valid ✓' },
+            { title: '2. Evaluate Using Precedence (Brackets → ×/÷ → +/-)', formula: (ev.steps || []).join('  →  ') || `${st.expr} = ${ev.value}`, sub: 'Strictly follow operation precedence rather than blind left-to-right arithmetic.', result: `= ${ev.value}` }
+          ];
+        },
         getObservation(st) {
           const ev = evaluateExpression(st.expr);
           if (!ev.ok) return `Invalid expression: ${ev.error}`;
@@ -238,6 +246,14 @@
           return [
             { cls: 'purple', text: `Terms Found: ${terms.length}` },
             { cls: ev.ok ? 'green' : 'rose', text: ev.ok ? `Total = ${ev.value}` : 'Invalid Syntax' }
+          ];
+        },
+        getSteps(st) {
+          const ev = evaluateExpression(st.expr);
+          const terms = splitTopTerms(st.expr);
+          return [
+            { title: '1. Identify Terms Separated by Top-Level + / −', formula: terms.join('   |   ') || st.expr, sub: 'Multiplication stays tightly bound inside each single term before terms are added/subtracted.', result: `${terms.length} term(s)` },
+            { title: '2. Sum Evaluated Terms Commutatively', formula: ev.ok ? `${st.expr} = ${ev.value}` : 'Invalid Expression', sub: 'Reordering full terms (keeping each term’s sign) never changes the final value!', result: ev.ok ? `Total = ${ev.value}` : 'Error' }
           ];
         },
         getObservation(st) {

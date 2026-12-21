@@ -131,6 +131,18 @@
             { cls: 'green', text: `GCD(${st.a}, ${st.b}) = ${r.gcd}` }
           ];
         },
+        getSteps(st) {
+          let x = Math.max(st.a, st.b), y = Math.min(st.a, st.b), lines = [];
+          while (y > 0 && lines.length < 4) {
+            const q = Math.floor(x / y), rem = x % y;
+            lines.push(`${x} = ${y}×${q} + ${rem}`);
+            x = y; y = rem;
+          }
+          return [
+            { title: '1. Euclidean Remainder Chain', formula: lines.join('  →  '), sub: 'Any common divisor of (a, b) also divides a mod b, shrinking numbers geometrically!', result: `Steps: ${lines.length}` },
+            { title: '2. Read Last Non-Zero Remainder', formula: `GCD(${st.a}, ${st.b}) = ${x}`, sub: 'When remainder hits 0, the current divisor IS the exact Greatest Common Divisor.', result: `GCD = ${x}` }
+          ];
+        },
         getObservation(st) {
           const r = euclidSteps(st.a, st.b);
           return `Every remainder shrinks strictly smaller until r = 0; the last divisor ${r.gcd} is GCD(${st.a}, ${st.b})!`;
@@ -196,6 +208,14 @@
           return [
             { cls: 'blue', text: `√${st.n} Checks = ${checks} (vs ${st.n} naive)` },
             { cls: 'green', text: `${divs.length} Divisors Found` }
+          ];
+        },
+        getSteps(st, H) {
+          const lim = Math.floor(Math.sqrt(st.n));
+          const divs = H.getFactors(st.n);
+          return [
+            { title: '1. Bound Divisor Loop by √N', formula: `Test integers i from 1 to ⌊√${st.n}⌋ = ${lim}`, sub: `Cutting loop from ${st.n} down to ${lim} avoids ${(100 - Math.round((lim / st.n) * 100))}% redundant work!`, result: `Max i = ${lim}` },
+            { title: '2. Harvest Symmetric Factor Pairs (i, N/i)', formula: `Divisors(${st.n}) = { ${divs.join(', ')} }`, sub: 'Every divisor i ≤ √N pairs immediately with N ÷ i ≥ √N.', result: `${divs.length} divisors` }
           ];
         },
         getObservation(st) {

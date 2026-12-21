@@ -413,6 +413,15 @@
             { cls: 'purple', text: `Digit Sum: ${sum}` }
           ];
         },
+        getSteps(st) {
+          const str = st.digits.join('') || '0';
+          const sum = st.digits.reduce((a, b) => a + b, 0);
+          const len = st.digits.length;
+          return [
+            { title: '1. Read Individual Digits', formula: `Digits: [${st.digits.join(', ')}]`, sub: `A number uses digits arranged by place value (${len} slot${len === 1 ? '' : 's'}).`, result: `Value = ${parseInt(str, 10) || 0}` },
+            { title: '2. Sum Digits Regardless of Order', formula: `${st.digits.join(' + ')} = ${sum}`, sub: `Rearranging digits changes place values drastically while keeping the Digit Sum ${sum} fixed!`, result: `Digit Sum = ${sum}` }
+          ];
+        },
         getObservation(st) {
           const str = st.digits.join('') || '0';
           const numVal = parseInt(str, 10) || 0;
@@ -593,6 +602,16 @@
             { cls: 'blue', text: `Start: ${st.input}` },
             { cls: 'orange', text: `Steps Taken: ${st.rows.length}` },
             { cls: st.cur === '6174' ? 'green' : 'purple', text: `Current: ${st.cur}` }
+          ];
+        },
+        getSteps(st) {
+          const digs = String(st.cur).padStart(4, '0').split('');
+          const asc = digs.slice().sort().join('');
+          const desc = digs.slice().sort((a, b) => b - a).join('');
+          const diff = String(parseInt(desc, 10) - parseInt(asc, 10)).padStart(4, '0');
+          return [
+            { title: '1. Sort 4 Digits Descending & Ascending', formula: `Max = ${desc}, Min = ${asc}`, sub: `Arrange the 4 digits of ${st.cur} from largest to smallest and smallest to largest.`, result: `${desc} & ${asc}` },
+            { title: '2. Subtract Min from Max', formula: `${desc} − ${asc} = ${diff}`, sub: st.cur === '6174' ? '6174 loops to itself forever (7641 − 1467 = 6174)!' : 'Next iteration repeats using the digits of this difference.', result: `Next = ${diff}` }
           ];
         },
         getObservation(st) {
@@ -1054,6 +1073,15 @@
             { cls: 'blue', text: `Steps: ${st.seq.length - 1}` },
             { cls: 'orange', text: `Peak: ${peak}` },
             { cls: cur === 1 ? 'green' : 'purple', text: `Current: ${cur}` }
+          ];
+        },
+        getSteps(st) {
+          const cur = st.seq[st.seq.length - 1];
+          const isEven = cur % 2 === 0;
+          const next = isEven ? cur / 2 : 3 * cur + 1;
+          return [
+            { title: '1. Check Parity of Current Term', formula: `${cur} is ${isEven ? 'EVEN (÷ 2 rule)' : 'ODD (3n + 1 rule)'}`, sub: `Even numbers halve downward; odd numbers jump to 3n + 1 (turning even next step!).`, result: `n = ${cur}` },
+            { title: '2. Compute Next Collatz Term', formula: isEven ? `${cur} ÷ 2 = ${next}` : `3×${cur} + 1 = ${next}`, sub: `Sequence length so far: ${st.seq.length} term(s), Peak = ${Math.max(...st.seq)}.`, result: `Next = ${next}` }
           ];
         },
         getObservation(st) {

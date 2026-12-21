@@ -31,6 +31,15 @@
             { cls: 'purple', text: `1 decimal + 1 decimal → 2 decimal places` }
           ];
         },
+        getSteps(st) {
+          const ia = Math.round(st.a * 10), ib = Math.round(st.b * 10);
+          const iprod = ia * ib;
+          const prod = Number((iprod / 100).toFixed(2));
+          return [
+            { title: '1. Multiply Ignoring Decimal Points', formula: `${ia} × ${ib} = ${iprod}`, sub: `Treat ${st.a} = ${ia}/10 and ${st.b} = ${ib}/10 as whole-number fractions.`, result: `${iprod}` },
+            { title: '2. Shift Decimal Left by Total Decimal Places (1 + 1 = 2)', formula: `${iprod} ÷ (10 × 10) = ${prod}`, sub: 'Tenths × Tenths always produces Hundredths (2 places right of decimal point).', result: `${prod}` }
+          ];
+        },
         getObservation(st) {
           const ia = Math.round(st.a * 10), ib = Math.round(st.b * 10);
           return `Rewrite as (${ia}/10) × (${ib}/10) = ${ia * ib}/100 = ${(ia * ib / 100).toFixed(2)}. Splitting Whole + Tenths sums all 4 rectangle regions identically!`;
@@ -87,6 +96,15 @@
         getReadout(st) {
           const op = st.pow >= 0 ? `× ${Math.pow(10, st.pow)}` : `÷ ${Math.pow(10, -st.pow)}`;
           return [{ cls: 'blue', text: `${st.base} ${op} = ${this.result(st)}` }];
+        },
+        getSteps(st) {
+          const p = Math.abs(st.pow);
+          const op = st.pow >= 0 ? `× ${Math.pow(10, p)}` : `÷ ${Math.pow(10, p)}`;
+          const dir = st.pow >= 0 ? `shift digits LEFT (decimal shifts RIGHT) by ${p}` : `shift digits RIGHT (decimal shifts LEFT) by ${p}`;
+          return [
+            { title: '1. Count Power of 10 Zeros', formula: `${st.base} ${op}`, sub: `Multiplying by 10^${p} scales UP; dividing scales DOWN.`, result: `${p} place(s)` },
+            { title: '2. Apply Decimal Place Shift', formula: `${st.base} ${op} = ${this.result(st)}`, sub: `Always ${dir} — never change digits, only place values!`, result: `= ${this.result(st)}` }
+          ];
         },
         getObservation(st) {
           const dir = st.pow > 0 ? `${st.pow} places RIGHT (digits shift left)` : st.pow < 0 ? `${-st.pow} places LEFT (digits shift right)` : 'unchanged';
@@ -153,6 +171,15 @@
         getReadout(st) {
           const r = this.scaleDiv(st.a, st.b);
           return [{ cls: r.ok ? 'blue' : 'rose', text: r.ok ? `${st.a} ÷ ${st.b} = ${r.q}` : r.err }];
+        },
+        getSteps(st) {
+          const r = this.scaleDiv(st.a, st.b);
+          if (!r.ok) return [{ title: '1. Divisor Check', formula: `${st.a} ÷ ${st.b}`, sub: r.err || 'Cannot divide by zero.', result: 'Invalid' }];
+          const mul = 100;
+          return [
+            { title: '1. Eliminate Decimal From Divisor by Scaling Both ×100', formula: `(${st.a} × 100) ÷ (${st.b} × 100) = ${Math.round(st.a * mul)} ÷ ${Math.round(st.b * mul)}`, sub: 'Multiplying numerator & denominator by the same power of 10 preserves the quotient identically!', result: `${Math.round(st.a * mul)} ÷ ${Math.round(st.b * mul)}` },
+            { title: '2. Compute Whole-Number Division', formula: `${st.a} ÷ ${st.b} = ${r.q}`, sub: `Check: ${r.q} × ${st.b} = ${st.a}.`, result: `= ${r.q}` }
+          ];
         },
         getObservation(st) {
           const r = this.scaleDiv(st.a, st.b);

@@ -22,6 +22,15 @@
         getReadout(st) {
           return [{ cls: 'blue', text: `${st.mapCm} cm on 1:${st.scale.toLocaleString()} map = ${this.groundKm(st)} km real distance` }];
         },
+        getSteps(st) {
+          const realCm = st.mapCm * st.scale;
+          const realM = realCm / 100;
+          const km = Number((realCm / 100000).toFixed(2));
+          return [
+            { title: '1. Multiply Map Distance by Scale Ratio', formula: `${st.mapCm} cm × ${st.scale.toLocaleString()} = ${realCm.toLocaleString()} cm`, sub: `Each 1 cm on the map equals ${st.scale.toLocaleString()} cm in reality.`, result: `${realM.toLocaleString()} m` },
+            { title: '2. Convert Centimetres to Kilometres (÷ 100,000)', formula: `${realCm.toLocaleString()} ÷ 100,000 = ${km} km`, sub: 'Since 1 m = 100 cm and 1 km = 1000 m, 1 km = 100,000 cm.', result: `${km} km` }
+          ];
+        },
         getObservation(st) {
           return `${st.mapCm} × ${st.scale.toLocaleString()} = ${(st.mapCm * st.scale).toLocaleString()} cm = ${this.groundKm(st)} km (since 1 km = 1,00,000 cm)!`;
         },
@@ -138,6 +147,13 @@
         getReadout(st) {
           const hrs = Number((90 / st.speed).toFixed(2));
           return [{ cls: 'orange', text: `${st.speed} km/h × ${hrs} hrs = 90 km Constant!` }];
+        },
+        getSteps(st) {
+          const hrs = Number((90 / st.speed).toFixed(2));
+          return [
+            { title: '1. Apply Inverse Proportion Constant Product', formula: `Speed × Time = Distance = 90 km (x · y = k)`, sub: 'Fixing total distance forces Speed and Time to vary inversely!', result: `k = 90 km` },
+            { title: '2. Solve for Time at Current Speed', formula: `Time = 90 ÷ ${st.speed} = ${hrs} hr(s)`, sub: `Doubling speed halves travel time cleanly while keeping product = 90!`, result: `${hrs} hrs` }
+          ];
         },
         getObservation(st) {
           return `As Speed increases to ${st.speed} km/h, Time shrinks proportionally to ${(90 / st.speed).toFixed(2)} hours so Speed × Time remains invariant (90)!`;

@@ -305,6 +305,13 @@ const DreamWorld = {
             <div class="dg-ctx-formula">Area = ${item.w} × ${item.h} = ${area} m²</div>
           `}
           <div style="margin-top:4px; font-size:0.72rem; color:#475569; font-weight:700;">💡 ${actionTip}</div>
+          <div style="margin-top:4px; padding:4px 6px; border-radius:6px; background:#fff7ed; color:#9a3412; font-size:0.7rem; font-weight:700;">
+            ${isTri
+              ? '⚠️ Remember: Triangle Area is HALF of (Base × Height), while Perimeter sums the 3 outer edges!'
+              : (item.w === item.h
+                ? '⚠️ Square Rule: Area = Side × Side (m²), Perimeter = 4 × Side (m) — never mix both!'
+                : '⚠️ Check Units: Space covered on grass = Length × Breadth (m²); outer fence = 2 × (L + B) m.')}
+          </div>
         </div>
         ${isTri ? `
           <div class="dg-inline-form">

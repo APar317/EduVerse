@@ -197,6 +197,20 @@
             { cls: par ? 'purple' : 'green', text: par ? (st.b1 === st.b2 ? 'Coincident Lines' : 'Parallel (a₁ = a₂)') : `Cross at (${ix}, ${iy})` }
           ];
         },
+        getSteps(st) {
+          if (st.a1 === st.a2) {
+            return [
+              { title: '1. Compare Slopes a₁ and a₂', formula: `a₁ = ${st.a1} == a₂ = ${st.a2}`, sub: 'Equal slopes mean both lines rise equally fast with x — never tilting toward one another.', result: st.b1 === st.b2 ? 'Same Line' : 'Parallel ∥' },
+              { title: '2. Compare Intercepts b₁ vs b₂', formula: `b₁ = ${st.b1} vs b₂ = ${st.b2}`, sub: st.b1 === st.b2 ? 'Infinitely many common points!' : '0 common intersection points (No Solution).', result: st.b1 === st.b2 ? '∞ Solutions' : '0 Solutions' }
+            ];
+          }
+          const ix = Number(((st.b2 - st.b1) / (st.a1 - st.a2)).toFixed(2));
+          const iy = Number((st.a1 * ix + st.b1).toFixed(2));
+          return [
+            { title: '1. Equate Both Linear Polynomials P₁(x) = P₂(x)', formula: `${st.a1}x + (${st.b1}) = ${st.a2}x + (${st.b2})`, sub: 'Intersection point (x, y) satisfies both rules simultaneously.', result: `(${st.a1 - st.a2})x = ${st.b2 - st.b1}` },
+            { title: '2. Solve x, Then Substitute Back for y', formula: `x = ${st.b2 - st.b1} ÷ ${st.a1 - st.a2} = ${ix}  ⇒  y = ${st.a1}(${ix}) + (${st.b1}) = ${iy}`, sub: 'Check on Line 2: ' + st.a2 + `(${ix}) + (${st.b2}) = ${Number((st.a2 * ix + st.b2).toFixed(2))}.`, result: `(${ix}, ${iy})` }
+          ];
+        },
         getObservation(st) {
           if (st.a1 === st.a2) return st.b1 === st.b2 ? 'Identical equations produce the exact same line.' : `Equal slopes (a₁ = a₂ = ${st.a1}) with different b keep the two lines strictly parallel!`;
           const ix = Math.round(((st.b2 - st.b1) / (st.a1 - st.a2)) * 100) / 100;

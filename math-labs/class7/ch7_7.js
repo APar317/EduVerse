@@ -36,6 +36,13 @@
             { cls: ok ? 'green' : 'rose', text: ok ? 'Valid Triangle (Arcs Meet!)' : 'Impossible Triangle (Arcs Miss!)' }
           ];
         },
+        getSteps(st) {
+          const ok = (st.a + st.b > st.c) && (st.b + st.c > st.a) && (st.c + st.a > st.b);
+          return [
+            { title: '1. Check All 3 Triangle Inequality Sums', formula: `${st.a}+${st.b}=${st.a + st.b} > ${st.c},  ${st.b}+${st.c}=${st.b + st.c} > ${st.a},  ${st.c}+${st.a}=${st.c + st.a} > ${st.b}`, sub: 'Any pair of compass arms MUST sum strictly longer than the base gap to cross above!', result: ok ? 'All 3 Pass ✓' : 'Inequality Fails ✗' },
+            { title: '2. Interpret Geometric Arc Intersection', formula: ok ? 'Compass arcs intersect cleanly → Unique Triangle' : 'Gap too wide (or arms equal base flat) → Impossible Triangle', sub: 'Even if 2 checks pass, failing 1 inequality prevents closure.', result: ok ? 'Valid Δ ✓' : 'No Triangle' }
+          ];
+        },
         getObservation(st) {
           const ok = triangleExists(st.a, st.b, st.c);
           if (ok) return `${st.a} + ${st.b} = ${st.a + st.b} > ${st.c} (and all 3 pair checks pass): the two circles intersect above BC to form vertex A!`;
@@ -165,6 +172,13 @@
             { cls: ok ? 'green' : 'rose', text: ok ? `Valid! Third ∠A = ${180 - sum}°` : '≥ 180° — Rays Never Meet Above!' }
           ];
         },
+        getSteps(st) {
+          const sum = st.B + st.C, rem = 180 - sum;
+          return [
+            { title: '1. Sum the Two Base Angles', formula: `∠B + ∠C = ${st.B}° + ${st.C}° = ${sum}°`, sub: 'Two upward rays from B and C can converge at a point above only if their sum stays strictly below 180°.', result: `${sum}°` },
+            { title: '2. Subtract from 180° Angle Sum', formula: sum < 180 ? `∠A = 180° − ${sum}° = ${rem}°` : `${sum}° ≥ 180° → Rays diverge/parallel!`, sub: 'Every Euclidean triangle has total interior angles = 180°.', result: sum < 180 ? `∠A = ${rem}°` : 'Impossible ✗' }
+          ];
+        },
         getObservation(st) {
           const sum = st.B + st.C;
           return sum < 180
@@ -274,6 +288,13 @@
             { cls: 'blue', text: `∠A=${ag.A}°, ∠B=${ag.B}°, ∠C=${ag.C}°` },
             { cls: 'green', text: `Sum = 180°` },
             { cls: 'orange', text: `Exterior ∠ACD = ${ag.ext}°` }
+          ];
+        },
+        getSteps(st, H) {
+          const ag = typeof this.angles === 'function' ? this.angles(st, H) : { A: 60, B: 60, C: 60, ext: 120 };
+          return [
+            { title: '1. Sum Interior Triangle Angles', formula: `∠A (${ag.A}°) + ∠B (${ag.B}°) + ∠C (${ag.C}°) = ${ag.A + ag.B + ag.C}°`, sub: 'Dragging any vertex shifts individual corners while keeping the sum constant at 180°.', result: 'Sum = 180°' },
+            { title: '2. Verify Exterior Angle Theorem', formula: `Exterior ∠ACD = 180° − ∠C = ∠A + ∠B = ${ag.A}° + ${ag.B}° = ${ag.ext}°`, sub: 'An exterior angle always equals the sum of the two opposite interior angles!', result: `∠ACD = ${ag.ext}°` }
           ];
         },
         getObservation(st) {

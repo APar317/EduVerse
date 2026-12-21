@@ -30,6 +30,14 @@
             { cls: 'purple', text: `Factor Count: ${fa.length}` }
           ];
         },
+        getSteps(st, H) {
+          const fa = H.getFactors(st.a);
+          const pairs = fa.filter(f => f * f <= st.a).map(f => `${f} × ${st.a / f}`);
+          return [
+            { title: '1. Find Factor Pairs Dividing Without Remainder', formula: pairs.join('  |  '), sub: `Check divisors d from 1 up to √${st.a}: every exact division produces two factors (d, ${st.a}÷d).`, result: `${pairs.length} pairs` },
+            { title: '2. List All Factors in Ascending Order', formula: `Factors(${st.a}) = { ${fa.join(', ')} }`, sub: `1 divides every number, and ${st.a} is always its own largest factor.`, result: `${fa.length} factors` }
+          ];
+        },
         getObservation(st, H) {
           const fa = H.getFactors(st.a);
           if (st.compareMode) {
@@ -132,6 +140,14 @@
           return [
             { cls: 'blue', text: `Number: ${st.n} (${factors.length} factor${factors.length === 1 ? '' : 's'})` },
             { cls: c.cls, text: c.label }
+          ];
+        },
+        getSteps(st, H) {
+          const f = H.getFactors(st.n);
+          const cls = st.n === 1 ? 'Neither Prime nor Composite (only 1 factor)' : f.length === 2 ? 'Prime Number (exact 2 factors: 1 & itself)' : 'Composite Number (more than 2 factors)';
+          return [
+            { title: '1. List All Exact Divisors', formula: `Factors(${st.n}) = { ${f.join(', ')} }`, sub: `Only numbers with zero remainder belong in the factor list.`, result: `Count = ${f.length}` },
+            { title: '2. Apply Definition of Prime vs Composite', formula: cls, sub: `A prime number has EXACTLY two distinct factors (1 and itself). Note why 1 is excluded!`, result: H.isPrime(st.n) ? 'PRIME ✓' : (st.n === 1 ? 'Unit (1)' : 'COMPOSITE') }
           ];
         },
         getObservation(st, H) {
@@ -297,6 +313,15 @@
             { cls: co ? 'green' : 'rose', text: co ? 'CO-PRIME (HCF = 1) ✓' : `NOT Co-Prime (Common Factor ${hcf})` }
           ];
         },
+        getSteps(st, H) {
+          const fa = H.getFactors(st.a), fb = H.getFactors(st.b);
+          const common = fa.filter(x => fb.includes(x));
+          const hcf = H.gcd(st.a, st.b);
+          return [
+            { title: '1. Find Factors of Both Numbers', formula: `F(${st.a}) = {${fa.join(', ')}}  |  F(${st.b}) = {${fb.join(', ')}}`, sub: 'Compare the two factor lists to locate shared divisors.', result: `${common.length} common` },
+            { title: '2. Pick Greatest Common Factor (HCF)', formula: `Common = {${common.join(', ')}} → HCF = ${hcf}`, sub: hcf === 1 ? `${st.a} and ${st.b} share ONLY 1 — therefore they are Co-Prime!` : `${hcf} divides both > 1, so they are NOT Co-Prime.`, result: hcf === 1 ? 'CO-PRIME' : `HCF = ${hcf}` }
+          ];
+        },
         getObservation(st, H) {
           const hcf = H.gcd(st.a, st.b);
           const bothComp = !H.isPrime(st.a) && st.a > 1 && !H.isPrime(st.b) && st.b > 1;
@@ -387,6 +412,15 @@
             { cls: 'blue', text: `Root: ${st.n}` },
             { cls: allPrime ? 'green' : 'purple', text: allPrime ? `${st.n} = ${sorted.join(' × ')}` : `Click composite node to split` },
             { cls: 'orange', text: `Leaf Product = ${prod}` }
+          ];
+        },
+        getSteps(st, H) {
+          const leaves = this.collectLeaves(st.tree).map(l => l.val).sort((a, b) => a - b);
+          const allPrime = leaves.every(v => H.isPrime(v));
+          const prod = leaves.reduce((a, b) => a * b, 1);
+          return [
+            { title: '1. Split Composite Branches Into Factor Pairs', formula: `Current Leaves = ${leaves.join(' × ')}`, sub: 'Every branch splits n into two factors > 1 until no composite leaf remains.', result: `Product = ${prod}` },
+            { title: '2. Check All Leaves Are Prime', formula: allPrime ? `Unique Prime Factorisation: ${st.n} = ${leaves.join(' × ')}` : 'Click highlighted composite leaf to split further!', sub: 'No matter how you split first, sorting the final prime leaves yields the exact same result!', result: allPrime ? 'All Prime ✓' : 'In Progress' }
           ];
         },
         getObservation(st, H) {
@@ -534,6 +568,14 @@
           return [
             { cls: 'blue', text: `Testing ${st.num} ÷ ${st.div}` },
             { cls: res.ok ? 'green' : 'rose', text: res.ok ? `DIVISIBLE (Remainder = 0)` : `NOT Divisible (Remainder = ${res.rem})` }
+          ];
+        },
+        getSteps(st) {
+          const res = this.testDiv(st.num, st.div);
+          const q = Math.floor(st.num / st.div);
+          return [
+            { title: '1. Apply Divisibility Shortcut Rule', formula: `Rule Check (${st.div}) on ${st.num}`, sub: res.reason || `Check remainder of ${st.num} ÷ ${st.div}.`, result: res.ok ? 'Rule Passes ✓' : 'Rule Fails ✗' },
+            { title: '2. Verify Euclidean Division', formula: `${st.num} = ${st.div} × ${q} + ${res.rem}`, sub: `Zero remainder proves ${st.div} is an exact factor of ${st.num}.`, result: `Rem = ${res.rem}` }
           ];
         },
         getObservation(st) {

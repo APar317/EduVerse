@@ -730,3 +730,162 @@ body.light-theme #laLab .la-btn.primary:hover {
     grid-column: 1 / -1;
   }
 }
+
+/* HOW IT WORKS — STEP BY STEP Panel inside Lines & Angles Lab */
+#laLab .la-how-panel {
+  margin-top: 6px;
+  padding: 12px;
+  background: var(--la-bg-soft, rgba(15, 23, 42, 0.55));
+  border: 1px solid var(--la-border-soft);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#laLab .la-how-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#laLab .la-how-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: var(--la-blue, #38bdf8);
+  text-transform: uppercase;
+}
+
+#laLab .la-how-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#laLab .la-step-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--la-blue, #38bdf8);
+}
+
+#laLab .la-mini-btn {
+  padding: 4px 9px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  border-radius: 7px;
+  border: 1px solid var(--la-border-soft);
+  background: var(--la-card);
+  color: var(--la-ink);
+  cursor: pointer;
+}
+
+#laLab .la-mini-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#laLab .la-mini-btn.active {
+  border-color: var(--la-blue, #38bdf8);
+  color: var(--la-blue, #38bdf8);
+}
+
+#laLab .la-how-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+#laLab .la-how-card {
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--la-border-soft);
+  background: var(--la-card);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#laLab .la-how-card.current {
+  border-color: var(--la-blue, #38bdf8);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+}
+
+#laLab .la-how-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+#laLab .la-how-step-title {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--la-ink);
+}
+
+#laLab .la-how-step-res {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--la-green, #34d399);
+}
+
+#laLab .la-how-formula {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--la-purple, #c084fc);
+  word-break: break-word;
+}
+
+#laLab .la-how-sub {
+  font-size: 0.75rem;
+  color: var(--la-sub);
+  line-height: 1.4;
+}
+
+#laLab .la-insight-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#laLab .la-insight-btn {
+  padding: 5px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 1px solid var(--la-border-soft);
+  background: var(--la-card);
+  color: var(--la-sub);
+  cursor: pointer;
+}
+
+#laLab .la-insight-btn.active {
+  border-color: var(--la-purple, #a78bfa);
+  color: var(--la-ink);
+}
+
+#laLab .la-insight-box {
+  padding: 9px 11px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+#laLab .la-insight-box.why {
+  background: rgba(56, 189, 248, 0.1);
+  border-left: 3px solid var(--la-blue, #38bdf8);
+  color: var(--la-ink);
+}
+
+#laLab .la-insight-box.mistake {
+  background: rgba(251, 146, 60, 0.12);
+  border-left: 3px solid var(--la-orange, #fb923c);
+  color: var(--la-ink);
+}

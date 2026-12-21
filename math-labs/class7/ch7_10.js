@@ -92,6 +92,15 @@
             { cls: st.a * st.b >= 0 ? 'green' : 'rose', text: st.a >= 0 ? `Placed ${st.a} groups of ${st.b}` : `Inserted Zero Pairs, Removed ${Math.abs(st.a)}×(${st.b})` }
           ];
         },
+        getSteps(st) {
+          const sameSign = (st.a >= 0 && st.b >= 0) || (st.a < 0 && st.b < 0);
+          const absProd = Math.abs(st.a) * Math.abs(st.b);
+          const prod = st.a * st.b;
+          return [
+            { title: '1. Multiply Absolute Magnitudes', formula: `|${st.a}| × |${st.b}| = ${Math.abs(st.a)} × ${Math.abs(st.b)} = ${absProd}`, sub: 'First compute the numeric product ignoring signs.', result: `${absProd}` },
+            { title: '2. Determine Product Sign Rule', formula: `${st.a >= 0 ? '(+)' : '(−)'} × ${st.b >= 0 ? '(+)' : '(−)'} → ${prod === 0 ? '0' : sameSign ? 'POSITIVE (+)' : 'NEGATIVE (−)'}`, sub: st.a < 0 && st.b < 0 ? 'Removing negative debts reverses sign to Positive!' : 'Opposite signs yield Negative; same signs yield Positive.', result: `= ${prod}` }
+          ];
+        },
         getObservation(st) {
           if (st.a >= 0) return `Multiplier ${st.a} ≥ 0: place ${st.a} groups of ${Math.abs(st.b)} ${st.b >= 0 ? 'Green (+1)' : 'Red (−1)'} tokens into empty bag → net = ${st.a * st.b}.`;
           const negPairs = Math.abs(st.a) * Math.abs(st.b);
@@ -174,6 +183,14 @@
             { cls: 'green', text: `${st.a}×${st.b} + ${st.a}×${st.c} = ${rhs} ✓` }
           ];
         },
+        getSteps(st) {
+          const sum = st.b + st.c, lhs = st.a * sum;
+          const p1 = st.a * st.b, p2 = st.a * st.c, rhs = p1 + p2;
+          return [
+            { title: '1. Evaluate LHS (Brackets First)', formula: `${st.a} × (${st.b} + ${st.c}) = ${st.a} × (${sum}) = ${lhs}`, sub: 'Compute inside brackets first, then multiply with outer integer.', result: `LHS = ${lhs}` },
+            { title: '2. Evaluate RHS (Distribute & Sum)', formula: `(${st.a}×${st.b}) + (${st.a}×${st.c}) = ${p1} + (${p2}) = ${rhs}`, sub: 'Identical LHS and RHS prove distributivity holds for negative integers too!', result: `RHS = ${rhs} ✓` }
+          ];
+        },
         getObservation(st) {
           return `In the ladder with multiplicand ${st.b}, each step downward adds ${-st.b}. Crossing 0 turns negative products positive when b < 0!`;
         },
@@ -224,6 +241,14 @@
         getReadout(st) {
           const r = this.divide(st.dividend, st.divisor);
           return [{ cls: r.ok ? 'blue' : 'rose', text: r.ok ? `${st.dividend} ÷ (${st.divisor}) = ${r.q}` : `${st.dividend} ÷ 0 = Undefined` }];
+        },
+        getSteps(st) {
+          const r = this.divide(st.dividend, st.divisor);
+          if (!r.ok) return [{ title: '1. Zero Divisor Guard', formula: `${st.dividend} ÷ 0 = Undefined`, sub: 'No number multiplied by 0 can recover a non-zero dividend!', result: 'Undefined' }];
+          return [
+            { title: '1. Divide Magnitudes', formula: `${Math.abs(st.dividend)} ÷ ${Math.abs(st.divisor)} = ${Math.abs(r.q)}`, sub: 'Division is the inverse of multiplication.', result: `|q| = ${Math.abs(r.q)}` },
+            { title: '2. Apply Quotient Sign & Check', formula: `${st.dividend} ÷ (${st.divisor}) = ${r.q}  [Check: (${st.divisor}) × (${r.q}) = ${st.dividend}]`, sub: 'Same signs give Positive quotient; opposite signs give Negative quotient.', result: `q = ${r.q}` }
+          ];
         },
         getObservation(st) {
           const r = this.divide(st.dividend, st.divisor);

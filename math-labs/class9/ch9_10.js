@@ -46,6 +46,16 @@
             { cls: 'purple', text: `Mode = ${s.mode}` }
           ];
         },
+        getSteps(st) {
+          const arr = [...st.base, st.extra].sort((a, b) => a - b);
+          const n = arr.length, sum = arr.reduce((a, b) => a + b, 0);
+          const mean = Number((sum / n).toFixed(2));
+          const med = arr[Math.floor(n / 2)];
+          return [
+            { title: '1. Compute Mean (Arithmetic Average)', formula: `Sum ÷ ${n} = (${arr.join(' + ')}) ÷ ${n} = ${sum} ÷ ${n} = ${mean}`, sub: `Slider x = ${st.extra} shifts Mean linearly.`, result: `Mean = ${mean}` },
+            { title: '2. Find Sorted Median & Most Frequent Mode', formula: `Sorted [${arr.join(', ')}] → Middle = ${med}`, sub: 'Notice Median stays anchored near centre even if x spikes way higher!', result: `Median = ${med}` }
+          ];
+        },
         getObservation(st) {
           const all = [...st.base, st.extra];
           const s = statsOf(all);
@@ -216,6 +226,15 @@
           return [
             { cls: 'blue', text: `School A Pass Rate = ${pA}% (${st.aPass}/50)` },
             { cls: 'orange', text: `School B Pass Rate = ${pB}% (${st.bPass}/120)` }
+          ];
+        },
+        getSteps(st) {
+          const aTot = st.aPass + st.aFail, bTot = st.bPass + st.bFail;
+          const rA = Number(((st.aPass / (aTot || 1)) * 100).toFixed(1));
+          const rB = Number(((st.bPass / (bTot || 1)) * 100).toFixed(1));
+          return [
+            { title: '1. Normalize Raw Counts to Percentage Basis (Per 100)', formula: `School A: ${st.aPass}/${aTot} × 100 = ${rA}%   |   School B: ${st.bPass}/${bTot} × 100 = ${rB}%`, sub: 'Raw pass counts deceive when school totals differ (50 vs 120)!', result: `${rA}% vs ${rB}%` },
+            { title: '2. Compare True Performance Rate', formula: rA > rB ? `School A higher rate (${rA}% > ${rB}%) despite fewer students!` : `School B higher rate (${rB}% ≥ ${rA}%)`, sub: 'Always scale comparisons to common denominator (100%).', result: rA >= rB ? 'School A Leads' : 'School B Leads' }
           ];
         },
         getObservation(st) {

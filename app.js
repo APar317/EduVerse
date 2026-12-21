@@ -330,7 +330,7 @@ const app = {
     }
     this.loadedClass9Scripts[chNum] = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `math-labs/class9/ch9_${chNum}.js?v=1.1`;
+      s.src = `math-labs/class9/ch9_${chNum}.js?v=1.2`;
       s.onload = () => resolve();
       s.onerror = () => reject(new Error(`Failed to load Class 9 Chapter ${chNum} simulation`));
       document.body.appendChild(s);
@@ -389,7 +389,7 @@ const app = {
     }
     this.loadedClass7Scripts[chNum] = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `math-labs/class7/ch7_${chNum}.js?v=1.8`;
+      s.src = `math-labs/class7/ch7_${chNum}.js?v=1.9`;
       s.onload = () => resolve();
       s.onerror = () => reject(new Error(`Failed to load Class 7 Chapter ${chNum} simulation`));
       document.body.appendChild(s);
@@ -447,7 +447,7 @@ const app = {
     }
     this.loadedClass8Scripts[chNum] = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `math-labs/class8/ch8_${chNum}.js?v=1.0`;
+      s.src = `math-labs/class8/ch8_${chNum}.js?v=1.1`;
       s.onload = () => resolve();
       s.onerror = () => reject(new Error(`Failed to load Class 8 Chapter ${chNum} simulation`));
       document.body.appendChild(s);
@@ -504,7 +504,7 @@ const app = {
     }
     this.loadedChapterScripts[chNum] = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `math-labs/chapters/ch${chNum}.js?v=1.1`;
+      s.src = `math-labs/chapters/ch${chNum}.js?v=1.2`;
       s.onload = () => resolve();
       s.onerror = () => reject(new Error(`Failed to load Chapter ${chNum} simulation`));
       document.body.appendChild(s);

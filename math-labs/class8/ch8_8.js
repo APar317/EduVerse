@@ -70,6 +70,15 @@
             { cls: 'orange', text: `Remaining (${100 - st.pct}%) = ${rem} km` }
           ];
         },
+        getSteps(st) {
+          const onePct = st.covered / st.pct;
+          const total = Math.round(onePct * 100);
+          const rem = total - st.covered;
+          return [
+            { title: '1. Find 1% Unit Value Using Known Part', formula: `${st.pct}% = ${st.covered} km  ⇒  1% = ${st.covered} ÷ ${st.pct} = ${onePct.toFixed(2)} km`, sub: 'Percentage problems reverse cleanly via the unitary 1% value!', result: `1% = ${onePct.toFixed(2)} km` },
+            { title: '2. Scale to 100% Whole & Remainder', formula: `100% = ${total} km  |  Remaining (${100 - st.pct}%) = ${rem} km`, sub: `Verify: ${st.pct}% of ${total} = ${Math.round((st.pct / 100) * total)}.`, result: `Total = ${total} km` }
+          ];
+        },
         getObservation(st) {
           const total = Math.round((st.covered * 100) / st.pct * 10) / 10;
           return `Since ${st.pct}% = ${st.covered} km, 1% = ${(st.covered / st.pct).toFixed(2)} km, so 100% Whole = ${total} km (remaining: ${Math.round((total - st.covered) * 10) / 10} km)!`;
@@ -107,6 +116,14 @@
           return [
             { cls: 'orange', text: `Discount Saved = ₹${saved}` },
             { cls: 'green', text: `Final Sale Price = ₹${st.mp - saved}` }
+          ];
+        },
+        getSteps(st) {
+          const saved = Number(((st.mp * st.disc) / 100).toFixed(2));
+          const sp = Number((st.mp - saved).toFixed(2));
+          return [
+            { title: '1. Calculate Discount Amount on Marked Price', formula: `Discount = (${st.disc} / 100) × ₹${st.mp} = ₹${saved}`, sub: `Discounts always apply to Marked Price (MP), never Selling Price.`, result: `−₹${saved}` },
+            { title: '2. Subtract From Marked Price', formula: `Sale Price = ₹${st.mp} − ₹${saved} = ₹${sp}`, sub: `Equivalently pay (100 − ${st.disc})% = ${100 - st.disc}% of MP.`, result: `₹${sp}` }
           ];
         },
         getObservation(st) {

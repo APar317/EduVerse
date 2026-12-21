@@ -41,6 +41,13 @@
             { cls: 'green', text: `Decimal = ${(totalH / 100).toFixed(2)}` }
           ];
         },
+        getSteps(st) {
+          const totalH = st.tenths * 10 + st.hundredths;
+          return [
+            { title: '1. Express Tenths as Hundredths', formula: `${st.tenths}/10 = ${st.tenths * 10}/100 = ${(st.tenths / 10).toFixed(2)}`, sub: `Each tenth column divides into 10 equal hundredth squares.`, result: `${st.tenths * 10}/100` },
+            { title: '2. Combine Tenths + Hundredths', formula: `(${st.tenths * 10} + ${st.hundredths})/100 = ${totalH}/100 = ${(totalH / 100).toFixed(2)}`, sub: `First digit after dot = tenths (${st.tenths}); second = hundredths (${st.hundredths}).`, result: (totalH / 100).toFixed(2) }
+          ];
+        },
         getObservation(st) {
           const totalH = st.tenths * 10 + st.hundredths;
           return `${st.tenths} tenths (= ${st.tenths * 10} hundredths) plus ${st.hundredths} hundredths = ${totalH} hundredths = ${(totalH / 100).toFixed(2)}. On a ruler, 0.${st.tenths}${st.hundredths} cm = ${((totalH / 100) * 10).toFixed(1)} mm!`;
@@ -249,6 +256,15 @@
           const sym = na > nb ? '>' : na < nb ? '<' : '=';
           return [{ cls: 'blue', text: `${st.a}  ${sym}  ${st.b}` }];
         },
+        getSteps(st) {
+          const na = parseFloat(st.a) || 0, nb = parseFloat(st.b) || 0;
+          const pa = na.toFixed(3), pb = nb.toFixed(3);
+          const sym = na > nb ? '>' : na < nb ? '<' : '=';
+          return [
+            { title: '1. Pad Both Decimals to Equal Decimal Places', formula: `${st.a} → ${pa}   |   ${st.b} → ${pb}`, sub: 'Trailing zeros on the right never alter decimal value, making place-by-place comparison foolproof!', result: `${pa} vs ${pb}` },
+            { title: '2. Compare Leftmost Place First', formula: `${pa} ${sym} ${pb}  ⇒  ${st.a} ${sym} ${st.b}`, sub: 'Avoid thinking longer decimal strings (more digits after point) mean bigger numbers.', result: `${st.a} ${sym} ${st.b}` }
+          ];
+        },
         getObservation(st) {
           const na = parseFloat(st.a) || 0;
           const nb = parseFloat(st.b) || 0;
@@ -329,6 +345,13 @@
           return [
             { cls: 'blue', text: `${st.a} ${st.op} ${st.b} = ${r}` },
             { cls: 'orange', text: `${st.convCm} cm = ${Math.round(st.convCm * 10)} mm` }
+          ];
+        },
+        getSteps(st) {
+          const r = st.op === '+' ? Number((st.a + st.b).toFixed(2)) : Number((st.a - st.b).toFixed(2));
+          return [
+            { title: '1. Align Decimal Points Vertically', formula: `${st.a.toFixed(2)}  ${st.op}  ${st.b.toFixed(2)}`, sub: 'Hundredths subtract/add with hundredths, tenths with tenths, ones with ones.', result: 'Aligned' },
+            { title: '2. Compute Exact Decimal Result', formula: `${st.a.toFixed(2)} ${st.op} ${st.b.toFixed(2)} = ${r}`, sub: `Metric check: ${st.convCm} cm × 10 = ${Math.round(st.convCm * 10)} mm.`, result: `${r}` }
           ];
         },
         getObservation(st) {

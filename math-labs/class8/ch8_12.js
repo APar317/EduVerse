@@ -246,6 +246,15 @@
             { cls: 'orange', text: `Median = ${r.median} • Mean = ${r.mean.toFixed(2)}` }
           ];
         },
+        getSteps(st) {
+          const N = st.freqs.reduce((a, b) => a + b, 0);
+          const sumFx = st.values.reduce((s, v, i) => s + v * st.freqs[i], 0);
+          const mean = (sumFx / (N || 1)).toFixed(2);
+          return [
+            { title: '1. Weighted Sum Σ(Value × Frequency)', formula: `Σ(x · f) = ${sumFx}   |   Total Observations N = ${N}`, sub: 'Each distinct value appears f times in the full sorted dataset.', result: `N = ${N}` },
+            { title: '2. Divide by N for Mean & Locate Middle Rank for Median', formula: `Mean = ${sumFx} ÷ ${N} = ${mean}  |  Median Rank ≈ ${(N + 1) / 2}`, sub: 'Cumulative frequency locates the exact middle rank without listing every individual item!', result: `Mean = ${mean}` }
+          ];
+        },
         getObservation(st) {
           const r = analyzeFreqMedian(st.values, st.freqs);
           return `Cumulative counts reach 14 at value 4 and 23 at value 5 — so items 18 and 19 both fall in bucket 5 (with default counts), giving Median = ${r.median} vs Mean = ${r.mean.toFixed(2)}!`;

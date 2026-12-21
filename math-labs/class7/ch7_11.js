@@ -64,6 +64,14 @@
             { cls: 'blue', text: `HCF(${st.w}, ${st.h}) = ${hcf} ft` }
           ];
         },
+        getSteps(st, H) {
+          const hcf = H.gcd(st.w, st.h);
+          const fit = st.w % st.tile === 0 && st.h % st.tile === 0;
+          return [
+            { title: '1. Test Current Square Tile Side Against Both Dimensions', formula: `${st.w} ÷ ${st.tile} = ${(st.w / st.tile).toFixed(2)},   ${st.h} ÷ ${st.tile} = ${(st.h / st.tile).toFixed(2)}`, sub: 'A square tile covers the floor cleanly with zero cuts ONLY when its side divides BOTH W and H evenly.', result: fit ? 'Fits Both ✓' : 'Gap Remains ✗' },
+            { title: '2. Largest Possible Square Tile = HCF', formula: `HCF(${st.w}, ${st.h}) = ${hcf} ft → ${(st.w / hcf) * (st.h / hcf)} max tiles`, sub: 'No square larger than HCF can fit both sides evenly.', result: `HCF = ${hcf} ft` }
+          ];
+        },
         getObservation(st, H) {
           const hcf = H.gcd(st.w, st.h);
           const remW = st.w % st.tile, remH = st.h % st.tile;
@@ -117,6 +125,13 @@
             { cls: 'blue', text: `Strip A = ${st.a} (×${lcm / st.a})` },
             { cls: 'orange', text: `Strip B = ${st.b} (×${lcm / st.b})` },
             { cls: 'green', text: `First Match (LCM) = ${lcm}` }
+          ];
+        },
+        getSteps(st, H) {
+          const lcm = H.lcm(st.a, st.b);
+          return [
+            { title: '1. List First Few Multiples of Both Lengths', formula: `${st.a}, ${2 * st.a}, ${3 * st.a}... vs ${st.b}, ${2 * st.b}, ${3 * st.b}...`, sub: `Lay repeated copies of strip A (${st.a}) and strip B (${st.b}) side-by-side.`, result: `${lcm / st.a} & ${lcm / st.b} strips` },
+            { title: '2. Find First Exact Alignment (LCM)', formula: `${st.a} × ${lcm / st.a} = ${st.b} × ${lcm / st.b} = ${lcm}`, sub: `The smallest common length where both strips end flush is LCM(${st.a}, ${st.b}).`, result: `LCM = ${lcm}` }
           ];
         },
         getObservation(st, H) {
@@ -174,6 +189,13 @@
           return [
             { cls: 'blue', text: `HCF = ${h}${h === 1 ? ' (Co-Prime!)' : ''}` },
             { cls: 'green', text: `LCM = ${l}` }
+          ];
+        },
+        getSteps(st, H) {
+          const h = H.gcd(st.a, st.b), l = H.lcm(st.a, st.b);
+          return [
+            { title: '1. Compute HCF & LCM Separately', formula: `HCF(${st.a}, ${st.b}) = ${h}   |   LCM(${st.a}, ${st.b}) = ${l}`, sub: h === 1 ? 'Co-prime pair (HCF = 1) means LCM equals straight product a × b!' : 'HCF uses shared factors; LCM covers union of prime powers.', result: `H=${h}, L=${l}` },
+            { title: '2. Verify Fundamental Identity', formula: `HCF × LCM = ${h} × ${l} = ${h * l}  ==  a × b = ${st.a} × ${st.b} = ${st.a * st.b}`, sub: 'For EVERY pair of positive integers, HCF × LCM ALWAYS equals Product of numbers!', result: `Identity Verified ✓` }
           ];
         },
         getObservation(st, H) {

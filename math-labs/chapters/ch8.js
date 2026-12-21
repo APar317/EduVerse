@@ -283,6 +283,18 @@
             { cls: 'purple', text: `Construction Step ${st.step}/4` }
           ];
         },
+        getSteps(st) {
+          const msgs = [
+            `Draw base segment AB = ${st.L} cm cleanly with a ruler.`,
+            `Construct 90° perpendicular corners at both A and B using compass/set-square.`,
+            `Mark Breadth B = ${st.B} cm along both perpendicular arms to locate D and C.`,
+            `Join D to C! Opposite sides are equal (${st.L} cm & ${st.B} cm) and all 4 angles = 90°.`
+          ];
+          return [
+            { title: `1. Target Rectangle / Square Dimensions`, formula: `Length = ${st.L} cm, Breadth = ${st.B} cm`, sub: msgs[Math.min(3, Math.max(0, st.step - 1))], result: `Step ${st.step}/4` },
+            { title: '2. Verify Closure Properties', formula: `Perimeter = ${2 * (st.L + st.B)} cm | Area = ${(st.L * st.B).toFixed(1)} cm²`, sub: st.L === st.B ? 'Equal length and breadth produces a Square!' : '90° corners ensure CD equals AB automatically.', result: st.L === st.B ? 'Square' : 'Rectangle' }
+          ];
+        },
         getObservation(st) {
           const msgs = [
             `Step 1: Draw horizontal base segment AB of exact length ${st.L} cm using the ruler.`,
@@ -433,6 +445,14 @@
             { cls: 'blue', text: `AC = BD = ${d} cm` },
             { cls: 'orange', text: `Half-Diagonal AM = MB = ${Math.round((d / 2) * 100) / 100} cm` },
             { cls: 'purple', text: st.L === st.B ? 'Cross at 90° (Square)' : 'Diagonals Equal & Bisect' }
+          ];
+        },
+        getSteps(st) {
+          const d = Math.round(Math.hypot(st.L, st.B) * 100) / 100;
+          const half = Math.round((d / 2) * 100) / 100;
+          return [
+            { title: '1. Measure Opposite Corner Diagonals', formula: `AC = BD = √(${st.L}² + ${st.B}²) = ${d} cm`, sub: `In every rectangle and square, both diagonals are equal in length.`, result: `AC = BD = ${d} cm` },
+            { title: '2. Check Midpoint Bisection & Crossing Angle', formula: `AM = MC = BM = MD = ${half} cm`, sub: st.L === st.B ? 'In a Square, diagonals ALSO bisect at exact 90°!' : 'Equal half-diagonals prove diagonals bisect at centre M.', result: st.L === st.B ? '90° Bisector' : `Half = ${half} cm` }
           ];
         },
         getObservation(st) {

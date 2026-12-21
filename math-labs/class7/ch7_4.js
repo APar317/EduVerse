@@ -121,6 +121,18 @@
             ? [{ cls: 'blue', text: `Area = ${st.k}(${st.a}+${st.b}) = ${st.k * (st.a + st.b)} sq u` }]
             : [{ cls: 'purple', text: `${st.polyN}-gon Perimeter = ${st.polyN} × ${st.s} = ${st.polyN * st.s}` }];
         },
+        getSteps(st) {
+          if (st.mode === 'rect') {
+            const sum = st.a + st.b, tot = st.k * sum;
+            return [
+              { title: '1. Total Area Combining Two Parts', formula: `k(a + b) = ${st.k}(${st.a} + ${st.b}) = ${st.k} × ${sum}`, sub: `Height ${st.k} spans the merged width (${st.a} + ${st.b}).`, result: `${tot} sq u` },
+              { title: '2. Distribute Across Each Sub-Rectangle', formula: `ka + kb = (${st.k}×${st.a}) + (${st.k}×${st.b}) = ${st.k * st.a} + ${st.k * st.b} = ${tot}`, sub: 'Both forms always evaluate to the identical area — illustrating algebra’s distributive law!', result: `Verified = ${tot}` }
+            ];
+          }
+          return [
+            { title: '1. Regular Polygon Perimeter Formula', formula: `P = n × s = ${st.polyN} × ${st.s}`, sub: `All ${st.polyN} equal sides measure ${st.s} units each.`, result: `${st.polyN * st.s}` }
+          ];
+        },
         getObservation(st) {
           return st.mode === 'rect'
             ? `Big rectangle = (${st.a} + ${st.b}) × ${st.k} = ${st.k * (st.a + st.b)}, matching left (${st.k}×${st.a}=${st.k * st.a}) + right (${st.k}×${st.b}=${st.k * st.b}).`
@@ -196,6 +208,13 @@
           return [
             { cls: 'blue', text: `Charu Rounds Sum = ${orig}` },
             { cls: 'green', text: `Simplified (15p − 7q) = ${simp}` }
+          ];
+        },
+        getSteps(st) {
+          const val = 15 * st.p - 7 * st.q;
+          return [
+            { title: '1. Collect Like Terms Together', formula: `p-terms combine → 15p   |   q-terms combine → −7q`, sub: 'Group coefficients of identical letter-numbers; unlike terms (p and q) never merge.', result: `15p − 7q` },
+            { title: '2. Substitute Numerical Values', formula: `15(${st.p}) − 7(${st.q}) = ${15 * st.p} − ${7 * st.q} = ${val}`, sub: 'Expanded rounds and simplified expression give identical scores!', result: `${val}` }
           ];
         },
         getObservation(st) {

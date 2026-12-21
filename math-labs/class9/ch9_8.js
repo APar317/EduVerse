@@ -106,6 +106,15 @@
             { cls: 'orange', text: `GP[${st.count}] = ${gp[st.count - 1]}` }
           ];
         },
+        getSteps(st) {
+          const a = 2, d = 3, r = 2;
+          const apN = a + (st.count - 1) * d;
+          const gpN = a * Math.pow(r, st.count - 1);
+          return [
+            { title: '1. Arithmetic Progression (Constant Difference +d)', formula: `AP[${st.count}] = ${a} + (${st.count} − 1)×${d} = ${apN}`, sub: 'Linear growth adds the exact same step d each term.', result: `AP = ${apN}` },
+            { title: '2. Geometric Progression (Constant Ratio ×r)', formula: `GP[${st.count}] = ${a} × ${r}^(${st.count} − 1) = ${gpN}`, sub: 'Exponential multiplication rapidly overtakes linear AP growth!', result: `GP = ${gpN}` }
+          ];
+        },
         getObservation(st) {
           const ap = apTerms(st.a, st.d, st.count);
           const gp = gpTerms(st.a, st.r, st.count);
@@ -238,6 +247,13 @@
           return [
             { cls: 'blue', text: `Disks n = ${st.n}` },
             { cls: won ? 'green' : 'orange', text: `Moves: ${st.moves} (Minimum = ${hanoiMinMoves(st.n)})` }
+          ];
+        },
+        getSteps(st) {
+          const minM = Math.pow(2, st.n) - 1;
+          return [
+            { title: '1. Apply Recursive Tower of Hanoi Formula', formula: `M(n) = 2·M(n−1) + 1  ⇒  M(${st.n}) = 2^${st.n} − 1 = ${minM}`, sub: `Move top ${st.n - 1} disks to spare peg (${Math.pow(2, st.n - 1) - 1} moves), move largest disk (+1), move ${st.n - 1} back.`, result: `Min = ${minM}` },
+            { title: '2. Track Current Player Efficiency', formula: `Your Moves = ${st.moves} vs Optimal = ${minM}`, sub: 'Doubling plus 1 solves every Tower size cleanly!', result: `${st.moves}/${minM}` }
           ];
         },
         getObservation(st) {

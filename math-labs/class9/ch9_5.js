@@ -252,6 +252,15 @@
             ? [{ cls: 'blue', text: `∠P = ${ins}°` }, { cls: 'orange', text: `Opposite ∠Q = ${180 - ins}°` }, { cls: 'green', text: `∠P + ∠Q = 180°` }]
             : [{ cls: 'orange', text: `Centre ∠AOB = ${cen}°` }, { cls: 'blue', text: `Circle ∠APB = ${ins}°` }, { cls: 'green', text: `Ratio = 2 : 1` }];
         },
+        getSteps(st) {
+          const arcSpan = ((st.bDeg - st.aDeg + 360) % 360);
+          const central = arcSpan > 180 ? 360 - arcSpan : arcSpan;
+          const inscribed = Math.round((central / 2) * 10) / 10;
+          return [
+            { title: '1. Measure Central Angle Subtended by Chord AB', formula: `∠AOB = ${Math.round(central)}°`, sub: 'Central angle has vertex right at circle centre O.', result: `∠AOB = ${Math.round(central)}°` },
+            { title: '2. Apply Inscribed Angle Theorem (Ratio 2 : 1)', formula: `∠APB = ½ × ∠AOB = ½ × ${Math.round(central)}° = ${inscribed}°`, sub: st.cyclic ? 'Opposite corners of a cyclic quadrilateral sum to 180° because their subtended arcs form full 360°!' : 'Any point P along the major arc measures HALF the central angle!', result: `∠APB = ${inscribed}°` }
+          ];
+        },
         getObservation(st) {
           const arcSpan = ((st.bDeg - st.aDeg + 360) % 360) || 360;
           const cen = arcSpan <= 180 ? arcSpan : 360 - arcSpan;

@@ -296,6 +296,14 @@
             { cls: 'purple', text: s.d !== st.den ? `Lowest Form: ${s.n}/${s.d}` : 'Already Lowest Terms' }
           ];
         },
+        getSteps(st, H) {
+          const g = H.gcd(st.num, st.den) || 1;
+          const s = H.simplifyFrac(st.num, st.den);
+          return [
+            { title: '1. Partition Whole Unit Interval (0 → 1)', formula: `1 Unit = ${st.den} equal parts of size 1/${st.den}`, sub: `Jump ${st.num} equal tick step(s) right from 0.`, result: `Point = ${st.num}/${st.den}` },
+            { title: '2. Reduce to Lowest Terms Using HCF', formula: g > 1 ? `(${st.num} ÷ ${g}) / (${st.den} ÷ ${g}) = ${s.n}/${s.d}` : `HCF(${st.num}, ${st.den}) = 1 → Already simplest`, sub: 'Dividing numerator and denominator by HCF lands at the exact same location on the number line.', result: `${s.n}/${s.d}` }
+          ];
+        },
         getObservation(st, H) {
           const s = H.simplifyFrac(st.num, st.den);
           const equivs = [1, 2, 3].map(k => `${s.n * k}/${s.d * k}`).join(' = ');
@@ -375,6 +383,14 @@
             { cls: 'purple', text: `Improper: ${imp}/${st.den}` }
           ];
         },
+        getSteps(st) {
+          const wholeParts = st.whole * st.den;
+          const imp = wholeParts + st.remNum;
+          return [
+            { title: '1. Break Whole Units Into Fraction Pieces', formula: `${st.whole} wholes × ${st.den} parts/whole = ${wholeParts} parts`, sub: `Each whole bar holds ${st.den}/${st.den} fractional pieces.`, result: `${wholeParts}/${st.den}` },
+            { title: '2. Add Remaining Fractional Parts', formula: `${wholeParts}/${st.den} + ${st.remNum}/${st.den} = ${imp}/${st.den}`, sub: `Inverse check: ${imp} ÷ ${st.den} = ${st.whole} remainder ${st.remNum}.`, result: `Improper = ${imp}/${st.den}` }
+          ];
+        },
         getObservation(st) {
           const imp = st.whole * st.den + st.remNum;
           return `${st.whole} full whole(s) of ${st.den}/${st.den} plus ${st.remNum}/${st.den} equals (${st.whole} × ${st.den}) + ${st.remNum} = ${imp} fractional parts of size 1/${st.den} → ${imp}/${st.den}.`;
@@ -437,6 +453,15 @@
             { cls: 'blue', text: `Strip 1: ${st.n1}/${st.d1}` },
             { cls: 'orange', text: `Strip 2: ${st.n2}/${st.d2}` },
             { cls: eq ? 'green' : 'rose', text: eq ? 'EQUIVALENT (=)' : 'NOT Equivalent' }
+          ];
+        },
+        getSteps(st, H) {
+          const s1 = H.simplifyFrac(st.n1, st.d1), s2 = H.simplifyFrac(st.n2, st.d2);
+          const L = H.lcm(st.d1, st.d2);
+          const m1 = st.n1 * (L / st.d1), m2 = st.n2 * (L / st.d2);
+          return [
+            { title: '1. Simplify or Scale to Common Denominator', formula: `LCM(${st.d1}, ${st.d2}) = ${L}  →  ${st.n1}/${st.d1} = ${m1}/${L},  ${st.n2}/${st.d2} = ${m2}/${L}`, sub: `Simplest forms: ${s1.n}/${s1.d} and ${s2.n}/${s2.d}.`, result: `${m1}/${L} vs ${m2}/${L}` },
+            { title: '2. Verify Cross-Multiplication & Visual Match', formula: `${st.n1}×${st.d2} = ${st.n1 * st.d2}  ${m1 === m2 ? '=' : '≠'}  ${st.n2}×${st.d1} = ${st.n2 * st.d1}`, sub: m1 === m2 ? 'Both strips shade the exact same length of the whole!' : 'Different shaded widths → Not Equivalent.', result: m1 === m2 ? 'EQUIVALENT ✓' : 'NOT Equivalent' }
           ];
         },
         getObservation(st, H) {
@@ -511,6 +536,15 @@
             { cls: 'blue', text: `${st.n1}/${st.d1}` },
             { cls: 'purple', text: sym },
             { cls: 'orange', text: `${st.n2}/${st.d2}` }
+          ];
+        },
+        getSteps(st, H) {
+          const L = H.lcm(st.d1, st.d2);
+          const m1 = st.n1 * (L / st.d1), m2 = st.n2 * (L / st.d2);
+          const sym = m1 < m2 ? '<' : m1 > m2 ? '>' : '=';
+          return [
+            { title: '1. Convert Both Fractions to Common Denominator', formula: `${st.n1}/${st.d1} = ${m1}/${L},   ${st.n2}/${st.d2} = ${m2}/${L}`, sub: `Make equal-sized pieces of 1/${L} using LCM(${st.d1}, ${st.d2}) = ${L}.`, result: `Common Den = ${L}` },
+            { title: '2. Compare Numerators Directly', formula: `${m1}/${L} ${sym} ${m2}/${L}  ⇒  ${st.n1}/${st.d1} ${sym} ${st.n2}/${st.d2}`, sub: 'Once denominators match, the larger numerator directly means the larger fraction.', result: `${st.n1}/${st.d1} ${sym} ${st.n2}/${st.d2}` }
           ];
         },
         getObservation(st, H) {
@@ -591,6 +625,14 @@
           return [
             { cls: 'blue', text: `${st.n1}/${st.d1} ${st.op} ${st.n2}/${st.d2}` },
             { cls: r.resN < 0 ? 'rose' : 'purple', text: `Result: ${disp}` }
+          ];
+        },
+        getSteps(st, H) {
+          const r = this.calc(st, H);
+          return [
+            { title: '1. Find LCM of Denominators', formula: `LCM(${st.d1}, ${st.d2}) = ${r.L}`, sub: 'Fractions must share the same fractional piece size before adding or subtracting.', result: `Den = ${r.L}` },
+            { title: '2. Convert Each Fraction to Equivalent Form', formula: `${st.n1}/${st.d1} = ${r.a}/${r.L}   |   ${st.n2}/${st.d2} = ${r.b}/${r.L}`, sub: `Scale numerator & denominator by ${r.L / st.d1} and ${r.L / st.d2} respectively.`, result: `${r.a}/${r.L} ${st.op} ${r.b}/${r.L}` },
+            { title: '3. Combine Numerators & Simplify', formula: `(${r.a} ${st.op} ${r.b}) / ${r.L} = ${r.resN}/${r.L}${r.simp.d !== r.L ? ` = ${r.simp.n}/${r.simp.d}` : ''}`, sub: r.resN < 0 ? 'First fraction is smaller than second fraction — try swapping!' : 'Always keep the common denominator unchanged while adding/subtracting tops.', result: `${r.simp.n}/${r.simp.d}` }
           ];
         },
         getObservation(st, H) {

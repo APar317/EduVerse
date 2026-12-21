@@ -209,6 +209,13 @@
             { cls: (p && !q) ? 'rose' : 'green', text: (p && !q) ? 'COUNTEREXAMPLE FOUND!' : 'Does Not Disprove' }
           ];
         },
+        getSteps(st) {
+          const p = st.x * st.x > 4, q = st.x > 2;
+          return [
+            { title: '1. Evaluate Hypothesis P (x² > 4) & Conclusion Q (x > 2)', formula: `x = ${st.x} → x² = ${st.x * st.x} > 4 is ${p}  |  x > 2 is ${q}`, sub: 'To disprove "If P then Q", we only need ONE value where P is TRUE yet Q is FALSE!', result: p && !q ? 'Disproved ✓' : 'Check Negatives' },
+            { title: '2. Interpret Counterexample Power', formula: p && !q ? `Counterexample x = ${st.x}: (${st.x})² = ${st.x * st.x} > 4, YET ${st.x} ≯ 2!` : 'A true example supports a rule but CANNOT prove all infinitely many cases!', result: p && !q ? 'COUNTEREXAMPLE!' : 'Try x = −3' }
+          ];
+        },
         getObservation(st) {
           const p = st.x * st.x > 4, q = st.x > 2;
           return (p && !q)

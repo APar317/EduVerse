@@ -124,6 +124,24 @@
             { cls: 'green', text: `Inner Midpoint Quad = ${Math.round(inner.area / 90) / 10} cm² (½!)` }
           ];
         },
+        getSteps(st, H) {
+          const polyArea = pts => {
+            let s = 0;
+            for (let i = 0; i < pts.length; i++) {
+              const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+              s += p1.x * p2.y - p2.x * p1.y;
+            }
+            return Math.abs(s) / 2;
+          };
+          const outPts = [st.A, st.B, st.C, st.D];
+          const mid = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+          const inPts = [mid(st.A, st.B), mid(st.B, st.C), mid(st.C, st.D), mid(st.D, st.A)];
+          const oA = (polyArea(outPts) / 900).toFixed(1), iA = (polyArea(inPts) / 900).toFixed(1);
+          return [
+            { title: '1. Join Adjacent Side Midpoints Inside Any Quadrilateral', formula: `Outer Area ≈ ${oA} cm²  →  Midpoint Quad ≈ ${iA} cm²`, sub: 'By the Midpoint Theorem, opposite midpoint sides are parallel to and half of diagonals AC and BD!', result: 'Parallelogram ✓' },
+            { title: '2. Verify Varignon’s Exact ½ Area Invariant', formula: `Ratio = ${iA} ÷ ${oA} = 0.50 (Exact ½!)`, sub: 'Drag any vertex A–D anywhere (even concave!): the Varignon midpoint quadrilateral ALWAYS remains a parallelogram with half area!', result: `Ratio = 1 : 2` }
+          ];
+        },
         getObservation(st) {
           return 'By the Triangle Midpoint Theorem on ΔABC and ΔADC, M₁M₂ ∥ AC ∥ M₄M₃ and M₁M₂ = M₄M₃ = ½ AC — guaranteeing M₁M₂M₃M₄ is always a Parallelogram!';
         },

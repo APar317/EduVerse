@@ -129,6 +129,13 @@
             { cls: 'orange', text: `Sum = ${r.sum} = 11 × ${r.quotient11}` }
           ];
         },
+        getSteps(st) {
+          const ab = 10 * st.a + st.b, ba = 10 * st.b + st.a;
+          return [
+            { title: '1. Expand Two-Digit Number & Its Reverse Algebraically', formula: `N = 10(${st.a}) + ${st.b} = ${ab},   Rev = 10(${st.b}) + ${st.a} = ${ba}`, sub: 'Place values separate tens and ones algebraically.', result: `${ab} & ${ba}` },
+            { title: '2. Factor Difference (×9) & Sum (×11)', formula: `|${ab} − ${ba}| = 9|${st.a} − ${st.b}| = ${Math.abs(ab - ba)}  |  ${ab} + ${ba} = 11(${st.a} + ${st.b}) = ${ab + ba}`, sub: 'Algebra proves why EVERY 2-digit reversal difference divides by 9 and sum divides by 11!', result: `9× & 11×` }
+          ];
+        },
         getObservation(st) {
           const r = muktaTrick(st.a, st.b);
           return `|${r.ab} − ${r.ba}| = |10(${st.a})+${st.b} − (10(${st.b})+${st.a})| = 9|${st.a} − ${st.b}| = ${r.diff}, and ${r.ab} + ${r.ba} = 11(${st.a} + ${st.b}) = ${r.sum}!`;

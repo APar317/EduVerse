@@ -50,9 +50,10 @@
     },
 
     gcd(a, b) {
+      if (!Number.isFinite(Number(a)) || !Number.isFinite(Number(b))) return 1;
       a = Math.abs(Math.trunc(a));
       b = Math.abs(Math.trunc(b));
-      while (b !== 0) { const t = b; b = a % b; a = t; }
+      while (b > 0 && Number.isFinite(b)) { const t = b; b = a % b; a = t; }
       return a || 1;
     },
 
@@ -330,6 +331,60 @@
     }
   };
 
+  const CHAPTER_TEACHING_GUIDE = {
+    '1': { why: 'Visual sequences grow by adding fixed tiles, consecutive odds (yielding squares n²), or multiplying by a factor — linking geometry directly to algebraic rules.', mistake: 'Assuming a pattern grows linearly when differences keep increasing (check both first differences and ratios!).' },
+    '3': { why: 'Place-value shifts, digit sorting (Kaprekar 6174), and parity rules transform numbers predictably because base-10 digits carry weights 1000, 100, 10, 1.', mistake: 'Forgetting leading zeros in Kaprekar 4-digit subtraction (e.g. 999 must be treated as 0999).' },
+    '4': { why: 'Organising raw tallies into grouped tables and equal-scale bars reveals totals and proportions without distortion.', mistake: 'Starting a bar graph axis above zero or using unequal icon sizes in a pictograph, which visually exaggerates small differences.' },
+    '5': { why: 'Every composite number splits into one unique set of prime building blocks (Fundamental Theorem of Arithmetic), which controls divisibility and factor counts.', mistake: 'Counting 1 as a prime number (1 has only 1 factor, whereas primes have exactly 2 distinct factors: 1 and themselves).' },
+    '7': { why: 'Fractions can only be added or compared directly when their wholes are split into equal-sized parts (a common denominator).', mistake: 'Adding numerators AND adding denominators directly (e.g. 1/2 + 1/3 ≠ 2/5; convert to sixths first: 3/6 + 2/6 = 5/6!).' },
+    '8': { why: 'Every point on a compass arc keeps the exact same radius distance from its centre, guaranteeing equal lengths without guessing.', mistake: 'Changing the compass opening accidentally mid-construction or misreading the zero mark on a ruler.' },
+    '9': { why: 'Mirror reflections preserve distance to the fold line perpendicularly, while rotational symmetry maps a shape onto itself every 360°/order.', mistake: 'Thinking every parallelogram has reflection lines of symmetry (a general parallelogram has rotational symmetry of order 2, not mirror symmetry!).' },
+    '10': { why: 'Positive (+1) and negative (−1) tokens cancel into zero pairs, and subtracting a negative (−(−b)) removes a debt — moving up (+b)!', mistake: 'Confusing −3 − (−5) as −8 instead of −3 + 5 = +2.' },
+    '7-1': { why: 'Grouping digits by 2s after the thousands place (Indian Lakhs/Crores) vs 3s (International Millions) changes comma labels while keeping the exact quantity identical.', mistake: 'Misreading 10 Lakhs as 10 Million (10 Lakhs = 1,000,000 = 1 Million!).' },
+    '7-2': { why: 'Evaluating multiplication/division inside each signed term before combining terms ensures every expression has one unambiguous value.', mistake: 'Removing brackets preceded by a minus sign without flipping inner signs: a − (b + c) = a − b − c, NOT a − b + c.' },
+    '7-3': { why: 'Moving right past the decimal point divides place value by 10 each step (1/10, 1/100, 1/1000), so aligning decimal points aligns equal units.', mistake: 'Thinking 0.9 is smaller than 0.25 just because 9 < 25 (compare tenths first: 0.90 > 0.25!).' },
+    '7-4': { why: 'Letters represent unknown or varying numbers, so every occurrence of the same letter inside an expression holds the exact same value.', mistake: 'Adding unlike terms such as 3x + 4 to get 7x (3x + 4 cannot be combined unless x is known!).' },
+    '7-5': { why: 'Parallel lines keep equal perpendicular spacing everywhere, forcing corresponding angles and alternate interior angles to stay equal along any transversal.', mistake: 'Assuming two lines are parallel just because they do not intersect inside a small drawing.' },
+    '7-6': { why: 'Parity (Even + Odd = Odd) and Magic Square row/column sums force strict mathematical balance across every cell.', mistake: 'Swapping numbers in a magic square without checking the two main diagonals.' },
+    '7-7': { why: 'A triangle closes ONLY when every pair of sides reaches past the third side (a + b > c) and base angles sum below 180°.', mistake: 'Trying to draw a triangle with sides like (3, 4, 8) where 3 + 4 = 7 < 8 (arms fall short!).' },
+    '7-8': { why: 'Multiplying fractions (a/b × c/d) takes part of a part, while dividing by c/d asks how many (c/d) pieces fit inside — equivalent to multiplying by d/c.', mistake: 'Flipping the FIRST fraction instead of the SECOND divisor fraction during division!' },
+    '7-9': { why: 'Congruence checks (SSS, SAS, ASA, RHS) lock all remaining sides and angles uniquely — unlike SSA where two distinct triangles can exist.', mistake: 'Matching vertices in the wrong order (ΔABC ≅ ΔDEF requires ∠A = ∠D, ∠B = ∠E, ∠C = ∠F).' },
+    '7-10': { why: 'Multiplying two negatives reverses direction twice on the number line, returning to the positive side: (−a) × (−b) = +ab.', mistake: 'Treating (−3) × (−4) as −12 instead of +12.' },
+    '7-11': { why: 'HCF uses the SMALLEST shared prime powers (greatest tile fitting both dimensions), while LCM uses the HIGHEST prime powers (first common multiple).', mistake: 'Swapping HCF and LCM — remember HCF ≤ both numbers while LCM ≥ both numbers!' },
+    '7-12': { why: 'Multiplying tenths × tenths gives hundredths (0.1 × 0.1 = 0.01), which is why total decimal places add together!', mistake: 'Forgetting to shift BOTH divisor and dividend by the same power of 10 during decimal division.' },
+    '7-13': { why: 'Mean balances every data value by sum, whereas Median depends only on the middle rank — resisting extreme outliers.', mistake: 'Computing Median without sorting the numbers from smallest to largest first!' },
+    '7-14': { why: 'Compass arcs of equal radii from two endpoints meet symmetrically along the exact perpendicular bisector.', mistake: 'Using an unfixed compass width when transferring equal lengths for bisectors or hexagons.' },
+    '7-15': { why: 'An equation behaves like a balanced scale: applying the exact same inverse operation to BOTH sides preserves equality while isolating the unknown.', mistake: 'Applying an operation to only ONE side of the = sign (breaking balance!).' },
+    '8-1': { why: 'Squaring adds consecutive odd layers (n²), and cubing requires every prime factor exponent to be a multiple of 3.', mistake: 'Checking only the last digit of a number to claim it IS a perfect square (no square ends in 2, 3, 7, 8, yet ending in 5 or 6 still needs a factor check!).' },
+    '8-2': { why: 'Multiplying equal bases adds exponents (aᵐ·aⁿ = aᵐ⁺ⁿ), and stepping backwards through division defines a⁰ = 1 and a⁻ⁿ = 1/aⁿ.', mistake: 'Multiplying exponents instead of adding them in aᵐ × aⁿ, or writing 2⁻³ as −8 instead of 1/8!' },
+    '8-3': { why: 'Positional systems multiply each digit by powers of a base B (10ⁿ, 20ⁿ, 60ⁿ), with zero acting as a vital empty-place holder.', mistake: 'Omitting a zero placeholder in positional notation, which shifts all higher digits down by one place!' },
+    '8-4': { why: 'Every quadrilateral splits into 2 triangles (2 × 180° = 360°), while parallel sides and perpendicular diagonals distinguish squares, rhombuses, rectangles, and kites.', mistake: 'Thinking every parallelogram with equal diagonals is a square (a rectangle also has equal diagonals!).' },
+    '8-5': { why: 'Because 10 ≡ 1 (mod 3 and 9) and 10 ≡ −1 (mod 11), divisibility depends purely on digit sums or alternating digit sums!', mistake: 'Testing divisibility by 11 using the plain sum instead of alternating +/− sums.' },
+    '8-6': { why: 'Distributing (a+b)(c+d) multiplies EVERY term in the first bracket by EVERY term in the second, creating cross-terms like 2ab.', mistake: 'Writing (a + b)² = a² + b² and forgetting the middle 2ab cross-product tiles!' },
+    '8-7': { why: 'Proportional scaling multiplies both quantities by the exact same positive factor k, keeping ratios a:b invariant.', mistake: 'Adding a constant (+k) instead of multiplying (×k) when trying to keep a ratio equivalent.' },
+    '8-8': { why: 'Sequential percentage changes multiply successive scale factors (e.g. ×1.10 then ×0.90 = ×0.99), never simply adding percentages!', mistake: 'Thinking +20% followed by −20% returns to 100% (120 × 0.80 = 96%, a net 4% drop!).' },
+    '8-9': { why: 'Constructing squares on all three sides of a right triangle shows the two smaller square areas always sum exactly to the hypotenuse square (a² + b² = c²).', mistake: 'Applying a² + b² = c² with the wrong side as c (c MUST be the longest hypotenuse opposite 90°!).' },
+    '8-10': { why: 'Inverse proportion keeps product x·y = k constant (doubling speed halves travel time), whereas direct proportion keeps ratio y/x = k constant.', mistake: 'Cross-multiplying an inverse-proportion table instead of equating products x₁y₁ = x₂y₂!' },
+    '8-11': { why: 'Repeating a geometric rule at smaller scales builds self-similar fractals, while 3D solids flatten into connected 2D nets preserving face areas.', mistake: 'Drawing a 6-square net where two faces fold onto the exact same spot.' },
+    '8-12': { why: 'In grouped frequency tables, cumulative frequency locates the exact rank containing the median N/2 without listing every individual item.', mistake: 'Averaging class frequencies instead of weighting each value by its frequency!' },
+    '8-13': { why: 'Place-value algebra (10a + b) exposes why reversing digits gives (10a + b) − (10b + a) = 9(a − b), always divisible by 9.', mistake: 'Treating digits ab as a×b instead of 10a + b in algebraic proofs.' },
+    '8-14': { why: 'Shearing a parallelogram or splitting a trapezium into triangles/halves maps curved or slanted shapes back into an exact base × height rectangle!', mistake: 'Using the slanted side length instead of the perpendicular height h in parallelogram or triangle area!' },
+    '9-1': { why: 'Signed (x, y) pairs fix a unique plane position relative to perpendicular axes, turning geometry into algebra via Δx and Δy.', mistake: 'Swapping x and y coordinates (plotting (3, 5) at (5, 3)) or misidentifying points on axes as inside quadrants.' },
+    '9-2': { why: 'In P(x) = ax + b, constant a sets rate of change (slope) and b sets the vertical Y-intercept, crossing X uniquely at x = −b/a when a ≠ 0.', mistake: 'Setting a = 0 and still calling it linear, or forgetting the minus sign in zero x = −b/a.' },
+    '9-3': { why: 'Every terminating or repeating decimal maps to p/q (Rational), whereas non-terminating non-repeating numbers like √2 cannot be written as p/q (Irrational).', mistake: 'Assuming every square root √n is irrational (perfect squares like √9 = 3 are rational and natural!).' },
+    '9-4': { why: 'Algebraic identities hold for ALL numbers because decomposing squares into tiles preserves total area.', mistake: 'Forgetting to add +b² back once in (a − b)² = a² − 2ab + b²!' },
+    '9-5': { why: 'Fixed radius r makes central angle double the inscribed angle (2×) and forces perpendicular chords from centre O to bisect every chord.', mistake: 'Forgetting to double half-chord MB = √(r² − d²) when asked for FULL chord length AB = 2·MB!' },
+    '9-6': { why: 'Perimeter sums 1D outer edges while Area covers 2D interior space — so shapes sharing perimeter 24 m can enclose wildly different areas!', mistake: 'Converting m² to cm² using ×100 instead of ×10,000 (100 × 100).' },
+    '9-7': { why: 'Individual random trials fluctuate unpredictably, yet experimental proportion freq/N settles smoothly toward theoretical probability as N grows.', mistake: 'Expecting 10 coin tosses to give EXACTLY 5 Heads and 5 Tails every single time.' },
+    '9-8': { why: 'Arithmetic sequences add +d repeatedly (n−1 jumps), whereas Geometric sequences multiply by ×r repeatedly — outgrowing any AP.', mistake: 'Using n·d instead of (n−1)·d in the nth term formula aₙ = a + (n−1)d.' },
+    '9-9': { why: 'A conditional statement "If P then Q" only guarantees P → Q, NOT the reverse Q → P unless proven both ways!', mistake: 'Assuming a true theorem’s converse is automatically true without testing counterexamples.' },
+    '9-10': { why: 'Weighted averages weight each group by its size nᵢ, and 100% stacked bars remove size differences to compare true composition percentages.', mistake: 'Averaging two group means directly as (m₁ + m₂)/2 when the two groups have unequal sizes!' },
+    '9-11': { why: 'Algorithms achieve speed (like √N divisor pairing and Euclid’s shrinking remainders) by eliminating redundant work mathematically.', mistake: 'Overwriting a variable before saving it (breaking swaps) or looping past √N unnecessarily.' },
+    '9-12': { why: 'Midpoint segments of any quadrilateral run parallel to and half the length of the diagonals, locking Varignon’s inner figure into a parallelogram.', mistake: 'Confusing Rhombus (equal sides, 90° diagonals) with Rectangle (90° corners, equal diagonals).' },
+    '9-13': { why: 'Every ordered pair on the plotted line solves ax + by = c, so the intersection of two lines simultaneously solves both equations.', mistake: 'Checking only one equation instead of verifying that (x, y) satisfies BOTH lines.' },
+    '9-14': { why: 'Unfolding 3D solids into 2D nets reveals surface area (wrapping paper), while stacking base area through height gives volume (capacity).', mistake: 'Confusing radius with diameter, forgetting r² in πr²h, or confusing CSA (side wall) with TSA (including lids).' }
+  };
+
   const MathLabCore = {
     chapters: {},
     activeChapterId: null,
@@ -344,6 +399,11 @@
     validationMsg: '',
     animRaf: null,
     animTimer: null,
+    stepMode: 'all', // 'all' | 'single'
+    stepIndex: 0,
+    stepTimer: null,
+    whyOpen: false,
+    mistakeOpen: false,
     dragTarget: null,
     dragStart: null,
     dragMoved: false,
@@ -451,6 +511,8 @@
       this.cancelTimers();
       this.activeModId = modId;
       this.validationMsg = '';
+      this.stepMode = 'all';
+      this.stepIndex = 0;
       this.ensureState(this.activeChapterId, modId);
       if (global.Class9Engine) global.Class9Engine.onModuleChange();
       if (typeof global.app !== 'undefined') {
@@ -468,6 +530,8 @@
       this.states[k] = mod.initState(MathLabHelpers);
       this.history[k] = { past: [], future: [] };
       this.validationMsg = '';
+      this.stepMode = 'all';
+      this.stepIndex = 0;
       this.renderShell();
     },
 
@@ -543,6 +607,185 @@
         clearInterval(this.animTimer);
         this.animTimer = null;
       }
+      if (this.stepTimer) {
+        clearInterval(this.stepTimer);
+        this.stepTimer = null;
+      }
+    },
+
+    formatGivenInputs(st) {
+      if (!st || typeof st !== 'object') return 'Current interactive values';
+      const skip = new Set(['msg', 'selected', 'round', 'anim', 'yaw', 'focus', 'mode', 'view', 'flipped', 'rearranged']);
+      const parts = [];
+      Object.keys(st).forEach(k => {
+        if (skip.has(k)) return;
+        const v = st[k];
+        if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') {
+          parts.push(`${k} = ${v}`);
+        } else if (v && typeof v === 'object' && typeof v.x === 'number' && typeof v.y === 'number') {
+          parts.push(`${k} = (${v.x}, ${v.y})`);
+        } else if (Array.isArray(v) && v.length <= 6 && v.every(x => typeof x === 'number' || typeof x === 'string')) {
+          parts.push(`${k} = [${v.join(', ')}]`);
+        }
+      });
+      return parts.slice(0, 6).join(', ') || 'Interactive diagram inputs';
+    },
+
+    buildStepsForModule(ch, mod, st, H) {
+      if (mod && typeof mod.getSteps === 'function') {
+        const custom = mod.getSteps(st, H);
+        if (Array.isArray(custom) && custom.length) return custom;
+      }
+      const pills = (mod && typeof mod.getReadout === 'function') ? (mod.getReadout(st, H) || []) : [];
+      const obs = (mod && typeof mod.getObservation === 'function') ? mod.getObservation(st, H) : '';
+      const formulaTxt = (mod && typeof mod.getFormula === 'function') ? mod.getFormula(st, H) : (mod.keyTerms || mod.shortTitle || 'Core Mathematical Rule');
+      const givenTxt = this.formatGivenInputs(st);
+      const steps = [
+        {
+          title: 'Understand Concept & Given Values',
+          formula: `Given: ${givenTxt}`,
+          sub: mod.explore || 'Examine how the current input values define the mathematical model above.',
+          result: 'Inputs Ready'
+        },
+        {
+          title: 'Select Mathematical Rule / Formula',
+          formula: formulaTxt,
+          sub: `Key ideas: ${mod.keyTerms || mod.title}. Change controls on the right to test how this rule behaves.`,
+          result: 'Rule Applied'
+        }
+      ];
+      if (pills.length) {
+        steps.push({
+          title: 'Substitute & Compute Live Output',
+          formula: pills.map(p => p.text).join('  |  '),
+          sub: 'Every number here updates synchronously whenever you move a slider, drag a point, or click a control.',
+          result: pills[pills.length - 1].text
+        });
+      }
+      if (obs) {
+        steps.push({
+          title: 'Interpret Result & Why It Works',
+          formula: 'Final Interpretation',
+          sub: obs,
+          result: 'Verified'
+        });
+      }
+      return steps;
+    },
+
+    prevStep() {
+      this.cancelTimers();
+      this.stepMode = 'single';
+      this.stepIndex = Math.max(0, this.stepIndex - 1);
+      this.renderWorkspaceOnly();
+    },
+
+    nextStep() {
+      this.cancelTimers();
+      const ch = this.getChapter(), mod = this.getModule(), st = this.getState();
+      const steps = this.buildStepsForModule(ch, mod, st, MathLabHelpers);
+      if (this.stepMode === 'all') {
+        this.stepMode = 'single';
+        this.stepIndex = 0;
+      } else {
+        this.stepIndex = Math.min(Math.max(0, steps.length - 1), this.stepIndex + 1);
+      }
+      this.renderWorkspaceOnly();
+    },
+
+    showAllSteps() {
+      this.cancelTimers();
+      this.stepMode = 'all';
+      this.renderWorkspaceOnly();
+    },
+
+    animateSteps() {
+      this.cancelTimers();
+      const ch = this.getChapter(), mod = this.getModule(), st = this.getState();
+      const steps = this.buildStepsForModule(ch, mod, st, MathLabHelpers);
+      if (!steps.length) return;
+      this.stepMode = 'single';
+      this.stepIndex = 0;
+      this.renderWorkspaceOnly();
+      this.stepTimer = setInterval(() => {
+        const curSteps = this.buildStepsForModule(this.getChapter(), this.getModule(), this.getState(), MathLabHelpers);
+        if (this.stepIndex + 1 >= curSteps.length) {
+          clearInterval(this.stepTimer);
+          this.stepTimer = null;
+          this.stepMode = 'all';
+          this.renderWorkspaceOnly();
+          return;
+        }
+        this.stepIndex += 1;
+        this.renderWorkspaceOnly();
+      }, 900);
+    },
+
+    toggleWhy() {
+      this.whyOpen = !this.whyOpen;
+      this.renderWorkspaceOnly();
+    },
+
+    toggleMistake() {
+      this.mistakeOpen = !this.mistakeOpen;
+      this.renderWorkspaceOnly();
+    },
+
+    renderHowItWorksPanel(ch, mod, st, H) {
+      if (!ch || !mod) return '';
+      const steps = this.buildStepsForModule(ch, mod, st, H);
+      if (!steps.length) return '';
+      const guide = CHAPTER_TEACHING_GUIDE[String(ch.num === ch.displayNum && ch.grade === 6 ? ch.num : `${ch.grade}-${ch.num}`)] || CHAPTER_TEACHING_GUIDE[this.activeChapterId] || {};
+      const whyTxt = mod.why || guide.why || '';
+      const mistakeTxt = mod.mistake || guide.mistake || '';
+      const total = steps.length;
+      const curIdx = Math.min(total - 1, Math.max(0, this.stepIndex));
+      const isSingle = this.stepMode === 'single';
+      const shown = isSingle ? [steps[curIdx]] : steps;
+      const isAnim = this.stepTimer !== null;
+
+      return `
+        <div class="c9-steps-panel ml-how-panel" aria-label="How It Works Step by Step">
+          <div class="c9-steps-head">
+            <div>
+              <span class="c9-steps-kicker">HOW IT WORKS — STEP BY STEP</span>
+              <span class="c9-steps-count">${isSingle ? `Step ${curIdx + 1} of ${total}` : `All ${total} Live Steps`}</span>
+            </div>
+            <div class="c9-steps-btns">
+              <button class="ml-btn" onclick="MathLabCore.prevStep()" ${isSingle && curIdx === 0 ? 'disabled' : ''} aria-label="Previous Step">◀ Prev Step</button>
+              <button class="ml-btn" onclick="MathLabCore.nextStep()" ${isSingle && curIdx >= total - 1 ? 'disabled' : ''} aria-label="Next Step">${isSingle ? 'Next Step ▶' : 'Step-by-Step ▶'}</button>
+              ${isSingle ? `<button class="ml-btn" onclick="MathLabCore.showAllSteps()">Show All (${total})</button>` : ''}
+              <button class="ml-btn ${isAnim ? 'active' : ''}" onclick="MathLabCore.animateSteps()">${isAnim ? 'Playing...' : '▶ Animate'}</button>
+            </div>
+          </div>
+
+          <div class="c9-steps-grid">
+            ${shown.map((s, idx) => {
+              const num = isSingle ? curIdx + 1 : idx + 1;
+              return `
+                <div class="c9-calc-step ${isSingle ? 'highlight' : ''}">
+                  <div class="c9-calc-top">
+                    <span class="c9-calc-num">Step ${num} of ${total}</span>
+                    <strong class="c9-calc-title">${H.escapeHtml(s.title)}</strong>
+                    ${s.result ? `<span class="c9-calc-res">${H.escapeHtml(s.result)}</span>` : ''}
+                  </div>
+                  ${s.formula ? `<div class="c9-calc-formula">${H.escapeHtml(s.formula)}</div>` : ''}
+                  ${s.sub ? `<div class="c9-calc-sub">${H.escapeHtml(s.sub)}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${(whyTxt || mistakeTxt) ? `
+            <div class="ml-why-mistake-row">
+              ${whyTxt ? `<button class="ml-btn ${this.whyOpen ? 'active' : ''}" onclick="MathLabCore.toggleWhy()">💡 Why Does This Happen?</button>` : ''}
+              ${mistakeTxt ? `<button class="ml-btn ${this.mistakeOpen ? 'active' : ''}" onclick="MathLabCore.toggleMistake()">⚠️ Common Mistake Alert</button>` : ''}
+            </div>
+            ${(this.whyOpen && whyTxt) ? `<div class="ml-box ml-box-blue"><strong>Why Does This Happen?</strong> ${H.escapeHtml(whyTxt)}</div>` : ''}
+            ${(this.mistakeOpen && mistakeTxt) ? `<div class="ml-box ml-box-orange"><strong>Common Mistake to Avoid:</strong> ${H.escapeHtml(mistakeTxt)}</div>` : ''}
+          ` : ''}
+        </div>
+      `;
     },
 
     runAnim(durationMs, onStep) {
@@ -629,7 +872,7 @@
             <section class="ml-stage" aria-label="Interactive Workspace">
               <div class="ml-readouts" id="mlReadouts"></div>
               <div class="ml-workspace-canvas" id="mlWorkspaceCanvas"></div>
-              <div id="c9StepsHost"></div>
+              <div id="mlStepsHost"></div>
               <div class="ml-observe-bar" id="mlObserveBar">
                 <span class="ml-obs-head">Notice &amp; Observation</span>
                 <div class="ml-obs-text" id="mlObsText"></div>
@@ -731,11 +974,9 @@
         }
       }
 
-      const stepsHost = this.mountEl.querySelector('#c9StepsHost');
+      const stepsHost = this.mountEl.querySelector('#mlStepsHost');
       if (stepsHost) {
-        stepsHost.innerHTML = (!isC9Quiz && ch && ch.grade === 9 && global.Class9Engine)
-          ? global.Class9Engine.renderStepsPanel(ch, mod, st, MathLabHelpers)
-          : '';
+        stepsHost.innerHTML = !isC9Quiz ? this.renderHowItWorksPanel(ch, mod, st, MathLabHelpers) : '';
       }
 
       const fLine = this.mountEl.querySelector('#mlFormulaLine');

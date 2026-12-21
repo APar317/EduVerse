@@ -45,6 +45,18 @@
             { cls: 'orange', text: `Range = ${s.range} (${s.min} to ${s.max})` }
           ];
         },
+        getSteps(st) {
+          const sorted = st.vals.slice().sort((a, b) => a - b);
+          const n = sorted.length;
+          const sum = sorted.reduce((a, b) => a + b, 0);
+          const mean = Number((sum / n).toFixed(2));
+          const mid = Math.floor(n / 2);
+          const median = n % 2 === 1 ? sorted[mid] : Number(((sorted[mid - 1] + sorted[mid]) / 2).toFixed(2));
+          return [
+            { title: '1. Compute Mean (Fair Share Average)', formula: `Sum ÷ Count = ${sum} ÷ ${n} = ${mean}`, sub: `List: [${st.vals.join(', ')}] → Total ${sum} shared equally across ${n} trials.`, result: `Mean = ${mean}` },
+            { title: '2. Sort Data First to Find Median (Middle Value)', formula: `Sorted: [${sorted.join(', ')}] → Middle = ${median}`, sub: n % 2 === 0 ? `Even count (${n}): average middle two values ${sorted[mid - 1]} & ${sorted[mid]}.` : `Odd count (${n}): exact centre element!`, result: `Median = ${median}` }
+          ];
+        },
         getObservation(st) {
           const s = calcStats(st.vals);
           if (!s.count) return 'Dataset is empty. Click numbers along the horizontal axis to plot observations!';
@@ -116,6 +128,17 @@
           return [
             { cls: 'orange', text: `Mean = ${s.mean}` },
             { cls: 'green', text: `Median = ${s.median}` }
+          ];
+        },
+        getSteps(st) {
+          const all = [...st.base, st.outlier].slice().sort((a, b) => a - b);
+          const n = all.length;
+          const sum = all.reduce((a, b) => a + b, 0);
+          const mean = Number((sum / n).toFixed(2));
+          const median = all[Math.floor(n / 2)];
+          return [
+            { title: '1. Observe Mean Pull From Extreme Value', formula: `New Sum ÷ ${n} = ${sum} ÷ ${n} = ${mean}`, sub: `Changing outlier (${st.outlier}) immediately shifts the Mean toward itself.`, result: `Mean = ${mean}` },
+            { title: '2. Compare Median Stability', formula: `Sorted: [${all.join(', ')}] → Median = ${median}`, sub: 'Median depends ONLY on order rank, resisting extreme outliers cleanly!', result: `Median = ${median}` }
           ];
         },
         getObservation(st) {

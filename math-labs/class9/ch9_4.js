@@ -105,6 +105,13 @@
             { cls: 'green', text: `${r.a2} − ${r.twoAb} + ${r.b2} = ${r.rhs}` }
           ];
         },
+        getSteps(st) {
+          const d = st.a - st.b, a2 = st.a * st.a, ab2 = 2 * st.a * st.b, b2 = st.b * st.b;
+          return [
+            { title: '1. Direct Evaluation of (a − b)²', formula: `(${st.a} − ${st.b})² = (${d})² = ${d * d}`, sub: 'Subtract inside parentheses first, then square.', result: `LHS = ${d * d}` },
+            { title: '2. Subtract Two ab Strips & Add Corner Overlap b²', formula: `a² − 2ab + b² = ${a2} − ${ab2} + ${b2} = ${a2 - ab2 + b2}`, sub: `Subtracting BOTH a×b strips removes the corner b×b TWICE, so +b² restores it!`, result: `RHS = ${d * d} ✓` }
+          ];
+        },
         getObservation(st) {
           const r = verifySquareDiff(st.a, st.b);
           return `a² (${r.a2}) minus two strips (${r.twoAb}) removes corner b² (${r.b2}) twice, so adding +${r.b2} yields exact (${st.a}−${st.b})² = ${r.rhs}.`;
@@ -236,6 +243,14 @@
           return [
             { cls: 'blue', text: `(${st.x}+${st.p})(${st.x}+${st.q}) = ${lhs}` },
             { cls: 'green', text: `x² + (${st.p + st.q})x + (${st.p * st.q}) = ${rhs}` }
+          ];
+        },
+        getSteps(st) {
+          const f1 = st.x + st.p, f2 = st.x + st.q, lhs = f1 * f2;
+          const sumPQ = st.p + st.q, prodPQ = st.p * st.q;
+          return [
+            { title: '1. Multiply Factors Directly', formula: `(${st.x} + ${st.p})(${st.x} + ${st.q}) = (${f1}) × (${f2}) = ${lhs}`, sub: 'LHS factor product.', result: `LHS = ${lhs}` },
+            { title: '2. Expand Using (x+p)(x+q) = x² + (p+q)x + pq', formula: `${st.x}² + (${sumPQ})(${st.x}) + (${prodPQ}) = ${st.x * st.x} + ${sumPQ * st.x} + ${prodPQ} = ${lhs}`, sub: 'Linear x-coefficient equals SUM (p+q); constant equals PRODUCT (pq)!', result: `= ${lhs} ✓` }
           ];
         },
         getObservation(st) {

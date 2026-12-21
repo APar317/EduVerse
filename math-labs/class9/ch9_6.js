@@ -40,6 +40,13 @@
             { cls: 'green', text: `Area = ${st.l * b} m²` }
           ];
         },
+        getSteps(st) {
+          const b = 12 - st.l, area = st.l * b;
+          return [
+            { title: '1. Solve Breadth From Fixed Perimeter (P = 24 m)', formula: `2(L + B) = 24  ⇒  L + B = 12  ⇒  B = 12 − ${st.l} = ${b} m`, sub: 'Increasing length forces breadth to shrink by the exact same amount.', result: `B = ${b} m` },
+            { title: '2. Calculate Enclosed Area (L × B)', formula: `Area = ${st.l} × ${b} = ${area} m²   (Max at 6×6 Square = 36 m²)`, sub: st.l === b ? 'Exact Square (6 × 6) achieves maximum possible area!' : 'Shapes with identical perimeter can hold vastly different areas!', result: `Area = ${area} m²` }
+          ];
+        },
         getObservation(st) {
           const b = 12 - st.l;
           return `2×(${st.l} + ${b}) = 24 m always, yet Area = ${st.l} × ${b} = ${st.l * b} m². Notice area grows largest when L = B = 6 m (36 m²)!`;
@@ -229,6 +236,13 @@
           return [
             { cls: 'blue', text: `${st.areaM2} m² = ${(st.areaM2 * 10000).toLocaleString()} cm²` },
             { cls: 'green', text: `Missing Side = ${miss} m` }
+          ];
+        },
+        getSteps(st) {
+          const miss = Number((st.areaM2 / st.knownSide).toFixed(2));
+          return [
+            { title: '1. Invert Area Formula to Find Missing Side', formula: `Side₂ = Area ÷ Side₁ = ${st.areaM2} ÷ ${st.knownSide} = ${miss} m`, sub: 'Check: ' + st.knownSide + ' × ' + miss + ' = ' + st.areaM2 + ' m².', result: `${miss} m` },
+            { title: '2. Convert Square Metres to Square Centimetres', formula: `1 m² = 100 cm × 100 cm = 10,000 cm²  ⇒  ${st.areaM2} m² = ${(st.areaM2 * 10000).toLocaleString()} cm²`, sub: 'Area conversions square the linear factor (100² = 10,000, NOT 100!).', result: `${(st.areaM2 * 10000).toLocaleString()} cm²` }
           ];
         },
         getObservation(st) {

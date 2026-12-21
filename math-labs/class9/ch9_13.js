@@ -53,6 +53,14 @@
             { cls: 'orange', text: `Y-int: ${ic.yInt === null ? 'None' : `(0, ${ic.yInt})`}` }
           ];
         },
+        getSteps(st) {
+          const xi = st.a !== 0 ? Number((st.c / st.a).toFixed(2)) : null;
+          const yi = st.b !== 0 ? Number((st.c / st.b).toFixed(2)) : null;
+          return [
+            { title: '1. Find Axis Intercepts by Setting One Variable to 0', formula: `Set y=0 → ${st.a}x = ${st.c} ⇒ x=${xi ?? 'None'}  |  Set x=0 → ${st.b}y = ${st.c} ⇒ y=${yi ?? 'None'}`, sub: 'Two distinct coordinate points determine the straight solution line in ℝ².', result: xi !== null && yi !== null ? `(${xi},0) & (0,${yi})` : 'Parallel Line' },
+            { title: '2. Verify Every Point on Line Satisfies ax + by = c', formula: `${st.a}x + (${st.b})y = ${st.c}`, sub: 'Every coordinate pair lying directly on the line solves the linear equation!', result: 'Infinite Line' }
+          ];
+        },
         getObservation(st) {
           if (st.a === 0 && st.b === 0) return st.c === 0 ? '0 = 0 holds for all points!' : '0 = non-zero has no solutions!';
           if (st.a === 0) return `With a = 0, equation reduces to y = ${(st.c / st.b).toFixed(2)} — a horizontal line parallel to the X-axis!`;
@@ -115,6 +123,13 @@
           return [
             { cls: 'blue', text: `Testing P(${st.px}, ${st.py})` },
             { cls: ok ? 'green' : 'rose', text: `2(${st.px}) − (${st.py}) = ${lhs} ${ok ? '= 4 ✓ SOLUTION!' : '≠ 4'}` }
+          ];
+        },
+        getSteps(st) {
+          const lhs = 2 * st.px - st.py, ok = lhs === 4;
+          return [
+            { title: '1. Substitute Point Coordinates Into Equation LHS', formula: `2(${st.px}) − (${st.py}) = ${2 * st.px} − (${st.py}) = ${lhs}`, sub: `Test whether (${st.px}, ${st.py}) lies ON the line 2x − y = 4.`, result: `LHS = ${lhs}` },
+            { title: '2. Compare Against RHS = 4', formula: `${lhs} ${ok ? '==' : '≠'} 4`, sub: ok ? 'Exact match! Point lies ON the line (Satisfies solution set).' : `Off by ${lhs - 4} — point lies OFF the line!`, result: ok ? 'Solution ✓' : 'Not Solution' }
           ];
         },
         getObservation(st) {

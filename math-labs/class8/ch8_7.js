@@ -124,6 +124,14 @@
           const kg = (st.students * 15) / 120;
           return [{ cls: 'blue', text: `120 students : 15 kg :: ${st.students} students : ${kg} kg` }];
         },
+        getSteps(st) {
+          const perStudent = 15 / 120;
+          const kg = Number((st.students * perStudent).toFixed(2));
+          return [
+            { title: '1. Find Constant Unit Ratio (Per 1 Student)', formula: `15 kg ÷ 120 students = ${perStudent} kg/student (= 1/8 kg)`, sub: 'Direct proportion preserves a constant ratio between corresponding quantities.', result: `1/8 kg/pupil` },
+            { title: '2. Scale to Current Group Size', formula: `${st.students} × (15 ÷ 120) = ${kg} kg`, sub: 'Check cross-product: 120 × ' + kg + ' == 15 × ' + st.students + '.', result: `${kg} kg` }
+          ];
+        },
         getObservation(st) {
           return `1 student eats 15 ÷ 120 = 0.125 kg (125 g). Multiplying 0.125 kg × ${st.students} students = ${(st.students * 15) / 120} kg!`;
         },
@@ -155,6 +163,15 @@
           return [
             { cls: 'blue', text: `Share A (${st.p} parts) = ${Math.round(st.p * unit * 10) / 10}` },
             { cls: 'orange', text: `Share B (${st.q} parts) = ${Math.round(st.q * unit * 10) / 10}` }
+          ];
+        },
+        getSteps(st) {
+          const totParts = st.p + st.q;
+          const unit = Number((st.total / totParts).toFixed(2));
+          const sA = Number((st.p * unit).toFixed(2)), sB = Number((st.q * unit).toFixed(2));
+          return [
+            { title: '1. Add All Ratio Parts to Find Total Parts', formula: `${st.p} + ${st.q} = ${totParts} equal parts`, sub: `Entire total ${st.total} splits uniformly into ${totParts} equal units.`, result: `${totParts} parts` },
+            { title: '2. Value of 1 Part & Individual Shares', formula: `1 part = ${st.total} ÷ ${totParts} = ${unit} → A=${sA}, B=${sB}`, sub: `Sum check: ${sA} + ${sB} = ${Number((sA + sB).toFixed(2))}.`, result: `${sA} : ${sB}` }
           ];
         },
         getObservation(st) {

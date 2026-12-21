@@ -71,6 +71,14 @@
             { cls: 'green', text: `Numeric Value = ${Math.pow(st.base, e)}` }
           ];
         },
+        getSteps(st) {
+          const e = st.law === 'mul' ? st.m + st.n : st.law === 'div' ? st.m - st.n : st.m * st.n;
+          const rule = st.law === 'mul' ? `a^m × a^n = a^(m+n) → ${st.base}^(${st.m}+${st.n}) = ${st.base}^${e}` : st.law === 'div' ? `a^m ÷ a^n = a^(m−n) → ${st.base}^(${st.m}−${st.n}) = ${st.base}^${e}` : `(a^m)^n = a^(m×n) → ${st.base}^(${st.m}×${st.n}) = ${st.base}^${e}`;
+          return [
+            { title: '1. Match Common Base & Select Exponent Law', formula: rule, sub: 'Combine exponents directly whenever the base remains identical.', result: `${st.base}^${e}` },
+            { title: '2. Evaluate Power Numerically', formula: `${st.base}^${e} = ${Math.pow(st.base, e)}`, sub: 'Check with expanded factor counts to verify why exponents add/subtract/multiply.', result: `= ${Math.pow(st.base, e)}` }
+          ];
+        },
         getObservation(st) {
           const e = this.resultExp(st);
           if (st.law === 'mul') return `${st.m} factors × ${st.n} factors gives ${st.m} + ${st.n} = ${e} factors of ${st.base}!`;
@@ -115,6 +123,14 @@
         getReadout(st) {
           const val = st.k >= 0 ? String(Math.pow(st.b, st.k)) : `1/${Math.pow(st.b, -st.k)} = ${Math.pow(st.b, st.k)}`;
           return [{ cls: 'blue', text: `${st.b}^(${st.k}) = ${val}` }];
+        },
+        getSteps(st) {
+          const pos = Math.pow(st.b, Math.abs(st.k));
+          const dec = Math.pow(st.b, st.k);
+          return [
+            { title: '1. Apply Negative / Zero Exponent Definition', formula: st.k > 0 ? `${st.b}^${st.k} = ${pos}` : st.k === 0 ? `${st.b}⁰ = 1 (Zero Power Law)` : `${st.b}^(${st.k}) = 1 / ${st.b}^${-st.k} = 1 / ${pos}`, sub: 'Every step −1 in the exponent divides the previous power by base ' + st.b + ' (never flips sign to negative!).', result: st.k < 0 ? `1/${pos}` : `${dec}` },
+            { title: '2. Convert Reciprocal to Value', formula: `${st.b}^(${st.k}) = ${dec}`, sub: `Notice powers with positive base always stay > 0 even for negative exponents.`, result: `${dec}` }
+          ];
         },
         getObservation(st) {
           return `Every step down in exponent divides by ${st.b}: ${st.b}¹=${st.b}, ${st.b}⁰=1, ${st.b}⁻¹=1/${st.b}, ${st.b}⁻²=1/${st.b * st.b}. Negative exponent means reciprocal — NOT negative sign!`;

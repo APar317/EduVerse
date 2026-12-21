@@ -172,6 +172,16 @@
             { cls: 'purple', text: `Total Represented: ${sum}` }
           ];
         },
+        getSteps(st) {
+          const sum = st.rows.reduce((a, r) => a + r.count, 0);
+          const sample = st.rows[0] || { label: 'Item', count: 0 };
+          const full = Math.floor(sample.count / st.keyVal);
+          const rem = sample.count % st.keyVal;
+          return [
+            { title: '1. Apply Pictograph Scale Key', formula: `1 ${st.symbol} = ${st.keyVal} items`, sub: `For ${sample.label} (${sample.count}): divide ${sample.count} ÷ ${st.keyVal} to get ${full} full icon(s)${rem ? ` + remainder ${rem}` : ''}.`, result: `Scale ×${st.keyVal}` },
+            { title: '2. Sum All Categories', formula: st.rows.map(r => `${r.label}: ${r.count}`).join(' + ') + ` = ${sum}`, sub: 'Always multiply icon count by the Scale Key rather than counting icons alone.', result: `Total = ${sum}` }
+          ];
+        },
         getObservation(st) {
           const parts = st.rows.map(r => `${r.label}: ${(r.count / st.keyVal).toFixed(1).replace('.0', '')} symbols = ${r.count}`).join('; ');
           return `Every symbol stands for ${st.keyVal} items (${parts}). When a count leaves half of the Key (e.g., 5 with Key 2), half a symbol cleanly shows 1 more!`;
@@ -256,6 +266,17 @@
           return [
             { cls: 'blue', text: `Selected: ${ds.categories[st.selected]} (${selVal})` },
             { cls: 'purple', text: `Sum All Bars: ${total}` }
+          ];
+        },
+        getSteps(st) {
+          const ds = DATASETS[st.dsKey];
+          const selVal = st.vals[st.selected] || 0;
+          const total = st.vals.reduce((a, b) => a + b, 0) || 1;
+          const maxV = Math.max(...st.vals);
+          const pct = Math.round((selVal / total) * 100);
+          return [
+            { title: '1. Read Bar Height on Vertical Axis', formula: `${ds.categories[st.selected]} = ${selVal}`, sub: `Equal-width bars compare quantities fairly from a 0 baseline.`, result: `Selected = ${selVal}` },
+            { title: '2. Compare Against Total & Maximum', formula: `Share = ${selVal} / ${total} ≈ ${pct}% | Max Bar = ${maxV}`, sub: `Difference from tallest bar: ${maxV - selVal}.`, result: `${pct}% of total` }
           ];
         },
         getObservation(st) {

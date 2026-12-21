@@ -62,6 +62,14 @@
             { cls: 'green', text: `|x| = ${Math.abs(st.x)}, |y| = ${Math.abs(st.y)}` }
           ];
         },
+        getSteps(st) {
+          const sx = st.x > 0 ? '+' : st.x < 0 ? '−' : '0', sy = st.y > 0 ? '+' : st.y < 0 ? '−' : '0';
+          const distO = Math.hypot(st.x, st.y).toFixed(2);
+          return [
+            { title: '1. Walk Horizontally (Abscissa x), Then Vertically (Ordinate y)', formula: `Move x = ${st.x} along X-axis, then y = ${st.y} parallel to Y-axis`, sub: `Distance to Y-axis is |x|=${Math.abs(st.x)}; to X-axis is |y|=${Math.abs(st.y)}.`, result: `P(${st.x}, ${st.y})` },
+            { title: '2. Identify Sign Pair & Euclidean Distance From Origin', formula: `Sign (${sx}, ${sy}) → ${quadrantOf(st.x, st.y)}  |  OP = √(${st.x}² + ${st.y}²) = ${distO}`, sub: 'Origin O(0, 0) lies at intersection of both axes; 0 coordinates sit ON axes.', result: quadrantOf(st.x, st.y) }
+          ];
+        },
         getObservation(st) {
           return `P(${st.x}, ${st.y}) lies ${Math.abs(st.x)} units ${st.x >= 0 ? 'right' : 'left'} of the Y-axis and ${Math.abs(st.y)} units ${st.y >= 0 ? 'above' : 'below'} the X-axis → ${quadrantOf(st.x, st.y)}.`;
         },
@@ -296,6 +304,14 @@
             { cls: 'blue', text: `Rover: (${st.rx}, ${st.ry})` },
             { cls: hit ? 'green' : 'orange', text: hit ? `Found Target (${st.tx}, ${st.ty})!` : `Beacon Clue: Δx=${st.tx - st.rx > 0 ? '+' : ''}${st.tx - st.rx}, Δy=?` },
             { cls: 'purple', text: `Moves: ${st.moves}` }
+          ];
+        },
+        getSteps(st) {
+          const dx = st.tx - st.rx, dy = st.ty - st.ry;
+          const dist = Math.hypot(dx, dy).toFixed(2);
+          return [
+            { title: '1. Compute Displacement Vector Needed', formula: `Δx = ${st.tx} − (${st.rx}) = ${dx},   Δy = ${st.ty} − (${st.ry}) = ${dy}`, sub: 'Subtract rover position from target coordinates along each orthogonal axis.', result: `(${dx}, ${dy})` },
+            { title: '2. Straight-Line Beacon Range', formula: `d = √((${dx})² + (${dy})²) = ${dist}`, sub: dx === 0 && dy === 0 ? 'Target Reached ✓' : `Move ${Math.abs(dx)} ${dx >= 0 ? 'Right' : 'Left'} and ${Math.abs(dy)} ${dy >= 0 ? 'Up' : 'Down'}.`, result: `Dist = ${dist}` }
           ];
         },
         getObservation(st) {

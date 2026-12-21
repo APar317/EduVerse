@@ -168,6 +168,14 @@
             { cls: net >= 0 ? 'green' : 'purple', text: `Net Total: ${net > 0 ? `+${net}` : net}` }
           ];
         },
+        getSteps(st) {
+          const pairs = Math.min(st.posCount, st.negCount);
+          const net = st.posCount - st.negCount;
+          return [
+            { title: '1. Pair Opposites (+1) + (−1) = 0', formula: `Zero Pairs formed = ${pairs} × (+1 − 1) = 0`, sub: `Each +1 tile cancels exactly one −1 tile cleanly without changing total value.`, result: `${pairs} Zero Pairs` },
+            { title: '2. Count Remaining Unpaired Tiles', formula: `(+${st.posCount}) + (−${st.negCount}) = ${net > 0 ? '+' + net : net}`, sub: net === 0 ? 'Equal positives and negatives leave Zero!' : `After cancelling ${pairs} pairs, ${Math.abs(net)} ${net > 0 ? '+1' : '−1'} tile(s) remain.`, result: `Net = ${net > 0 ? '+' + net : net}` }
+          ];
+        },
         getObservation(st) {
           const pairs = Math.min(st.posCount, st.negCount);
           const net = st.posCount - st.negCount;
@@ -314,6 +322,15 @@
             { cls: st.b > 0 ? 'green' : st.b < 0 ? 'orange' : 'purple', text: st.b > 0 ? `Jump ${st.b} Right` : st.b < 0 ? `Jump ${Math.abs(st.b)} Left` : '0 Jump (Stay)' }
           ];
         },
+        getSteps(st) {
+          const sum = st.a + st.b;
+          const dir = st.b > 0 ? `Right (+${st.b})` : st.b < 0 ? `Left (−${Math.abs(st.b)})` : 'Stay (0)';
+          return [
+            { title: '1. Locate Starting Integer on Number Line', formula: `Start = ${st.a}`, sub: 'Always begin at the first addend on the horizontal integer line.', result: `At ${st.a}` },
+            { title: '2. Determine Jump Direction & Distance', formula: `Add ${st.b} → Move ${dir}`, sub: 'Positive integer moves right (upward); negative integer moves left (downward).', result: dir },
+            { title: '3. Land on Final Sum', formula: `${st.a} + (${st.b}) = ${sum}`, sub: `Notice crossing 0 switches sign only when jump distance exceeds |${st.a}|.`, result: `Sum = ${sum}` }
+          ];
+        },
         getObservation(st) {
           const sum = st.a + st.b;
           return `Start at ${st.a}. Adding ${st.b >= 0 ? `+${st.b} moves ${st.b} unit(s) RIGHT` : `${st.b} moves ${Math.abs(st.b)} unit(s) LEFT`} to land at ${sum}!`;
@@ -371,6 +388,14 @@
           return [
             { cls: 'blue', text: `${st.a} − (${st.b}) = ${diff}` },
             { cls: 'purple', text: `Same as ${st.a} + (${-st.b})` }
+          ];
+        },
+        getSteps(st) {
+          const inv = -st.b;
+          const diff = st.a - st.b;
+          return [
+            { title: '1. Rewrite Subtraction as Adding the Inverse', formula: `${st.a} − (${st.b})  =  ${st.a} + (${inv})`, sub: `Subtracting a number flips its direction (additive inverse of ${st.b} is ${inv}).`, result: `Add ${inv}` },
+            { title: '2. Compute Final Integer Result', formula: `${st.a} + (${inv}) = ${diff}`, sub: st.b < 0 ? 'Subtracting a negative increases the value — moving right!' : 'Subtracting a positive moves left!', result: `Result = ${diff}` }
           ];
         },
         getObservation(st) {

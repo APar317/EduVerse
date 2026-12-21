@@ -32,6 +32,14 @@
             { cls: 'purple', text: `Theory P(H) = 0.500` }
           ];
         },
+        getSteps(st) {
+          const tot = st.heads + st.tails;
+          const exp = tot ? (st.heads / tot).toFixed(3) : '0.000';
+          return [
+            { title: '1. Count Trial Outcomes', formula: `Heads = ${st.heads},  Tails = ${st.tails},  Total Tosses N = ${tot}`, sub: 'Experimental probability divides favourable observed counts by total trials performed.', result: `N = ${tot}` },
+            { title: '2. Compare Experimental vs Theoretical Probability', formula: `P_exp(H) = ${st.heads}/${tot || 1} = ${exp}   vs   P_theory(H) = 1/2 = 0.500`, sub: tot < 20 ? 'Small trial counts fluctuate wildly; run 100+ tosses to watch Law of Large Numbers converge!' : `Deviation from 0.500: ${Math.abs(Number(exp) - 0.5).toFixed(3)}.`, result: `P_exp = ${exp}` }
+          ];
+        },
         getObservation(st) {
           const tot = st.heads + st.tails;
           if (!tot) return 'No coin tossed yet — run 10, 100, or 500 random trials to compare P_exp(H) against 0.500!';
@@ -299,6 +307,15 @@
           return [
             { cls: 'blue', text: `Total Outcomes = ${total}` },
             { cls: 'green', text: `Favorable = ${fav} → P = ${fav}/${total}` }
+          ];
+        },
+        getSteps(st, H) {
+          const total = st.exp === 'twoCoins' ? 4 : 6;
+          const fav = st.exp === 'twoCoins' ? (st.filter === 'allH' ? 1 : 3) : 2;
+          const s = H.simplifyFrac(fav, total);
+          return [
+            { title: '1. Multiply Outcomes Across Stages (Counting Principle)', formula: st.exp === 'twoCoins' ? '2 × 2 = 4 branches: {HH, HT, TH, TT}' : '2 × 3 = 6 branches: {HA, HB, HC, TA, TB, TC}', sub: 'Each stage multiplies the total number of equally likely tree branches.', result: `n(S) = ${total}` },
+            { title: '2. Compute Favorable Event Probability Ratio', formula: `P(E) = n(E) / n(S) = ${fav} / ${total} = ${s.n}/${s.d}`, sub: 'Count highlighted branches and divide by total sample space size.', result: `${s.n}/${s.d}` }
           ];
         },
         getObservation(st) {

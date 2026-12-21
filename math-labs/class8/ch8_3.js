@@ -91,6 +91,14 @@
           const d = toBaseDigits(st.n, st.base);
           return [{ cls: 'blue', text: `${st.n} in Base-${st.base}: [${d.join(', ')}]` }];
         },
+        getSteps(st) {
+          const d = toBaseDigits(st.n, st.base);
+          const terms = d.map((dig, idx) => `${dig}×${st.base}^${d.length - 1 - idx}`);
+          return [
+            { title: `1. Repeated Division By Base-${st.base}`, formula: `Remainders from right to left → [${d.join(', ')}]`, sub: `Group ${st.n} into powers of ${st.base} (1, ${st.base}, ${st.base * st.base}...).`, result: `[${d.join(', ')}]` },
+            { title: '2. Expand Positional Value Check', formula: `${terms.join(' + ')} = ${st.n}`, sub: 'Each positional slot weighs base^position times its digit.', result: `Verified = ${st.n}` }
+          ];
+        },
         getObservation(st) {
           const d = toBaseDigits(st.n, st.base);
           const len = d.length;
@@ -139,6 +147,15 @@
         getReadout(st) {
           const d = toBaseDigits(st.sec, 60);
           return [{ cls: 'purple', text: `${st.sec} s = ${d.join(' : ')} (Base-60)` }];
+        },
+        getSteps(st) {
+          const h = Math.floor(st.sec / 3600);
+          const m = Math.floor((st.sec % 3600) / 60);
+          const s = st.sec % 60;
+          return [
+            { title: '1. Extract Hours (× 3600) & Remainder Seconds', formula: `${st.sec} ÷ 3600 = ${h} hr, rem ${st.sec % 3600} s`, sub: '60² = 3600 seconds fill one complete hour slot.', result: `${h} hr` },
+            { title: '2. Extract Minutes (× 60) & Seconds', formula: `${st.sec % 3600} ÷ 60 = ${m} min, rem ${s} s  ⇒  ${h}×3600 + ${m}×60 + ${s}`, sub: 'Babylonian Sexagesimal Base-60 still powers modern clocks and degrees!', result: `${h}:${m}:${s}` }
+          ];
         },
         getObservation(st) {
           const h = Math.floor(st.sec / 3600), m = Math.floor((st.sec % 3600) / 60), s = st.sec % 60;

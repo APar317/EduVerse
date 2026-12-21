@@ -157,6 +157,14 @@
             { cls: 'orange', text: `Slant Side = ${slant.toFixed(2)} cm (Varies!)` }
           ];
         },
+        getSteps(st) {
+          const area = st.base * st.height;
+          const slant = Math.hypot(st.shear, st.height).toFixed(2);
+          return [
+            { title: '1. Slice & Slide Triangle to Form Equal Rectangle', formula: `Area(Parallelogram) = Base × Perpendicular Height`, sub: `Moving overhanging triangle forms a ${st.base}×${st.height} rectangle.`, result: `b=${st.base}, h=${st.height}` },
+            { title: '2. Compute Area vs Slant Side Warning', formula: `Area = ${st.base} × ${st.height} = ${area} cm²  (Slant = ${slant} cm ≠ h!)`, sub: 'Shearing sideways stretches slant side without changing perpendicular height or enclosed area!', result: `${area} cm²` }
+          ];
+        },
         getObservation(st) {
           const slant = Math.hypot(st.shear, st.height);
           return `Slant length stretched to ${slant.toFixed(2)} cm (perimeter grew!), YET Area stays locked at ${st.base} × ${st.height} = ${st.base * st.height} cm² because moving between parallel lines preserves perpendicular height!`;
@@ -203,6 +211,20 @@
           return [
             { cls: 'cyan', text: `a = ${st.a}, b = ${st.b}, h = ${st.h}` },
             { cls: 'purple', text: `Area = ½(${st.a}+${st.b})×${st.h} = ${trapeziumArea(st.a, st.b, st.h).toFixed(1)} cm²` }
+          ];
+        },
+        getSteps(st) {
+          if (st.shape === 'rhombus') {
+            const area = (0.5 * st.a * st.b).toFixed(1);
+            return [
+              { title: '1. Enclose Rhombus Inside Diagonal Rectangle (d₁ × d₂)', formula: `Bounding Area = ${st.b} × ${st.a} = ${st.a * st.b} cm²`, sub: 'Every quadrant contains 1 triangle inside and 1 congruent triangle outside.', result: `${st.a * st.b} cm²` },
+              { title: '2. Halve Bounding Area', formula: `Area(Rhombus) = ½ × ${st.b} × ${st.a} = ${area} cm²`, sub: 'Perpendicular bisecting diagonals always cut exact half of the d₁×d₂ box.', result: `${area} cm²` }
+            ];
+          }
+          const area = ((st.a + st.b) * st.h * 0.5).toFixed(1);
+          return [
+            { title: '1. Duplicate & Flip Trapezium to Build Parallelogram', formula: `Combined Base = a + b = ${st.a} + ${st.b} = ${st.a + st.b} cm`, sub: `Two copies tile side-by-side into one parallelogram of height ${st.h} cm.`, result: `2×Area = ${(st.a + st.b) * st.h}` },
+            { title: '2. Halve Parallelogram Area for One Trapezium', formula: `Area = ½ × (${st.a} + ${st.b}) × ${st.h} = ${area} cm²`, sub: 'Halving the combined parallelogram reveals the trapezium formula.', result: `${area} cm²` }
           ];
         },
         getObservation(st) {

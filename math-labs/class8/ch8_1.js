@@ -46,6 +46,13 @@
             { cls: 'orange', text: `Last Odd Added = ${2 * st.n - 1}` }
           ];
         },
+        getSteps(st) {
+          const odds = Array.from({ length: st.n }, (_, i) => 2 * i + 1);
+          return [
+            { title: '1. Sum First n Consecutive Odd Numbers', formula: `${odds.join(' + ')}`, sub: `Adding each odd L-border increases side length from k−1 to k.`, result: `+${2 * st.n - 1} last odd` },
+            { title: '2. Compute Square Number n²', formula: `${st.n} × ${st.n} = ${st.n}² = ${st.n * st.n}`, sub: 'Notice consecutive squares grow cleanly by successive odd differences!', result: `n² = ${st.n * st.n}` }
+          ];
+        },
         getObservation(st) {
           const odds = Array.from({ length: st.n }, (_, i) => 2 * i + 1).join(' + ');
           return `${odds} = ${st.n * st.n} (= ${st.n}²). Wrapping ${2 * st.n - 1} tiles along two edges grows (${st.n - 1})² into ${st.n}²!`;
@@ -134,6 +141,22 @@
           const c = cubeCompletionFactor(st.val);
           return [
             { cls: c.mult === 1 ? 'green' : 'orange', text: c.mult === 1 ? `Perfect Cube! ∛${st.val} = ${c.cubeRoot}` : `Multiply by ${c.mult} → ${c.completed} (= ${c.cubeRoot}³)` }
+          ];
+        },
+        getSteps(st) {
+          let rem = st.val;
+          const counts = {};
+          for (let p = 2; p * p <= rem; p++) {
+            while (rem % p === 0) { counts[p] = (counts[p] || 0) + 1; rem /= p; }
+          }
+          if (rem > 1) counts[rem] = (counts[rem] || 0) + 1;
+          const factorsTxt = Object.entries(counts).map(([p, e]) => `${p}^${e}`).join(' × ');
+          const need = Object.entries(counts).map(([p, e]) => [p, (3 - (e % 3)) % 3]).filter(([, k]) => k > 0);
+          const mult = need.reduce((acc, [p, k]) => acc * Math.pow(Number(p), k), 1);
+          const finalProd = st.val * mult;
+          return [
+            { title: '1. Prime Factorise Into Exponent Groups', formula: `${st.val} = ${factorsTxt}`, sub: 'A perfect cube needs every prime exponent divisible by 3 (triplets p³).', result: factorsTxt },
+            { title: '2. Multiply By Missing Factors to Complete Triplets', formula: mult === 1 ? 'All exponents divisible by 3 → Already Perfect Cube ✓' : `Smallest Multiplier = ${mult} → ${st.val} × ${mult} = ${finalProd}`, sub: mult === 1 ? `∛${st.val} = ${Math.round(Math.cbrt(st.val))}` : `Completing triplets produces ${finalProd} = ${Math.round(Math.cbrt(finalProd))}³.`, result: mult === 1 ? 'Cube ✓' : `×${mult}` }
           ];
         },
         getObservation(st) {

@@ -31,6 +31,14 @@
             { cls: 'green', text: `Lowest Form = ${s.n}${s.d > 1 ? '/' + s.d : ''}` }
           ];
         },
+        getSteps(st, H) {
+          const num = st.k * st.a;
+          const s = H.simplifyFrac(num, st.b);
+          return [
+            { title: '1. Multiply Whole Number by Numerator Only', formula: `${st.k} × (${st.a}/${st.b}) = (${st.k} × ${st.a}) / ${st.b} = ${num}/${st.b}`, sub: `Denominator stays ${st.b} because the piece size never shrinks!`, result: `${num}/${st.b}` },
+            { title: '2. Reduce Result to Lowest Form', formula: `${num}/${st.b} = ${s.n}${s.d > 1 ? '/' + s.d : ''}`, sub: 'Divide top and bottom by their HCF when common factors exist.', result: `${s.n}${s.d > 1 ? '/' + s.d : ''}` }
+          ];
+        },
         getObservation(st, H) {
           const s = H.simplifyFrac(st.k * st.a, st.b);
           const whole = Math.floor(s.n / s.d), rem = s.n % s.d;
@@ -83,6 +91,13 @@
           return [
             { cls: 'purple', text: `${st.a}/${st.b} × ${st.c}/${st.d} = ${st.a * st.c}/${st.b * st.d}` },
             { cls: 'green', text: `Simplified = ${s.n}${s.d > 1 ? '/' + s.d : ''}` }
+          ];
+        },
+        getSteps(st, H) {
+          const rn = st.a * st.c, rd = st.b * st.d, s = H.simplifyFrac(rn, rd);
+          return [
+            { title: '1. Multiply Numerators & Multiply Denominators', formula: `(${st.a} × ${st.c}) / (${st.b} × ${st.d}) = ${rn}/${rd}`, sub: `Shading ${st.a}/${st.b} rows by ${st.c}/${st.d} columns leaves ${rn} overlap cells out of ${rd} total cells.`, result: `${rn}/${rd}` },
+            { title: '2. Simplify Product', formula: `${rn}/${rd} = ${s.n}${s.d > 1 ? '/' + s.d : ''}`, sub: 'Dividing by HCF reveals the cleanest equivalent fraction.', result: `${s.n}${s.d > 1 ? '/' + s.d : ''}` }
           ];
         },
         getObservation(st, H) {
@@ -147,6 +162,19 @@
           }
           const s = H.simplifyFrac(st.n, st.d * st.w);
           return [{ cls: 'orange', text: `${st.n}/${st.d} ÷ ${st.w} = ${st.n}/${st.d} × 1/${st.w} = ${s.n}/${s.d}` }];
+        },
+        getSteps(st, H) {
+          if (st.mode === 'wholeDivFrac') {
+            const s = H.simplifyFrac(st.w * st.d, st.n);
+            return [
+              { title: '1. Replace ÷ (Fraction) With × (Reciprocal)', formula: `${st.w} ÷ (${st.n}/${st.d}) = ${st.w} × (${st.d}/${st.n})`, sub: `Flipping ${st.n}/${st.d} upside down asks how many ${st.n}/${st.d} strips fit inside ${st.w} wholes.`, result: `${st.w * st.d}/${st.n}` },
+              { title: '2. Simplify Exact Quotient', formula: `${st.w * st.d}/${st.n} = ${s.n}${s.d > 1 ? '/' + s.d : ''}`, sub: 'Notice dividing by a proper fraction yields a quotient LARGER than the dividend!', result: `${s.n}${s.d > 1 ? '/' + s.d : ''}` }
+            ];
+          }
+          const s = H.simplifyFrac(st.n, st.d * st.w);
+          return [
+            { title: '1. Multiply by Reciprocal 1/Whole', formula: `(${st.n}/${st.d}) ÷ ${st.w} = (${st.n}/${st.d}) × (1/${st.w})`, sub: `Splitting each ${st.n}/${st.d} piece among ${st.w} shares makes pieces ${st.w}× smaller.`, result: `${s.n}/${s.d}` }
+          ];
         },
         getObservation(st, H) {
           if (st.mode === 'wholeDivFrac') {

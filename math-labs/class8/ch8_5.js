@@ -51,6 +51,14 @@
             { cls: sum % st.k === 0 ? 'green' : 'orange', text: `${sum} ÷ ${st.k} rem = ${sum % st.k}` }
           ];
         },
+        getSteps(st) {
+          const arr = Array.from({ length: st.k }, (_, i) => st.a + i);
+          const sum = arr.reduce((x, y) => x + y, 0);
+          return [
+            { title: `1. Represent k=${st.k} Consecutive Integers Algebraically`, formula: `a + (a+1) + ... + (a+${st.k - 1}) = ${st.k}a + ${(st.k * (st.k - 1)) / 2}`, sub: `Current values: ${arr.join(' + ')} = ${sum}.`, result: `Sum = ${sum}` },
+            { title: `2. Divide Sum by ${st.k}`, formula: `${sum} = ${st.k} × ${Math.floor(sum / st.k)} + ${sum % st.k}`, sub: st.k % 2 === 1 ? `Odd count (${st.k}): ALWAYS evenly divisible by ${st.k} (Rem = 0)!` : `Even count (${st.k}): middle pairs always leave half-remainder ${st.k / 2}.`, result: `Rem = ${sum % st.k}` }
+          ];
+        },
         getObservation(st) {
           const arr = Array.from({ length: st.k }, (_, i) => st.a + i);
           const sum = arr.reduce((x, y) => x + y, 0);
@@ -93,6 +101,15 @@
         getReadout(st) {
           const chk = divCheck(st.n, st.d);
           return [{ cls: chk.ok ? 'green' : 'rose', text: `${st.n} ${chk.ok ? 'IS' : 'NOT'} divisible by ${st.d}` }];
+        },
+        getSteps(st) {
+          const digs = String(st.n).split('').map(Number);
+          const dSum = digs.reduce((a, b) => a + b, 0);
+          const ok = st.n % st.d === 0;
+          return [
+            { title: `1. Apply Divisibility Criterion for ${st.d}`, formula: (st.d === 3 || st.d === 9) ? `Digit Sum: ${digs.join('+')} = ${dSum}` : (st.d === 11 ? `Alt Sum |Odd − Even|` : `Last Digits Test on ${st.n}`), sub: 'Number-base expansion splits multiples of 10 cleanly, leaving easy tail/sum checks.', result: ok ? 'Passes ✓' : 'Fails ✗' },
+            { title: '2. Confirm Remainder', formula: `${st.n} = ${st.d} × ${Math.floor(st.n / st.d)} + ${st.n % st.d}`, sub: 'Zero remainder confirms exact divisibility.', result: `Rem = ${st.n % st.d}` }
+          ];
         },
         getObservation(st) { return divCheck(st.n, st.d).reason + ` (verified: ${st.n} % ${st.d} = ${st.n % st.d}).`; },
         renderStage(st) {

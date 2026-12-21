@@ -298,6 +298,14 @@
             { cls: hit ? 'green' : 'purple', text: hit && st.deg > 0 ? (st.deg === 360 ? 'Full 360° Return' : `MATCHES ORIGINAL at ${st.deg}° ✓`) : `Smallest Match Angle: ${sd.minSym}°` }
           ];
         },
+        getSteps(st) {
+          const sd = this.shapeData[st.shape];
+          const ord = Math.round(360 / sd.minSym);
+          return [
+            { title: '1. Rotate Around Fixed Centre', formula: `Current Turn = ${Math.round(st.deg)}° | Smallest Match Angle = ${sd.minSym}°`, sub: `Check whether turning by ${Math.round(st.deg)}° overlays the outline back onto itself.`, result: this.isMatch(st) ? 'Exact Overlap ✓' : 'Rotated' },
+            { title: '2. Relate Minimum Angle to Order of Symmetry', formula: `Order = 360° ÷ ${sd.minSym}° = ${ord}`, sub: `Every multiple of ${sd.minSym}° within 360° is an angle of rotational symmetry.`, result: `Order = ${ord}` }
+          ];
+        },
         getObservation(st) {
           const sd = this.shapeData[st.shape];
           if (st.shape === 'irregular') return `Every shape matches itself after a full 360° turn, so matching ONLY at 360° means it has NO rotational symmetry (< 360°).`;
@@ -375,6 +383,14 @@
             { cls: 'blue', text: f.name },
             { cls: 'purple', text: `Smallest Angle: ${f.symAngle}°` },
             { cls: 'orange', text: `Order in 360°: ${f.order}` }
+          ];
+        },
+        getSteps(st) {
+          const f = this.figures.find(x => x.id === st.selected);
+          const list = Array.from({ length: f.order }, (_, i) => `${(i + 1) * f.symAngle}°`);
+          return [
+            { title: '1. Divide 360° by Symmetry Order', formula: `Smallest Angle = 360° ÷ Order (${f.order}) = ${f.symAngle}°`, sub: `Because ${f.name} matches ${f.order} times in one full spin.`, result: `${f.symAngle}°` },
+            { title: '2. List All Symmetry Angles', formula: `Matches at: ${list.join(', ')}`, sub: `All symmetry angles are exact multiples of the smallest angle ${f.symAngle}°!`, result: `Order ${f.order}` }
           ];
         },
         getObservation(st) {

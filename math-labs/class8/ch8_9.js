@@ -107,6 +107,13 @@
             { cls: 'green', text: `Hypotenuse c = ${Number.isInteger(c) ? c : c.toFixed(2)}` }
           ];
         },
+        getSteps(st) {
+          const a2 = st.a * st.a, b2 = st.b * st.b, c2 = a2 + b2, c = Math.sqrt(c2);
+          return [
+            { title: '1. Square Both Perpendicular Legs', formula: `a² = ${st.a}² = ${a2},   b² = ${st.b}² = ${b2}`, sub: 'Areas of the two squares built upon legs a and b.', result: `${a2} + ${b2}` },
+            { title: '2. Apply Baudhāyana–Pythagoras Theorem', formula: `c² = a² + b² = ${c2}  ⇒  c = √${c2} ≈ ${Number.isInteger(c) ? c : c.toFixed(2)}`, sub: 'The hypotenuse square area equals the sum of the two leg squares.', result: `c ≈ ${Number.isInteger(c) ? c : c.toFixed(2)}` }
+          ];
+        },
         getObservation(st) {
           const c2 = st.a * st.a + st.b * st.b;
           return `Square on leg a (${st.a * st.a}) + Square on leg b (${st.b * st.b}) = ${c2} = c², so c = √${c2} ≈ ${Math.sqrt(c2).toFixed(2)}!`;
@@ -151,6 +158,13 @@
         getReadout(st) {
           const ok = isTriple(st.a, st.b, st.c);
           return [{ cls: ok ? 'green' : 'rose', text: `${st.a}² + ${st.b}² = ${st.a ** 2 + st.b ** 2} vs ${st.c}² = ${st.c ** 2} (${ok ? 'Triple ✓' : 'Not Triple'})` }];
+        },
+        getSteps(st) {
+          const lhs = st.a * st.a + st.b * st.b, rhs = st.c * st.c, ok = lhs === rhs;
+          return [
+            { title: '1. Compute Squares of Legs & Hypotenuse', formula: `a² + b² = ${st.a}² + ${st.b}² = ${lhs}   |   c² = ${st.c}² = ${rhs}`, sub: 'Compare sum of smaller squares against longest side squared.', result: `${lhs} vs ${rhs}` },
+            { title: '2. Right-Angle Converse Check', formula: ok ? `${lhs} == ${rhs} → Exact Right Triangle!` : `${lhs} ≠ ${rhs} → ${lhs > rhs ? 'Acute Angle (<90°)' : 'Obtuse Angle (>90°)'}`, sub: 'Only exact equality guarantees a 90° corner!', result: ok ? 'Triple ✓' : 'Not Triple' }
+          ];
         },
         getObservation(st) {
           return isTriple(st.a, st.b, st.c)

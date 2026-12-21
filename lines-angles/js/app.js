@@ -14,6 +14,10 @@ const LinesAnglesLab = {
   dragMoved: false,
   dragStartPos: null,
   animRaf: null,
+  stepShowAll: true,
+  stepIndex: 0,
+  showWhy: false,
+  showMistake: false,
 
   getModules() {
     const p1 = window.LAModulesPart1 || {};
@@ -57,6 +61,10 @@ const LinesAnglesLab = {
   selectModule(id) {
     this.cancelAnim();
     this.activeModId = id;
+    this.stepIndex = 0;
+    this.stepShowAll = true;
+    this.showWhy = false;
+    this.showMistake = false;
     const mod = this.getActiveModule();
     if (mod && !this.states[mod.id]) {
       this.states[mod.id] = mod.initState();
@@ -66,10 +74,45 @@ const LinesAnglesLab = {
 
   resetCurrentModule() {
     this.cancelAnim();
+    this.stepIndex = 0;
+    this.stepShowAll = true;
     const mod = this.getActiveModule();
     if (!mod) return;
     this.states[mod.id] = mod.initState();
     this.renderShell();
+  },
+
+  prevStep() {
+    this.stepShowAll = false;
+    this.stepIndex = Math.max(0, this.stepIndex - 1);
+    this.renderStepsHost();
+  },
+
+  nextStep() {
+    const mod = this.getActiveModule();
+    if (!mod) return;
+    const data = this.buildStepData(mod, this.getState(mod));
+    const maxIdx = Math.max(0, data.steps.length - 1);
+    this.stepShowAll = false;
+    this.stepIndex = Math.min(maxIdx, this.stepIndex + 1);
+    this.renderStepsHost();
+  },
+
+  showAllSteps() {
+    this.stepShowAll = !this.stepShowAll;
+    this.renderStepsHost();
+  },
+
+  toggleWhy() {
+    this.showWhy = !this.showWhy;
+    if (this.showWhy) this.showMistake = false;
+    this.renderStepsHost();
+  },
+
+  toggleMistake() {
+    this.showMistake = !this.showMistake;
+    if (this.showMistake) this.showWhy = false;
+    this.renderStepsHost();
   },
 
   toggleLabels(val) {
@@ -163,6 +206,7 @@ const LinesAnglesLab = {
               <span>🎨 Blue: Base / Primary • Orange: Rotating Arm / Comparison • Purple: Vertex &amp; Angle Arc</span>
               <span id="laHintFooter">Drag colored points directly or adjust sliders on the right</span>
             </div>
+            <div id="laStepsHost"></div>
           </section>
 
           <!-- RIGHT PANEL: Controls -->
@@ -258,6 +302,142 @@ const LinesAnglesLab = {
       const span = obsBox.querySelector('span');
       if (span) span.textContent = mod.getObservation(st);
     }
+
+    this.renderStepsHost();
+  },
+
+  buildStepData(mod, st) {
+    const readouts = typeof mod.getReadout === 'function' ? mod.getReadout(st).map(r => r.text) : [];
+    const obs = typeof mod.getObservation === 'function' ? mod.getObservation(st) : '';
+    const guides = {
+      points: {
+        why: 'A geometric point marks an exact zero-dimensional position. Even if we draw a slightly larger dot to see it clearly on screen, the mathematical position stays a single exact coordinate.',
+        mistake: 'Students sometimes use lowercase letters (a, b) or think a bigger dot represents a larger point. Always name points with CAPITAL letters (A, B, C).'
+      },
+      segments: {
+        why: 'Among all paths connecting A and B, a straight segment uses zero sideways detour, making AB̄ strictly shorter than any bent or curved path.',
+        mistake: 'Confusing a line segment (2 fixed endpoints, measurable length) with a line (endless on both sides) or misreading AB̄ and BĀ as different segments.'
+      },
+      lines: {
+        why: 'Two distinct points fix a unique slope and position in the plane, so extending straight through both points in opposite directions creates one and only one line.',
+        mistake: 'Thinking a drawing stops where the SVG arrowhead ends — in geometry, the arrowheads mean the line continues endlessly without endpoints.'
+      },
+      rays: {
+        why: 'A ray locks its initial starting point and points infinitely outward through a second guide point. Reversing the start and guide letters swaps which end is fixed.',
+        mistake: 'Writing ray PQ→ as equal to QP→! Ray PQ→ starts at P and goes past Q, whereas ray QP→ starts at Q and goes in the opposite direction.'
+      },
+      formation: {
+        why: 'An angle measures the amount of turn (rotation) between two rays sharing a vertex O — NOT the length of rays OA and OB.',
+        mistake: 'Thinking longer arms make a bigger angle, or putting the vertex letter anywhere except the middle of ∠AOB.'
+      },
+      compare: {
+        why: 'When you slide one vertex directly onto the other and align one base ray, the remaining rays reveal purely which turn is wider regardless of arm length.',
+        mistake: 'Comparing angles only by the gap distance near their tips when their arm lengths are unequal.'
+      },
+      rotating_arms: {
+        why: 'Two straws hinged at a vertex keep the exact same turn whether trimmed short or extended long, so matching angles slip cleanly through the exact same slit.',
+        mistake: 'Assuming a wider-looking pair of long arms cannot fit into a narrow slit that actually has the exact same degree measure.'
+      },
+      special_angles: {
+        why: 'A full circular turn equals 360°: quarter-turn = 90° (Right), half-turn = 180° (Straight), less than 90° = Acute, 90°–180° = Obtuse, and 180°–360° = Reflex.',
+        mistake: 'Calling 90° obtuse or acute, or forgetting that turning past 180° without completing 360° creates a Reflex angle.'
+      },
+      measure: {
+        why: 'Every protractor has two opposite 0°→180° scales so you can measure from either side. Picking the scale whose 0° lies on the base arm ensures zero-offset accuracy.',
+        mistake: 'Reading the wrong semicircular scale (e.g. reading 130° instead of 50° for an acute opening) or not placing the centre crosshair directly on vertex O.'
+      },
+      draw_angle: {
+        why: 'Construction follows strict compass/protractor order: anchor a base ray OA→, place 0° on OA→ with centre at O, mark the target tick B, and draw ray OB→.',
+        mistake: 'Marking the dot on the inner/outer scale without checking which side holds 0° along the drawn base ray.'
+      },
+      figures: {
+        why: 'Adjacent non-overlapping angles sharing a common ray between them partition the larger turn cleanly, so ∠AOC = ∠AOB + ∠BOC.',
+        mistake: 'Counting only single gaps and missing combined angles formed by outer rays sharing the same vertex.'
+      }
+    };
+    const meta = guides[mod.id] || {
+      why: mod.explanation || 'Geometric properties stay invariant under valid rigid motions.',
+      mistake: 'Double-check endpoint/vertex labels and protractor scale orientation.'
+    };
+
+    let steps = [];
+    if (mod.id === 'segments' && st.segs && st.segs[st.selectedSeg]) {
+      const s = st.segs[st.selectedSeg];
+      const cm = LAGeo.toCm(LAGeo.dist(s.a, s.b));
+      steps = [
+        { title: '1. Identify Endpoints & Rule', formula: `Segment ${s.a.label}${s.b.label}\u0304 = shortest straight path between ${s.a.label} and ${s.b.label}`, sub: `Endpoint ${s.a.label}(${Math.round(s.a.x)}, ${Math.round(s.a.y)}) → Endpoint ${s.b.label}(${Math.round(s.b.x)}, ${Math.round(s.b.y)})`, result: `Fixed endpoints = 2` },
+        { title: '2. Measure Exact Distance', formula: `d = √((x₂−x₁)² + (y₂−y₁)²) converted to cm`, sub: `Δx = ${Math.round(s.b.x - s.a.x)}, Δy = ${Math.round(s.b.y - s.a.y)}`, result: `Length = ${cm} cm` },
+        { title: '3. Compare Path Efficiency', formula: `Straight ${cm} cm ${st.showDetour ? `< Curved ≈ ${LAGeo.round1(cm * 1.38)} cm` : 'is minimum possible'}`, sub: obs || 'Drag either endpoint to verify shortest straight path.', result: `${s.a.label}${s.b.label}\u0304 = ${cm} cm` }
+      ];
+    } else if ((mod.id === 'formation' || mod.id === 'special_angles') && typeof st.deg === 'number') {
+      const deg = Math.round(((st.deg % 360) + 360) % 360);
+      const clsObj = LAGeo.classifyAngle(deg);
+      const clsName = clsObj ? clsObj.name : '';
+      const turnPct = Math.round((deg / 360) * 100);
+      steps = [
+        { title: '1. Identify Vertex & Arms', formula: `Angle opening at Vertex O between two rays`, sub: `Turn fraction = ${deg}° / 360° (${turnPct}% of full rotation)`, result: `Live opening = ${deg}°` },
+        { title: '2. Apply Classification Boundary', formula: `0°<Acute<90°, Right=90°, 90°<Obtuse<180°, Straight=180°, 180°<Reflex<360°, Full=360°`, sub: clsObj ? clsObj.rule : `Check ${deg}° against benchmark thresholds`, result: `Category: ${clsName}` },
+        { title: '3. Verify Arm-Length Invariance', formula: `Angle size depends ONLY on turn at vertex O`, sub: obs || 'Changing arm lengths leaves degrees completely unchanged.', result: `${deg}° (${clsName})` }
+      ];
+    } else if (mod.id === 'compare') {
+      const d1 = Math.round(st.deg1 ?? 45), d2 = Math.round(st.deg2 ?? 60);
+      const rel = d1 === d2 ? 'Equal Angles (∠1 = ∠2)' : (d1 > d2 ? `∠1 (${d1}°) > ∠2 (${d2}°)` : `∠1 (${d1}°) < ∠2 (${d2}°)`);
+      steps = [
+        { title: '1. Given Two Openings', formula: `Compare openings independently of arm lengths`, sub: `Angle 1 = ${d1}° (arms ${st.len1 || 140}px), Angle 2 = ${d2}° (arms ${st.len2 || 110}px)`, result: `|∠1 − ∠2| = ${Math.abs(d1 - d2)}°` },
+        { title: '2. Vertex Superimposition Check', formula: `Align vertices O₁ = O₂ & base rays → compare upper rays`, sub: st.overlay ? 'Overlay active: inspect directly whether rays coincide.' : 'Toggle Superimpose Overlay to place vertices together.', result: rel }
+      ];
+    } else {
+      steps = [
+        { title: '1. Understand the Geometric Model', formula: mod.definition || mod.shortTitle, sub: mod.explanation || 'Interactive NCERT geometry model.', result: readouts[0] || mod.shortTitle },
+        { title: '2. Inspect Live Measurements', formula: readouts.join(' • ') || 'Live canvas state', sub: (mod.steps || []).slice(0, 2).join(' → ') || 'Manipulate the drawing canvas or sliders to update measurements.', result: readouts[readouts.length - 1] || 'Synchronized' },
+        { title: '3. Interpret Mathematical Result', formula: 'Live Geometry Invariant', sub: obs || 'Values and diagram update simultaneously on every move.', result: readouts[0] || 'Complete' }
+      ];
+    }
+
+    return { steps, readouts, obs, why: meta.why, mistake: meta.mistake };
+  },
+
+  renderStepsHost() {
+    const host = document.getElementById('laStepsHost');
+    const mod = this.getActiveModule();
+    if (!host || !mod) return;
+    const st = this.getState(mod);
+    const data = this.buildStepData(mod, st);
+    const total = data.steps.length;
+    const idx = Math.max(0, Math.min(total - 1, this.stepIndex));
+    const visibleSteps = this.stepShowAll ? data.steps : data.steps.slice(0, idx + 1);
+
+    host.innerHTML = `
+      <div class="la-how-panel">
+        <div class="la-how-head">
+          <div class="la-how-title">HOW IT WORKS — STEP BY STEP</div>
+          <div class="la-how-controls">
+            <span class="la-step-badge">${this.stepShowAll ? `All ${total} Steps` : `Step ${idx + 1} of ${total}`}</span>
+            <button class="la-mini-btn" onclick="LinesAnglesLab.prevStep()" ${!this.stepShowAll && idx === 0 ? 'disabled' : ''}>◀ Prev</button>
+            <button class="la-mini-btn" onclick="LinesAnglesLab.nextStep()" ${!this.stepShowAll && idx >= total - 1 ? 'disabled' : ''}>Next ▶</button>
+            <button class="la-mini-btn active" onclick="LinesAnglesLab.showAllSteps()">${this.stepShowAll ? 'Step-by-Step Mode' : 'Show All Steps'}</button>
+          </div>
+        </div>
+        <div class="la-how-steps">
+          ${visibleSteps.map((s, i) => `
+            <div class="la-how-card ${!this.stepShowAll && i === idx ? 'current' : ''}">
+              <div class="la-how-card-top">
+                <span class="la-how-step-title">${s.title}</span>
+                <span class="la-how-step-res">${s.result}</span>
+              </div>
+              <div class="la-how-formula">${s.formula}</div>
+              <div class="la-how-sub">${s.sub}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="la-insight-bar">
+          <button class="la-insight-btn ${this.showWhy ? 'active' : ''}" onclick="LinesAnglesLab.toggleWhy()">💡 Why Does This Happen?</button>
+          <button class="la-insight-btn ${this.showMistake ? 'active' : ''}" onclick="LinesAnglesLab.toggleMistake()">⚠️ Common Mistake Alert</button>
+        </div>
+        ${this.showWhy ? `<div class="la-insight-box why"><strong>Why Does This Happen?</strong> ${data.why}</div>` : ''}
+        ${this.showMistake ? `<div class="la-insight-box mistake"><strong>Common Mistake &amp; Misconception</strong> ${data.mistake}</div>` : ''}
+      </div>
+    `;
   },
 
   renderWorkspaceAndControls() {

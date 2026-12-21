@@ -210,6 +210,24 @@
             { cls: 'blue', text: `${H.formatIndian(st.a)} ${cmp} ${H.formatIndian(st.b)}` }
           ];
         },
+        getSteps(st, H) {
+          const sa = String(st.a), sb = String(st.b);
+          const da = sa.length, db = sb.length;
+          const cmp = st.a > st.b ? '>' : st.a < st.b ? '<' : '=';
+          let diffNote = da !== db ? `Different digit counts (${da} vs ${db} digits): more digits means larger value!` : 'Equal digit count: compare leftmost to rightmost place until digits differ.';
+          if (da === db && st.a !== st.b) {
+            for (let i = 0; i < da; i++) {
+              if (sa[i] !== sb[i]) {
+                diffNote = `First differing digit at position ${i + 1} from left: ${sa[i]} vs ${sb[i]}.`;
+                break;
+              }
+            }
+          }
+          return [
+            { title: '1. Count Total Digits', formula: `${H.formatIndian(st.a)} (${da} digits) vs ${H.formatIndian(st.b)} (${db} digits)`, sub: diffNote, result: `${da} vs ${db}` },
+            { title: '2. State Exact Comparison', formula: `${H.formatIndian(st.a)} ${cmp} ${H.formatIndian(st.b)}`, sub: 'Place value of leftmost digits dominates all smaller places combined.', result: `${cmp}` }
+          ];
+        },
         getObservation(st) {
           const d = this.firstDiff(st.a, st.b);
           if (d.reason === 'equal') return 'Every single digit matches at every place value, so Number A = Number B.';
@@ -412,6 +430,15 @@
             { cls: 'orange', text: `Decision Digit: ${info.decisionDigit}` }
           ];
         },
+        getSteps(st, H) {
+          const dec = Math.floor(st.val / (st.unit / 10)) % 10;
+          const roundDown = Math.floor(st.val / st.unit) * st.unit;
+          const rounded = dec >= 5 ? roundDown + st.unit : roundDown;
+          return [
+            { title: '1. Inspect Next Smaller Decision Digit', formula: `Target Place = ${H.formatIndian(st.unit)}  |  Decision Digit = ${dec}`, sub: dec >= 5 ? `${dec} ≥ 5 → Round UP to next multiple of ${H.formatIndian(st.unit)}.` : `${dec} < 5 → Round DOWN (keep lower multiple).`, result: `Digit = ${dec}` },
+            { title: '2. Compute Rounded Estimate', formula: `${H.formatIndian(st.val)} ≈ ${H.formatIndian(rounded)}`, sub: `Lower bracket = ${H.formatIndian(roundDown)}, Upper bracket = ${H.formatIndian(roundDown + st.unit)}.`, result: H.formatIndian(rounded) }
+          ];
+        },
         getObservation(st, H) {
           const info = this.roundInfo(st.val, st.unit);
           const dir = info.decisionDigit >= 5 ? `≥ 5 so round UP to ${H.formatIndian(info.high)}` : `< 5 so round DOWN to ${H.formatIndian(info.low)}`;
@@ -476,6 +503,14 @@
           return [
             { cls: 'blue', text: `${st.a} × ${st.b} × ${st.c} = ${H.formatIndian(prod)}` },
             { cls: 'green', text: `Total Digits: ${String(prod).length}` }
+          ];
+        },
+        getSteps(st, H) {
+          const friendly = st.a * st.c;
+          const prod = friendly * st.b;
+          return [
+            { title: '1. Pair Friendly Factors First', formula: `(${st.a} × ${st.c}) = ${friendly}`, sub: 'Associative & commutative laws let us multiply factors yielding clean powers of 10 first!', result: `${friendly}` },
+            { title: '2. Multiply Remaining Factor', formula: `${friendly} × ${st.b} = ${H.formatIndian(prod)}`, sub: `Clean trailing zeros make mental multiplication instant (${String(prod).length} digits).`, result: H.formatIndian(prod) }
           ];
         },
         getObservation(st, H) {

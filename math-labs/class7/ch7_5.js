@@ -45,6 +45,15 @@
             { cls: 'green', text: `Linear Pair: ${ag.a}° + ${ag.b}° = 180°` }
           ];
         },
+        getSteps(st) {
+          const raw = Math.abs(st.a2 - st.a1) % 180;
+          const a = raw === 0 ? 0 : Math.min(raw, 180 - raw);
+          const b = 180 - a;
+          return [
+            { title: '1. Measure Intersecting Angle a', formula: `∠a = ${a}°`, sub: 'The acute/opening between Line 1 and Line 2 determines all 4 angles at the crossing.', result: `∠a = ${a}°` },
+            { title: '2. Apply Linear Pair & Vertically Opposite Rules', formula: `∠b = 180° − ${a}° = ${b}°   |   ∠c = ∠a = ${a}°, ∠d = ∠b = ${b}°`, sub: 'Adjacent angles along one straight line add to 180°; opposite angles are equal.', result: `Sum = 360°` }
+          ];
+        },
         getObservation(st) {
           const ag = this.angles(st);
           if (Math.abs(ag.a - 90) < 0.6) return 'All four angles equal 90°! Lines intersecting at 90° are called Perpendicular Lines (l ⊥ m).';
@@ -264,6 +273,16 @@
           if (st.pairType === 'corr') return [{ cls: st.isParallel ? 'green' : 'rose', text: `Corresponding: ∠2 = ${a}°, ∠6 = ${a2}°` }];
           if (st.pairType === 'alt') return [{ cls: st.isParallel ? 'green' : 'rose', text: `Alternate Interior: ∠3 = ${a}°, ∠6 = ${a2}°` }];
           return [{ cls: st.isParallel ? 'green' : 'rose', text: `Co-Interior: ∠4 (${b}°) + ∠6 (${a2}°) = ${b + a2}°` }];
+        },
+        getSteps(st) {
+          const a = st.transDeg;
+          const b = 180 - a;
+          const a2 = st.isParallel ? a : Math.min(165, Math.max(15, a + 18));
+          const b2 = 180 - a2;
+          return [
+            { title: '1. Compute Angles at Upper Intersection', formula: `∠1 = ∠3 = ${a}°   |   ∠2 = ∠4 = ${b}°`, sub: 'Angles along the upper parallel line follow linear pairs and vertical opposites.', result: `${a}° & ${b}°` },
+            { title: '2. Check Parallel Transversal Law', formula: st.pairType === 'corr' ? `Corresponding: ∠2=${b}° vs ∠6=${b2}°` : st.pairType === 'alt' ? `Alternate Int: ∠3=${a}° vs ∠5=${a2}°` : `Co-Interior: ∠4 + ∠5 = ${b} + ${a2} = ${b + a2}°`, sub: st.isParallel ? 'Because l ∥ m, corresponding & alternate interior angles are EQUAL and co-interior angles sum to 180°!' : 'Lines NOT parallel → ratios break equality and 180° sum!', result: st.isParallel ? 'l ∥ m Holds ✓' : 'Skewed ✗' }
+          ];
         },
         getObservation(st) {
           if (!st.isParallel) return 'Lines are NOT parallel! Notice corresponding and alternate interior angles are unequal, and same-side interior angles do not sum to 180°.';

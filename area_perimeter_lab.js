@@ -411,6 +411,36 @@ const mathLab = {
     const container = document.getElementById('calculationStepsList');
     if (!container) return;
 
+    const isArea = this.activeMode === 'area';
+    const shape = this.activeShape;
+    const guides = {
+      'area:rectangle': {
+        why: 'Covering a rectangle with 1 cm × 1 cm unit squares forms rows and columns, so multiplying rows × columns counts every square cleanly.',
+        mistake: 'Adding 2×(l+b) gives boundary Perimeter (cm), whereas Area multiplies l×b and uses square units (cm²).'
+      },
+      'area:square': {
+        why: 'A square has all 4 sides equal, so Length = Breadth = Side (s), giving s × s unit squares inside.',
+        mistake: 'Confusing 4 × s (Perimeter) with s × s (Area). For example, when s = 3, Area = 9 cm² while Perimeter = 12 cm.'
+      },
+      'area:triangle': {
+        why: 'Any triangle occupies exact half of a rectangle sharing the same Base (b) and perpendicular Height (h), so Area = ½ × b × h.',
+        mistake: 'Using a slanted edge as height or forgetting to divide b × h by 2!'
+      },
+      'perimeter:rectangle': {
+        why: 'Walking completely around a rectangle crosses two Lengths and two Breadths: l + b + l + b = 2 × (l + b).',
+        mistake: 'Forgetting to double (l + b) and counting only two adjacent sides instead of all four.'
+      },
+      'perimeter:square': {
+        why: 'All 4 boundary sides share identical length s, so walking around sums s + s + s + s = 4 × s.',
+        mistake: 'Multiplying s × s (that gives enclosed Area, not outer boundary Perimeter).'
+      },
+      'perimeter:triangle': {
+        why: 'Perimeter is the total boundary distance walked along all three edges (a + b + c), provided any two sides exceed the third side.',
+        mistake: 'Mixing linear cm² units into perimeter, or assuming any 3 side lengths automatically close into a triangle.'
+      }
+    };
+    const info = guides[`${isArea ? 'area' : 'perimeter'}:${shape}`] || guides['area:rectangle'];
+
     container.innerHTML = steps.map((s, idx) => `
       <div class="calc-step-card" id="stepCard_${idx}">
         <span class="step-badge">${s.label}</span>
@@ -420,6 +450,14 @@ const mathLab = {
       <div class="final-answer-card">
         <span class="final-label">FINAL RESULT:</span>
         <span class="final-value">${finalAnswer}</span>
+      </div>
+      <div class="calc-step-card step-revealed" style="margin-top:8px; border-left:3px solid #38bdf8;">
+        <span class="step-badge">💡 Why This Formula Works</span>
+        <div class="step-math" style="font-size:0.8rem; font-weight:500;">${info.why}</div>
+      </div>
+      <div class="calc-step-card step-revealed" style="margin-top:6px; border-left:3px solid #fb923c;">
+        <span class="step-badge">⚠️ Common Mistake Alert</span>
+        <div class="step-math" style="font-size:0.8rem; font-weight:500;">${info.mistake}</div>
       </div>
     `;
   },

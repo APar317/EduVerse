@@ -44,6 +44,14 @@
             { cls: pw.balanced ? 'green' : 'rose', text: pw.balanced ? 'Scale Balanced (LHS = RHS)' : 'OUT OF BALANCE! (LHS ≠ RHS)' }
           ];
         },
+        getSteps(st) {
+          const rhsRem = st.wR - st.wL;
+          const xVal = st.sacksL ? Number((rhsRem / st.sacksL).toFixed(2)) : 0;
+          return [
+            { title: '1. Balance Equation Setup', formula: `${st.sacksL}x + ${st.wL} = ${st.wR}`, sub: 'Every valid algebraic move applies equally to BOTH sides of the weighing pan.', result: `x = ${xVal}` },
+            { title: '2. Isolate Unknown Term Then Solve', formula: `${st.sacksL}x = ${st.wR} − ${st.wL} = ${rhsRem}  ⇒  x = ${rhsRem} ÷ ${st.sacksL} = ${xVal}`, sub: 'Subtract constants first, then divide equally across sacks.', result: `x = ${xVal}` }
+          ];
+        },
         getObservation(st) {
           const pw = this.panWeights(st);
           if (!pw.balanced) return `Changing only ONE side breaks equality (${pw.left} kg ≠ ${pw.right} kg)! Always undo or apply operations to BOTH sides equally.`;
@@ -110,6 +118,15 @@
             { cls: 'blue', text: `${st.a}x ${st.b >= 0 ? '+ ' + st.b : '− ' + Math.abs(st.b)} = ${st.c}` },
             { cls: v.matches ? 'green' : 'rose', text: `Test x=${st.testVal}: LHS=${v.lhs} ${v.matches ? '==' : '≠'} ${st.c}` },
             { cls: 'purple', text: `Exact x = ${sol}` }
+          ];
+        },
+        getSteps(st) {
+          const rhs1 = st.c - st.b;
+          const xExact = Number((rhs1 / st.a).toFixed(2));
+          const testLhs = st.a * st.testVal + st.b;
+          return [
+            { title: '1. Solve Systematic Two-Step Equation', formula: `${st.a}x + (${st.b}) = ${st.c}  ⇒  ${st.a}x = ${rhs1}  ⇒  x = ${xExact}`, sub: 'Invert addition/subtraction before dividing by x’s coefficient.', result: `x = ${xExact}` },
+            { title: '2. Test Candidate Value', formula: `At x=${st.testVal}: LHS = ${st.a}(${st.testVal}) + (${st.b}) = ${testLhs}`, sub: testLhs === st.c ? 'Exact equality satisfied ✓' : `Off by ${testLhs - st.c} from ${st.c}.`, result: testLhs === st.c ? 'Solved ✓' : `Need x=${xExact}` }
           ];
         },
         getObservation(st) {

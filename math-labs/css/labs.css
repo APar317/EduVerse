@@ -1255,3 +1255,9 @@ body.light-theme .ml-part-badge.part2 {
   color: var(--ml-sub);
   line-height: 1.4;
 }
+.ml-why-mistake-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}

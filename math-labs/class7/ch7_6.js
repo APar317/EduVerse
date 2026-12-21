@@ -106,8 +106,18 @@
             const s = st.boxes.reduce((p, c) => p + c, 0);
             return [{ cls: s % 2 === 0 ? 'green' : 'rose', text: `Sum of 5 Odd Cards = ${s} (${s % 2 === 0 ? 'Even' : 'Always Odd!'})` }];
           }
-          const res = st.op === '+' ? st.a + st.b : st.a * st.b;
+          const res = st.op === '+' ? st.a + st.b : st.op === '*' ? st.a * st.b : st.a + st.b;
           return [{ cls: 'blue', text: `${st.a} ${st.op} ${st.b} = ${res} (${res % 2 === 0 ? 'Even' : 'Odd'})` }];
+        },
+        getSteps(st) {
+          if (st.mode !== 'ops') return [{ title: '1. Parity Rule Check', formula: `Mode: ${st.mode}`, sub: 'Inspect how parity rules preserve evenness or oddness under addition/toggling.', result: 'Parity Observed' }];
+          const pa = st.a % 2 === 0 ? 'Even' : 'Odd', pb = st.b % 2 === 0 ? 'Even' : 'Odd';
+          const res = st.op === '+' ? st.a + st.b : st.a * st.b;
+          const pr = res % 2 === 0 ? 'Even' : 'Odd';
+          return [
+            { title: '1. Identify Parity of Inputs', formula: `${st.a} (${pa})  ${st.op}  ${st.b} (${pb})`, sub: 'Classify each operand as Even (2k) or Odd (2k+1).', result: `${pa} & ${pb}` },
+            { title: '2. Apply Arithmetic Parity Law', formula: `${pa} ${st.op} ${pb} → ${pr}  (${st.a} ${st.op} ${st.b} = ${res})`, sub: st.op === '+' ? 'Same parity adds to Even; opposite parities add to Odd!' : 'An Odd product occurs ONLY when BOTH factors are Odd!', result: `${res} (${pr})` }
+          ];
         },
         getObservation(st) {
           if (st.mode === 'dorjee') return `Every 2 toggles restore ON! Odd toggle count (${st.toggles % 2 === 1 ? st.toggles : ''}) flips ON → OFF; even count keeps it ON.`;
@@ -195,6 +205,14 @@
           return [
             { cls: chk.isMagic ? 'green' : 'rose', text: chk.isMagic ? `Valid Magic Square! Sum = ${chk.sum}` : 'Not Magic Yet (Sums Differ)' },
             { cls: 'blue', text: `Centre = ${st.grid3[4]} (3×c = ${3 * st.grid3[4]})` }
+          ];
+        },
+        getSteps(st) {
+          const g = st.grid3;
+          const r1 = g[0] + g[1] + g[2], d1 = g[0] + g[4] + g[8];
+          return [
+            { title: '1. Multiply Magic Centre by 3', formula: `Centre = ${g[4]}  ⇒  Magic Sum Target = 3 × ${g[4]} = ${3 * g[4]}`, sub: 'Adding the middle row, column, and two diagonals proves the centre appears cleanly with weight 3.', result: `Target = ${3 * g[4]}` },
+            { title: '2. Verify Row 1 & Diagonal Totals', formula: `Row 1: ${g[0]}+${g[1]}+${g[2]} = ${r1}  |  Diag: ${g[0]}+${g[4]}+${g[8]} = ${d1}`, sub: 'Every row, column, and diagonal must equal the exact same magic sum!', result: r1 === d1 && r1 === 3 * g[4] ? 'Magic ✓' : 'Check Rows' }
           ];
         },
         getObservation(st) {
