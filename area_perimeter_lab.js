@@ -37,7 +37,7 @@ const mathLab = {
   pageMode: 'prep', // 'prep' (Page 1 Concept Prep) | 'sim' (Page 2 Simulation Workspace)
   simMode: 'explore', // 'explore' | 'guided' | 'challenge'
   guideOpen: false,
-  stepNavMode: 'all', // 'all' | 'single'
+  stepNavMode: 'single', // 'single' | 'all'
   stepNavIndex: 0,
   challengeFeedback: null,
 
@@ -91,7 +91,7 @@ const mathLab = {
       this.stepNavMode = 'single';
       this.stepNavIndex = 0;
     } else if (mode === 'explore') {
-      this.stepNavMode = 'all';
+      this.stepNavMode = 'single';
     }
     this.challengeFeedback = null;
     this.applyPageMode();
@@ -542,34 +542,26 @@ const mathLab = {
         const b = this.dimensions.rect_area_b;
         const area = l * b;
         steps = [
-          { label: 'Step 1: Given Dimensions', math: `Length (l) = ${this.formatNum(l)} cm, Breadth (b) = ${this.formatNum(b)} cm` },
-          { label: 'Step 2: Area Formula', math: `Area = Length × Breadth` },
-          { label: 'Step 3: Substitute Values', math: `Area = ${this.formatNum(l)} × ${this.formatNum(b)}` },
-          { label: 'Step 4: Multiply Units', math: `Area = ${this.formatNum(area)}` },
-          { label: 'Step 5: Enclosed Surface Area', math: `Area = ${this.formatNum(area)} cm²` }
+          { title: 'Formula Substitution', rule: 'Area of Rectangle = Length × Breadth', calc: `A = ${this.formatNum(l)} cm × ${this.formatNum(b)} cm`, result: `${this.formatNum(l)} × ${this.formatNum(b)}` },
+          { title: 'Multiply Unit Rows', rule: 'Multiply length columns by breadth rows to count 1 cm² tiles.', calc: `${this.formatNum(l)} × ${this.formatNum(b)} = ${this.formatNum(area)} cm²`, result: `${this.formatNum(area)} cm²` }
         ];
         finalAnswer = `${this.formatNum(area)} cm²`;
       } else if (shape === 'square') {
         const s = this.dimensions.sq_area_s;
         const area = s * s;
         steps = [
-          { label: 'Step 1: Given Dimension', math: `Side (s) = ${this.formatNum(s)} cm  (All 4 sides equal)` },
-          { label: 'Step 2: Square Area Formula', math: `Area = Side × Side = s²` },
-          { label: 'Step 3: Substitute Value', math: `Area = ${this.formatNum(s)} × ${this.formatNum(s)}` },
-          { label: 'Step 4: Total Unit Squares Count', math: `${this.formatNum(s)} rows × ${this.formatNum(s)} columns = ${this.formatNum(area)} units` },
-          { label: 'Step 5: Final Area', math: `Area = ${this.formatNum(area)} cm²` }
+          { title: 'Formula Substitution', rule: 'Area of Square = Side × Side (s²)', calc: `A = ${this.formatNum(s)} cm × ${this.formatNum(s)} cm`, result: `${this.formatNum(s)}²` },
+          { title: 'Compute Square Area', rule: 'Multiply side length by itself for square units.', calc: `${this.formatNum(s)} × ${this.formatNum(s)} = ${this.formatNum(area)} cm²`, result: `${this.formatNum(area)} cm²` }
         ];
         finalAnswer = `${this.formatNum(area)} cm²`;
       } else if (shape === 'triangle') {
         const b = this.dimensions.tri_area_base;
         const h = this.dimensions.tri_area_height;
-        const area = 0.5 * b * h;
+        const prod = b * h;
+        const area = 0.5 * prod;
         steps = [
-          { label: 'Step 1: Given Dimensions', math: `Base (b) = ${this.formatNum(b)} cm, Height (h) = ${this.formatNum(h)} cm` },
-          { label: 'Step 2: Triangle Area Formula', math: `Area = ½ × Base × Perpendicular Height` },
-          { label: 'Step 3: Substitute Values', math: `Area = ½ × ${this.formatNum(b)} × ${this.formatNum(h)}` },
-          { label: 'Step 4: Product of Base & Height', math: `Area = ½ × (${this.formatNum(b * h)})` },
-          { label: 'Step 5: Half of Bounding Box Area', math: `Area = ${this.formatNum(area)} cm²` }
+          { title: 'Multiply Base × Height', rule: 'Area of Triangle = ½ × Base × Height', calc: `b × h = ${this.formatNum(b)} × ${this.formatNum(h)} = ${this.formatNum(prod)}`, result: `${this.formatNum(prod)} cm² (bounding rectangle)` },
+          { title: 'Take Half', rule: 'Divide the bounding rectangle area by 2.', calc: `A = ½ × ${this.formatNum(prod)} = ${this.formatNum(area)} cm²`, result: `${this.formatNum(area)} cm²` }
         ];
         finalAnswer = `${this.formatNum(area)} cm²`;
       }
@@ -581,22 +573,16 @@ const mathLab = {
         const sum = l + b;
         const p = 2 * sum;
         steps = [
-          { label: 'Step 1: All 4 Boundary Sides', math: `Two Lengths = ${this.formatNum(l)} cm, Two Breadths = ${this.formatNum(b)} cm` },
-          { label: 'Step 2: Perimeter Formula', math: `P = 2 × (Length + Breadth)` },
-          { label: 'Step 3: Add Length & Breadth in Brackets', math: `P = 2 × (${this.formatNum(l)} + ${this.formatNum(b)}) = 2 × (${this.formatNum(sum)})` },
-          { label: 'Step 4: Multiply by 2 for Both Pairs', math: `P = 2 × ${this.formatNum(sum)} = ${this.formatNum(p)}` },
-          { label: 'Step 5: Total Outer Boundary Length', math: `P = ${this.formatNum(p)} cm` }
+          { title: 'Add Length + Breadth', rule: 'Perimeter of Rectangle = 2 × (Length + Breadth)', calc: `(${this.formatNum(l)} + ${this.formatNum(b)}) = ${this.formatNum(sum)} cm`, result: `${this.formatNum(sum)} cm (semi-perimeter)` },
+          { title: 'Double for All 4 Sides', rule: 'Multiply the pair sum by 2 to close the outer loop.', calc: `P = 2 × ${this.formatNum(sum)} = ${this.formatNum(p)} cm`, result: `${this.formatNum(p)} cm` }
         ];
         finalAnswer = `${this.formatNum(p)} cm`;
       } else if (shape === 'square') {
         const s = this.dimensions.sq_peri_s;
         const p = 4 * s;
         steps = [
-          { label: 'Step 1: Side Length', math: `Side (s) = ${this.formatNum(s)} cm  (All 4 sides are equal)` },
-          { label: 'Step 2: Perimeter Formula', math: `P = 4 × Side = s + s + s + s` },
-          { label: 'Step 3: Substitute Side', math: `P = 4 × ${this.formatNum(s)}` },
-          { label: 'Step 4: Sum of 4 Equal Edges', math: `P = ${this.formatNum(s)} + ${this.formatNum(s)} + ${this.formatNum(s)} + ${this.formatNum(s)} = ${this.formatNum(p)}` },
-          { label: 'Step 5: Total Perimeter', math: `P = ${this.formatNum(p)} cm` }
+          { title: 'Apply Perimeter Formula', rule: 'Perimeter of Square = 4 × Side', calc: `P = 4 × ${this.formatNum(s)} cm`, result: `${this.formatNum(s)} + ${this.formatNum(s)} + ${this.formatNum(s)} + ${this.formatNum(s)}` },
+          { title: 'Compute Outer Boundary', rule: 'Multiply equal side length by 4.', calc: `4 × ${this.formatNum(s)} = ${this.formatNum(p)} cm`, result: `${this.formatNum(p)} cm` }
         ];
         finalAnswer = `${this.formatNum(p)} cm`;
       } else if (shape === 'triangle') {
@@ -604,27 +590,22 @@ const mathLab = {
         const b = this.dimensions.tri_peri_b;
         const c = this.dimensions.tri_peri_c;
 
-        // Triangle Inequality Theorem check:
-        // Sum of any 2 sides must be strictly greater than 3rd side
         const isValid = (a + b > c) && (b + c > a) && (c + a > b);
         if (!isValid && warningBox) {
           warningBox.classList.remove('hidden');
           warningBox.innerHTML = `
-            <strong>Triangle Inequality Alert:</strong> In any valid triangle, the sum of any two sides must be strictly greater than the third side!
-            Here: (${this.formatNum(a)} + ${this.formatNum(b)} = ${this.formatNum(a + b)}) is not greater than ${this.formatNum(c)}. 
-            These side lengths cannot meet in 2D space to form a closed triangle!
+            <strong>Triangle Inequality Alert:</strong> Sum of two sides (${this.formatNum(a)} + ${this.formatNum(b)} = ${this.formatNum(a + b)}) must exceed ${this.formatNum(c)} to close a triangle.
           `;
         }
 
         const p = a + b + c;
-        steps = [
-          { label: 'Step 1: The Three Edge Lengths', math: `Side 1 (a) = ${this.formatNum(a)} cm, Side 2 (b) = ${this.formatNum(b)} cm, Side 3 (c) = ${this.formatNum(c)} cm` },
-          { label: 'Step 2: Triangle Inequality Check', math: `${this.formatNum(a)} + ${this.formatNum(b)} > ${this.formatNum(c)}  (${isValid ? 'Valid Closed Triangle ✓' : 'Geometric Violation ✗'})` },
-          { label: 'Step 3: Perimeter Formula', math: `P = Side 1 + Side 2 + Side 3` },
-          { label: 'Step 4: Sum of Three Continuous Edges', math: `P = ${this.formatNum(a)} + ${this.formatNum(b)} + ${this.formatNum(c)}` },
-          { label: 'Step 5: Total Outer Boundary', math: `P = ${this.formatNum(p)} cm` }
+        steps = isValid ? [
+          { title: 'Add First Two Sides', rule: 'Perimeter of Triangle = a + b + c', calc: `${this.formatNum(a)} + ${this.formatNum(b)} = ${this.formatNum(a + b)} cm`, result: `${this.formatNum(a + b)} cm` },
+          { title: 'Add Third Side', rule: 'Add remaining side c to complete the boundary.', calc: `${this.formatNum(a + b)} + ${this.formatNum(c)} = ${this.formatNum(p)} cm`, result: `${this.formatNum(p)} cm` }
+        ] : [
+          { title: 'Triangle Inequality Violation', rule: 'For a valid closed triangle, a + b > c must hold for all pairs.', calc: `${this.formatNum(a)} + ${this.formatNum(b)} = ${this.formatNum(a + b)} ≤ ${this.formatNum(c)}`, result: 'Cannot form closed triangle' }
         ];
-        finalAnswer = `${this.formatNum(p)} cm`;
+        finalAnswer = isValid ? `${this.formatNum(p)} cm` : 'Invalid Triangle';
       }
     }
 
@@ -632,66 +613,55 @@ const mathLab = {
     this.startAnimation();
   },
 
+  goStepNav(i) {
+    this.stepNavMode = 'single';
+    this.stepNavIndex = Math.max(0, Number(i) || 0);
+    this.calculate();
+  },
+
+  toggleShowAllStepNav() {
+    this.stepNavMode = this.stepNavMode === 'all' ? 'single' : 'all';
+    this.calculate();
+  },
+
   renderStepByStep(steps, finalAnswer) {
     const container = document.getElementById('calculationStepsList');
     if (!container) return;
 
-    const isArea = this.activeMode === 'area';
-    const shape = this.activeShape;
-    const guides = {
-      'area:rectangle': {
-        why: 'Covering a rectangle with 1 cm × 1 cm unit squares forms rows and columns, so multiplying rows × columns counts every square cleanly.'
-      },
-      'area:square': {
-        why: 'A square has all 4 sides equal, so Length = Breadth = Side (s), giving s × s unit squares inside.'
-      },
-      'area:triangle': {
-        why: 'Any triangle occupies exact half of a rectangle sharing the same Base (b) and perpendicular Height (h), so Area = ½ × b × h.'
-      },
-      'perimeter:rectangle': {
-        why: 'Walking completely around a rectangle crosses two Lengths and two Breadths: l + b + l + b = 2 × (l + b).'
-      },
-      'perimeter:square': {
-        why: 'All 4 boundary sides share identical length s, so walking around sums s + s + s + s = 4 × s.'
-      },
-      'perimeter:triangle': {
-        why: 'Perimeter is the total boundary distance walked along all three edges (a + b + c), provided any two sides exceed the third side.'
-      }
-    };
-    const info = guides[`${isArea ? 'area' : 'perimeter'}:${shape}`] || guides['area:rectangle'];
     const total = steps.length;
     const isSingle = this.stepNavMode === 'single';
     const curIdx = Math.min(total - 1, Math.max(0, this.stepNavIndex));
+    this.stepNavIndex = curIdx;
     const shownIndices = isSingle ? [curIdx] : steps.map((_, i) => i);
 
     container.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-        <span style="font-size:0.75rem;font-weight:800;color:var(--brand-primary, #38bdf8);">${isSingle ? `Step ${curIdx + 1} of ${total}` : `All ${total} Live Steps`}</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:0.75rem;font-weight:800;color:var(--brand-primary, #38bdf8);">${isSingle ? `Step ${curIdx + 1} of ${total}` : `All ${total} Steps`}</span>
+          <div class="ml-step-dots">
+            ${steps.map((_, i) => `<button type="button" class="ml-step-dot ${isSingle && i === curIdx ? 'active' : (isSingle && i < curIdx ? 'done' : '')}" onclick="mathLab.goStepNav(${i})">${i + 1}</button>`).join('')}
+          </div>
+        </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
-          <button class="ml-btn" onclick="mathLab.prevStepNav()" ${isSingle && curIdx === 0 ? 'disabled' : ''}>◀ Prev Step</button>
-          <button class="ml-btn primary" onclick="mathLab.nextStepNav()" ${isSingle && curIdx >= total - 1 ? 'disabled' : ''}>Next Step ▶</button>
-          ${isSingle ? `<button class="ml-btn" onclick="mathLab.showAllStepNav()">Show All (${total})</button>` : ''}
-          <button class="ml-btn" onclick="mathLab.restartStepNav()">↺ Restart</button>
+          <button type="button" class="ml-btn" onclick="mathLab.prevStepNav()" ${isSingle && curIdx === 0 ? 'disabled' : ''}>◀ Prev</button>
+          <button type="button" class="ml-btn primary" onclick="mathLab.nextStepNav()" ${isSingle && curIdx >= total - 1 ? 'disabled' : ''}>Next ▶</button>
+          <button type="button" class="ml-btn" onclick="mathLab.restartStepNav()">↺ Restart</button>
+          <button type="button" class="ml-btn ${!isSingle ? 'active' : ''}" onclick="mathLab.toggleShowAllStepNav()">${isSingle ? `All (${total})` : 'Focused'}</button>
         </div>
       </div>
     ` + shownIndices.map(idx => {
       const s = steps[idx];
+      const isFinal = idx === total - 1;
+      const resText = isFinal ? `Final Answer: ${s.result}` : `Intermediate result: ${s.result}`;
       return `
-      <div class="calc-step-card step-revealed" id="stepCard_${idx}">
-        <span class="step-badge">${s.label}</span>
-        <div class="step-math">${s.math}</div>
-        <div style="font-size:0.75rem;color:var(--text-sub,#94a3b8);margin-top:3px;">Why: ${idx === 1 || idx === 2 ? info.why : 'Follows exact order of operations preserving correct units.'}</div>
-      </div>
-    `; }).join('') + `
-      <div class="final-answer-card">
-        <span class="final-label">FINAL RESULT:</span>
-        <span class="final-value">${finalAnswer}</span>
-      </div>
-      <div class="calc-step-card step-revealed" style="margin-top:8px; border-left:3px solid #38bdf8;">
-        <span class="step-badge">💡 Why This Formula Works</span>
-        <div class="step-math" style="font-size:0.8rem; font-weight:500;">${info.why}</div>
-      </div>
-    `;
+        <div class="ml-step-compact-card step-revealed ${isFinal ? 'is-final' : ''}" id="stepCard_${idx}">
+          <div class="ml-sc-title">STEP ${idx + 1} — ${s.title}</div>
+          <div class="ml-sc-rule"><strong>Rule:</strong> ${s.rule}</div>
+          <div class="ml-sc-calc">${s.calc}</div>
+          <span class="ml-sc-res ${isFinal ? 'final' : ''}">${resText}</span>
+        </div>
+      `;
+    }).join('');
   },
 
   getAnimSpeedInfo(val = this.animSpeed) {

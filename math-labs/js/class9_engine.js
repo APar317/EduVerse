@@ -151,28 +151,14 @@
     },
 
     getModuleSteps(mod, st, H) {
+      if (global.MathLabCore && typeof global.MathLabCore.buildStepsForModule === 'function') {
+        return global.MathLabCore.buildStepsForModule(global.MathLabCore.getChapter(), mod, st, H);
+      }
       if (mod && typeof mod.getSteps === 'function') {
         const list = mod.getSteps(st, H);
         if (Array.isArray(list) && list.length) return list;
       }
-      const pills = (mod && typeof mod.getReadout === 'function') ? (mod.getReadout(st, H) || []) : [];
-      const obs = (mod && typeof mod.getObservation === 'function') ? mod.getObservation(st, H) : '';
-      const steps = [];
-      if (mod && mod.explore) {
-        steps.push({ title: 'Concept & Model Setup', formula: mod.keyTerms || mod.shortTitle || 'Live Simulation', sub: mod.explore, result: 'Model Active' });
-      }
-      if (pills.length) {
-        steps.push({
-          title: 'Live Computed Values',
-          formula: pills.map(p => p.text).join('  |  '),
-          sub: 'Changing any slider or dragging a handle recalculates these values immediately.',
-          result: pills[pills.length - 1].text
-        });
-      }
-      if (obs) {
-        steps.push({ title: 'Why It Works (Mathematical Rule)', formula: 'Result Check', sub: obs, result: 'Verified' });
-      }
-      return steps;
+      return [];
     },
 
     renderStepsPanel(ch, mod, st, H) {

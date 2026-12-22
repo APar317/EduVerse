@@ -34,17 +34,40 @@
     const toks = tokRes.tokens;
     let pos = 0;
     const steps = [];
+    const richSteps = [];
+    const fmtTok = t => t.type === 'num' ? String(t.val) : (t.val === '*' ? '×' : t.val === '/' ? '÷' : t.val === '-' ? '−' : t.val);
+    const fmtVal = v => {
+      const r = Math.round(v * 10000) / 10000;
+      return r < 0 ? `(−${Math.abs(r)})` : String(r);
+    };
+
+    // Clone tokens into an AST/reduce list or track live expression snapshot via node ranges
+    function toksText(arr) {
+      return arr.map(fmtTok).join(' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
+    }
+    const workToks = toks.map(t => ({ ...t }));
 
     function peek() { return toks[pos] || null; }
     function consume() { return toks[pos++]; }
+
+    function reduceTokens(idx, val) {
+      // AST-based reduction on exprStr directly using exact step list works cleanly below
+    }
 
     function parseExpr() {
       let left = parseTerm();
       while (peek() && peek().type === 'op' && (peek().val === '+' || peek().val === '-')) {
         const op = consume().val;
         const right = parseTerm();
-        const res = op === '+' ? left + right : left - right;
-        steps.push(`${left} ${op} ${right} = ${res}`);
+        const res = Math.round((op === '+' ? left + right : left - right) * 10000) / 10000;
+        const sym = op === '-' ? '−' : '+';
+        steps.push(`${left} ${sym} ${right} = ${res}`);
+        richSteps.push({
+          title: op === '+' ? 'Addition' : 'Subtraction',
+          rule: op === '+' ? 'Add the terms left to right.' : 'Subtract the term from the current value.',
+          eq: `${fmtVal(left)} ${sym} ${fmtVal(right)}`,
+          res
+        });
         left = res;
       }
       return left;
@@ -56,9 +79,15 @@
         const op = consume().val;
         const right = parseFactor();
         if (op === '/' && right === 0) throw new Error('Division by zero is undefined.');
-        const res = op === '*' ? left * right : left / right;
+        const res = Math.round((op === '*' ? left * right : left / right) * 10000) / 10000;
         const sym = op === '*' ? '×' : '÷';
-        steps.push(`${left} ${sym} ${right} = ${Math.round(res * 1000) / 1000}`);
+        steps.push(`${left} ${sym} ${right} = ${res}`);
+        richSteps.push({
+          title: op === '*' ? 'Multiplication' : 'Division',
+          rule: `Perform ${op === '*' ? 'multiplication (×)' : 'division (÷)'} before addition or subtraction (BODMAS).`,
+          eq: `${fmtVal(left)} ${sym} ${fmtVal(right)}`,
+          res
+        });
         left = res;
       }
       return left;
@@ -99,7 +128,16 @@
       if (pos < toks.length) {
         throw new Error(`Unexpected extra "${toks[pos].val}" — check brackets or missing operator.`);
       }
-      return { ok: true, value: Math.round(value * 10000) / 10000, steps };
+      let curExpr = String(exprStr || '').trim();
+      richSteps.forEach((rs, idx) => {
+        const cleanOp = rs.eq.replace(/\s+/g, '\\s*').replace(/([×÷+−*()\-])/g, '\\$1');
+        const nextExpr = curExpr.replace(new RegExp(`\\(\\s*${cleanOp}\\s*\\)|${cleanOp}`), String(rs.res));
+        rs.calc = (nextExpr !== curExpr && idx < richSteps.length - 1)
+          ? `${curExpr}  =  ${nextExpr}`
+          : `${rs.eq} = ${rs.res}`;
+        curExpr = nextExpr;
+      });
+      return { ok: true, value: Math.round(value * 10000) / 10000, steps, richSteps };
     } catch (e) {
       return { ok: false, error: e.message };
     }
@@ -166,31 +204,46 @@
         },
         getSteps(st) {
           const ev = evaluateExpression(st.expr);
-          if (!ev.ok) return [{ title: '1. Syntax Validation', formula: st.expr, sub: ev.error || 'Fix brackets or operators first.', result: 'Fix Syntax' }];
-          return [
-            { title: '1. Parse Valid Arithmetic Expression', formula: `${st.expr}`, sub: `Verify balanced brackets and valid tokens (${(ev.steps || []).length} evaluation step(s)).`, result: 'Valid ✓' },
-            { title: '2. Evaluate Using Precedence (Brackets → ×/÷ → +/-)', formula: (ev.steps || []).join('  →  ') || `${st.expr} = ${ev.value}`, sub: 'Strictly follow operation precedence rather than blind left-to-right arithmetic.', result: `= ${ev.value}` }
-          ];
+          if (!ev.ok) {
+            return [{
+              title: 'Expression Error',
+              rule: 'Each bracket "(" needs a matching ")" and operators need numbers on both sides.',
+              calc: `${st.expr}  →  ${ev.error}`,
+              result: 'Fix Expression'
+            }];
+          }
+          if (!ev.richSteps || !ev.richSteps.length) {
+            return [{
+              title: 'Constant Value',
+              rule: 'A single constant number evaluates directly to itself.',
+              calc: `${st.expr} = ${ev.value}`,
+              result: String(ev.value)
+            }];
+          }
+          return ev.richSteps.map(rs => ({
+            title: rs.title,
+            rule: rs.rule,
+            calc: rs.calc,
+            result: String(rs.res)
+          }));
         },
         getObservation(st) {
           const ev = evaluateExpression(st.expr);
           if (!ev.ok) return `Invalid expression: ${ev.error}`;
-          return `Valid expression! Steps: ${ev.steps.length ? ev.steps.join('  →  ') : st.expr + ' = ' + ev.value}.`;
+          return `${st.expr} = ${ev.value}`;
         },
         renderStage(st, core, H) {
           const ev = evaluateExpression(st.expr);
+          const sit = SITUATIONS.find(s => s.expr === st.expr);
           return `
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <div style="background:var(--ml-surface);padding:16px;border-radius:12px;border:1.5px solid ${ev.ok ? 'var(--ml-blue)' : 'var(--ml-rose)'};">
-                <div style="font-size:0.72rem;font-weight:800;color:var(--ml-muted);text-transform:uppercase;">Live Expression</div>
-                <div style="font-family:var(--font-mono);font-size:1.35rem;font-weight:800;margin-top:4px;color:var(--ml-ink);">${H.escapeHtml(st.expr || '—')}</div>
-                <div style="margin-top:8px;font-size:0.95rem;font-weight:800;color:${ev.ok ? 'var(--ml-green)' : 'var(--ml-rose)'};">
-                  ${ev.ok ? `Evaluates to: ${ev.value}` : H.escapeHtml(ev.error)}
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="background:var(--ml-surface);padding:18px;border-radius:12px;border:1.5px solid ${ev.ok ? 'var(--ml-blue)' : 'var(--ml-rose)'};">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                  <span style="font-size:0.72rem;font-weight:800;color:var(--ml-muted);text-transform:uppercase;">Live Arithmetic Expression</span>
+                  <span class="ml-pill ${ev.ok ? 'green' : 'rose'}">${ev.ok ? `Value = ${ev.value}` : 'Invalid Syntax'}</span>
                 </div>
-              </div>
-              <div class="ml-box ml-box-purple">
-                <strong class="ml-box-lbl">Step-by-Step Evaluation</strong>
-                ${ev.ok ? (ev.steps.length ? ev.steps.map((s, i) => `<div>Step ${i + 1}: <strong>${H.escapeHtml(s)}</strong></div>`).join('') : `Single constant value: ${ev.value}`) : 'Fix the syntax error above to see valid steps.'}
+                <div style="font-family:var(--font-mono);font-size:1.5rem;font-weight:800;margin-top:6px;color:var(--ml-ink);">${H.escapeHtml(st.expr || '—')}</div>
+                ${!ev.ok ? `<div style="margin-top:8px;font-size:0.88rem;font-weight:700;color:var(--ml-rose);">${H.escapeHtml(ev.error)}</div>` : (sit ? `<div style="margin-top:8px;font-size:0.82rem;color:var(--ml-sub);">${H.escapeHtml(sit.note)}</div>` : '')}
               </div>
             </div>
           `;
@@ -251,9 +304,13 @@
         getSteps(st) {
           const ev = evaluateExpression(st.expr);
           const terms = splitTopTerms(st.expr);
+          const termVals = terms.map(t => {
+            const te = evaluateExpression(t);
+            return te.ok ? `${t} = ${te.value}` : t;
+          });
           return [
-            { title: '1. Identify Terms Separated by Top-Level + / −', formula: terms.join('   |   ') || st.expr, sub: 'Multiplication stays tightly bound inside each single term before terms are added/subtracted.', result: `${terms.length} term(s)` },
-            { title: '2. Sum Evaluated Terms Commutatively', formula: ev.ok ? `${st.expr} = ${ev.value}` : 'Invalid Expression', sub: 'Reordering full terms (keeping each term’s sign) never changes the final value!', result: ev.ok ? `Total = ${ev.value}` : 'Error' }
+            { title: 'Split Into Terms', rule: 'Terms are separated by top-level + or − signs (× stays inside a term).', calc: termVals.join('   |   ') || st.expr, result: `${terms.length} term(s)` },
+            { title: 'Combine Terms', rule: 'Add or subtract the evaluated term values.', calc: ev.ok ? `${termVals.map(tv => tv.split(' = ').pop()).join(' + ')} = ${ev.value}` : 'Fix Syntax', result: ev.ok ? String(ev.value) : 'Error' }
           ];
         },
         getObservation(st) {

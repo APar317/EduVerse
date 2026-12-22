@@ -20,7 +20,7 @@ const LinesAnglesLab = {
   animState: null,
   stepTimer: null,
   stepPlaying: false,
-  stepShowAll: true,
+  stepShowAll: false,
   stepIndex: 0,
   showWhy: false,
   pageMode: 'prep', // 'prep' (Page 1 Learn Concept) | 'sim' (Page 2 Simulation Workspace)
@@ -126,7 +126,7 @@ const LinesAnglesLab = {
     this.cancelAnim();
     this.activeModId = id;
     this.stepIndex = 0;
-    this.stepShowAll = true;
+    this.stepShowAll = false;
     this.showWhy = false;
     const mod = this.getActiveModule();
     if (mod && !this.states[mod.id]) {
@@ -138,7 +138,7 @@ const LinesAnglesLab = {
   resetCurrentModule() {
     this.cancelAnim();
     this.stepIndex = 0;
-    this.stepShowAll = true;
+    this.stepShowAll = false;
     const mod = this.getActiveModule();
     if (!mod) return;
     this.states[mod.id] = mod.initState();
@@ -618,13 +618,22 @@ const LinesAnglesLab = {
       ];
     } else {
       steps = [
-        { title: '1. Understand the Geometric Model', formula: mod.definition || mod.shortTitle, sub: mod.explanation || 'Interactive NCERT geometry model.', result: readouts[0] || mod.shortTitle },
-        { title: '2. Inspect Live Measurements', formula: readouts.join(' • ') || 'Live canvas state', sub: (mod.steps || []).slice(0, 2).join(' → ') || 'Manipulate the drawing canvas or sliders to update measurements.', result: readouts[readouts.length - 1] || 'Synchronized' },
-        { title: '3. Interpret Mathematical Result', formula: 'Live Geometry Invariant', sub: obs || 'Values and diagram update simultaneously on every move.', result: readouts[0] || 'Complete' }
+        { title: mod.shortTitle || 'Geometric Property', formula: mod.definition || mod.shortTitle, sub: readouts.join(' • ') || (mod.steps && mod.steps[0]) || 'Live geometry values updated', result: readouts[0] || mod.shortTitle },
+        { title: 'Result Check', formula: mod.definition || mod.shortTitle, sub: obs || readouts[readouts.length - 1] || 'Measurements verified', result: readouts[readouts.length - 1] || 'Done' }
       ];
     }
 
     return { steps, readouts, obs, why: meta.why };
+  },
+
+  goStep(i) {
+    this.stopStepPlay();
+    const mod = this.getActiveModule();
+    if (!mod) return;
+    const data = this.buildStepData(mod, this.getState(mod));
+    this.stepShowAll = false;
+    this.stepIndex = Math.max(0, Math.min(Math.max(0, data.steps.length - 1), Number(i) || 0));
+    this.renderStepsHost();
   },
 
   renderStepsHost() {
@@ -635,46 +644,48 @@ const LinesAnglesLab = {
     const data = this.buildStepData(mod, st);
     const total = data.steps.length;
     const idx = Math.max(0, Math.min(total - 1, this.stepIndex));
-    const visibleSteps = this.stepShowAll ? data.steps : data.steps.slice(0, idx + 1);
+    this.stepIndex = idx;
+    const visibleSteps = this.stepShowAll
+      ? data.steps.map((s, i) => ({ ...s, _idx: i }))
+      : [{ ...data.steps[idx], _idx: idx }];
     const isPlaying = !!(this.animState && !this.animPaused) || this.stepPlaying;
+    const cleanTitle = t => String(t || '').replace(/^\s*(?:step\s*\d+\s*[:—\-–.]\s*|\d+\.\s+)/i, '').trim();
 
     host.innerHTML = `
-      <div class="la-how-panel">
+      <div class="la-how-panel" aria-label="Live Geometry Steps">
         <div class="la-how-head">
-          <div class="la-how-title">LIVE GEOMETRY — STEP BY STEP</div>
-          <div class="la-how-controls">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="la-step-badge">${this.stepShowAll ? `All ${total} Steps` : `Step ${idx + 1} of ${total}`}</span>
-            <button class="la-mini-btn ${isPlaying ? 'active' : ''}" onclick="LinesAnglesLab.toggleAnimPause()">${isPlaying ? '⏸ Pause' : '▶ Play'}</button>
-            <button class="la-mini-btn" onclick="LinesAnglesLab.prevStep()" ${!this.stepShowAll && idx === 0 ? 'disabled' : ''}>◀ Prev</button>
-            <button class="la-mini-btn" onclick="LinesAnglesLab.nextStep()" ${!this.stepShowAll && idx >= total - 1 ? 'disabled' : ''}>Next ▶</button>
-            <button class="la-mini-btn active" onclick="LinesAnglesLab.showAllSteps()">${this.stepShowAll ? 'Step-by-Step Mode' : 'Show All Steps'}</button>
-            <button class="la-mini-btn" onclick="LinesAnglesLab.restartSteps()">↺ Restart</button>
+            <div style="display:inline-flex;gap:4px;flex-wrap:wrap;">
+              ${data.steps.map((_, i) => `<button type="button" class="la-mini-btn ${!this.stepShowAll && i === idx ? 'active' : ''}" onclick="LinesAnglesLab.goStep(${i})">${i + 1}</button>`).join('')}
+            </div>
+          </div>
+          <div class="la-how-controls">
+            <button type="button" class="la-mini-btn" onclick="LinesAnglesLab.prevStep()" ${!this.stepShowAll && idx === 0 ? 'disabled' : ''}>◀ Prev</button>
+            <button type="button" class="la-mini-btn" onclick="LinesAnglesLab.nextStep()" ${!this.stepShowAll && idx >= total - 1 ? 'disabled' : ''}>Next ▶</button>
+            <button type="button" class="la-mini-btn ${isPlaying ? 'active' : ''}" onclick="LinesAnglesLab.toggleAnimPause()">${isPlaying ? '⏸ Pause' : '▶ Play'}</button>
+            <button type="button" class="la-mini-btn" onclick="LinesAnglesLab.restartSteps()">↺ Restart</button>
+            <button type="button" class="la-mini-btn ${this.stepShowAll ? 'active' : ''}" onclick="LinesAnglesLab.showAllSteps()">${this.stepShowAll ? 'Focused' : `All (${total})`}</button>
           </div>
         </div>
         <div class="la-speed-bar" role="group" aria-label="Animation Speed">
           <span class="la-speed-lbl">Speed:</span>
-          ${[0.25, 0.5, 1, 1.5, 2].map(s => `<button class="la-mini-btn ${this.animSpeed === s ? 'active' : ''}" onclick="LinesAnglesLab.setAnimSpeed(${s})">${s}x</button>`).join('')}
+          ${[0.25, 0.5, 1, 1.5, 2].map(s => `<button type="button" class="la-mini-btn ${this.animSpeed === s ? 'active' : ''}" onclick="LinesAnglesLab.setAnimSpeed(${s})">${s}x</button>`).join('')}
         </div>
-        <div class="la-how-steps">
-          ${visibleSteps.map((s, i) => `
-            <div class="la-how-card ${!this.stepShowAll && i === idx ? 'current' : ''}">
-              <div class="la-how-card-top">
-                <span class="la-how-step-title">Step ${i + 1} of ${total}: ${s.title}</span>
-                <span class="la-how-step-res">${s.result}</span>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${visibleSteps.map(s => {
+            const isFinal = s._idx === total - 1;
+            const resLbl = isFinal ? `Final Answer: ${s.result}` : `Intermediate result: ${s.result}`;
+            return `
+              <div class="la-sc-card ${isFinal ? 'is-final' : ''}">
+                <div class="la-sc-title">STEP ${s._idx + 1} — ${cleanTitle(s.title)}</div>
+                <div class="la-sc-rule"><strong>Rule:</strong> ${s.formula}</div>
+                <div class="la-sc-calc">${s.sub}</div>
+                <span class="la-sc-res ${isFinal ? 'final' : ''}">${resLbl}</span>
               </div>
-              <div class="la-s5-rows">
-                <div class="la-s5-cell"><strong>1. What We Are Doing</strong>Inspecting and verifying: ${s.title}.</div>
-                <div class="la-s5-cell"><strong>2. Rule / Definition &amp; Why</strong><span style="color:var(--la-purple);font-weight:700;">${s.formula}</span><br><span style="opacity:0.88;">${data.why}</span></div>
-                <div class="la-s5-cell"><strong>3. Construction &amp; Values</strong>${s.sub}</div>
-                <div class="la-s5-cell"><strong>4. Conclusion</strong><strong>${s.result}</strong></div>
-              </div>
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
         </div>
-        <div class="la-insight-bar">
-          <button class="la-insight-btn ${this.showWhy ? 'active' : ''}" onclick="LinesAnglesLab.toggleWhy()">💡 Why This Theorem Works</button>
-        </div>
-        ${this.showWhy ? `<div class="la-insight-box why"><strong>Why Does This Happen?</strong> ${data.why}</div>` : ''}
       </div>
     `;
   },

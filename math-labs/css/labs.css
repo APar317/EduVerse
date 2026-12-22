@@ -1875,3 +1875,132 @@ body.light-theme .ml-cat-badge {
 @media (max-width: 760px) {
   .ml-cat-grid { grid-template-columns: 1fr; }
 }
+
+/* Compact Live Mathematical Step Card (Page 2 Simplified) */
+.ml-compact-steps {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-border);
+  border-radius: 11px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ml-compact-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ml-compact-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ml-step-pill-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--ml-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ml-step-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.ml-step-dot {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid var(--ml-border);
+  background: var(--ml-card);
+  color: var(--ml-sub);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ml-step-dot.active {
+  background: var(--ml-cyan);
+  border-color: var(--ml-cyan);
+  color: var(--ml-on-brand, #071224);
+}
+.ml-step-dot.done {
+  border-color: var(--ml-green);
+  color: var(--ml-green);
+}
+.ml-compact-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ml-step-compact-card {
+  background: var(--ml-card);
+  border: 1px solid var(--ml-border-soft);
+  border-left: 3px solid var(--ml-cyan);
+  border-radius: 9px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ml-step-compact-card.is-final {
+  border-left-color: var(--ml-green);
+}
+.ml-sc-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ml-cyan);
+}
+.ml-step-compact-card.is-final .ml-sc-title {
+  color: var(--ml-green);
+}
+.ml-sc-rule {
+  font-size: 0.79rem;
+  color: var(--ml-sub);
+  line-height: 1.4;
+}
+.ml-sc-rule strong { color: var(--ml-ink); }
+.ml-sc-calc {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ml-ink);
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-border-soft);
+  border-radius: 7px;
+  padding: 7px 10px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+.ml-sc-res {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: var(--ml-blue-soft);
+  color: var(--ml-blue-text);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+.ml-sc-res.final {
+  background: var(--ml-green-soft);
+  color: var(--ml-green-text);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+@media (max-width: 600px) {
+  .ml-compact-steps { padding: 8px 10px; }
+  .ml-sc-calc { font-size: 0.78rem; padding: 6px 8px; }
+}

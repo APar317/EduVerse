@@ -1000,3 +1000,54 @@ body.light-theme #laLab .la-s5-cell { background: #f8fafc; }
   #laLab .la-workspace-grid.la-sim-grid { grid-template-columns: 1fr; }
   #laLab .la-prep-grid { grid-template-columns: 1fr; }
 }
+
+/* Compact Live Geometry Step Card */
+#laLab .la-sc-card {
+  background: var(--la-card);
+  border: 1px solid var(--la-border-soft);
+  border-left: 3px solid var(--la-cyan);
+  border-radius: 9px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#laLab .la-sc-card.is-final { border-left-color: var(--la-green); }
+#laLab .la-sc-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--la-cyan);
+}
+#laLab .la-sc-card.is-final .la-sc-title { color: var(--la-green); }
+#laLab .la-sc-rule { font-size: 0.79rem; color: var(--la-sub); line-height: 1.4; }
+#laLab .la-sc-rule strong { color: var(--la-ink); }
+#laLab .la-sc-calc {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--la-ink);
+  background: var(--la-surface);
+  border: 1px solid var(--la-border-soft);
+  border-radius: 7px;
+  padding: 7px 10px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+#laLab .la-sc-res {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: var(--la-blue-soft);
+  color: var(--la-blue-text);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+#laLab .la-sc-res.final {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--la-green);
+  border-color: rgba(16, 185, 129, 0.35);
+}

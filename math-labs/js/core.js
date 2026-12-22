@@ -417,7 +417,7 @@
     validationMsg: '',
     animRaf: null,
     animTimer: null,
-    stepMode: 'all', // 'all' | 'single'
+    stepMode: 'single', // 'all' | 'single'
     stepIndex: 0,
     stepTimer: null,
     whyOpen: false,
@@ -521,7 +521,7 @@
         this.stepMode = 'single';
         this.stepIndex = 0;
       } else if (mode === 'explore') {
-        this.stepMode = 'all';
+        this.stepMode = 'single';
       }
       this.renderShell();
     },
@@ -614,7 +614,7 @@
       this.cancelTimers();
       this.activeModId = modId;
       this.validationMsg = '';
-      this.stepMode = 'all';
+      this.stepMode = 'single';
       this.stepIndex = 0;
       this.ensureState(this.activeChapterId, modId);
       const ch = this.getChapter();
@@ -636,7 +636,7 @@
       this.states[k] = mod.initState(MathLabHelpers);
       this.history[k] = { past: [], future: [] };
       this.validationMsg = '';
-      this.stepMode = 'all';
+      this.stepMode = 'single';
       this.stepIndex = 0;
       this.renderShell();
     },
@@ -1202,6 +1202,49 @@
       return parts.slice(0, 6).join(', ') || 'Interactive diagram inputs';
     },
 
+    cleanStepTitle(t) {
+      return String(t || 'Calculation Step')
+        .replace(/^(?:step\s*\d+\s*[:\-—.]?\s*|\d+[.)]\s*)/i, '')
+        .trim();
+    },
+
+    normalizeCompactStep(s, idx, total) {
+      const title = this.cleanStepTitle(s.title);
+      const rule = String(s.rule || s.formula || '').trim();
+      const calc = String(s.calc || s.sub || '').trim();
+      const rawRes = String(s.result != null ? s.result : '').trim();
+      const resTxt = (s.isApprox ? 'Approx ≈ ' : '') + rawRes;
+      const isFinal = idx === total - 1;
+      const hasPrefix = /^(?:intermediate\s+result|final\s+(?:answer|result)|conclusion)\s*[:=]/i.test(resTxt);
+      const badgeText = !rawRes ? '' : (hasPrefix ? resTxt : `${isFinal ? 'Final Answer' : 'Intermediate result'}: ${resTxt}`);
+      return {
+        num: idx + 1,
+        total,
+        title,
+        rule,
+        calc: calc && calc !== rule ? calc : '',
+        badgeText,
+        isFinal
+      };
+    },
+
+    goStep(i) {
+      const ch = this.getChapter(), mod = this.getModule();
+      if (!ch || !mod) return;
+      const st = this.getState();
+      const total = Math.max(1, this.buildStepsForModule(ch, mod, st, MathLabHelpers).length);
+      this.cancelTimers();
+      this.stepMode = 'single';
+      this.stepIndex = Math.max(0, Math.min(total - 1, Number(i) || 0));
+      this.renderWorkspaceOnly();
+    },
+
+    toggleShowAllSteps() {
+      this.cancelTimers();
+      this.stepMode = this.stepMode === 'all' ? 'single' : 'all';
+      this.renderWorkspaceOnly();
+    },
+
     buildStepsForModule(ch, mod, st, H) {
       if (mod && typeof mod.getSteps === 'function') {
         const custom = mod.getSteps(st, H);
@@ -1211,34 +1254,21 @@
       const obs = (mod && typeof mod.getObservation === 'function') ? mod.getObservation(st, H) : '';
       const formulaTxt = (mod && typeof mod.getFormula === 'function') ? mod.getFormula(st, H) : (mod.keyTerms || mod.shortTitle || 'Core Mathematical Rule');
       const givenTxt = this.formatGivenInputs(st);
-      const steps = [
-        {
-          title: 'Understand Concept & Given Values',
-          formula: `Given: ${givenTxt}`,
-          sub: mod.explore || 'Examine how the current input values define the mathematical model above.',
-          result: 'Inputs Ready'
-        },
-        {
-          title: 'Select Mathematical Rule / Formula',
-          formula: formulaTxt,
-          sub: `Key ideas: ${mod.keyTerms || mod.title}. Change controls on the right to test how this rule behaves.`,
-          result: 'Rule Applied'
-        }
-      ];
-      if (pills.length) {
+      const steps = [];
+      if (formulaTxt || pills.length) {
         steps.push({
-          title: 'Substitute & Compute Live Output',
-          formula: pills.map(p => p.text).join('  |  '),
-          sub: 'Every number here updates synchronously whenever you move a slider, drag a point, or click a control.',
-          result: pills[pills.length - 1].text
+          title: 'Apply Rule & Compute',
+          rule: formulaTxt || (mod.shortTitle || mod.title),
+          calc: `Given: ${givenTxt}${pills.length ? ' -> ' + pills.map(p => p.text).join(' | ') : ''}`,
+          result: pills.length ? pills[pills.length - 1].text : (obs || 'Updated')
         });
       }
-      if (obs) {
+      if (obs && (!pills.length || obs !== pills[pills.length - 1].text)) {
         steps.push({
-          title: 'Interpret Result & Why It Works',
-          formula: 'Final Interpretation',
-          sub: obs,
-          result: 'Verified'
+          title: 'Result',
+          rule: formulaTxt || (mod.shortTitle || mod.title),
+          calc: obs,
+          result: pills.length ? pills[pills.length - 1].text : 'Verified'
         });
       }
       return steps;
@@ -1311,69 +1341,48 @@
       if (!ch || !mod) return '';
       const rawSteps = this.buildStepsForModule(ch, mod, st, H);
       if (!rawSteps.length) return '';
-      const domain = this.detectConceptDomain(ch, mod);
-      const meta = this.getDomainMeta(domain, ch, mod, st, H);
-      const guide = CHAPTER_TEACHING_GUIDE[String(ch.num === ch.displayNum && ch.grade === 6 ? ch.num : `${ch.grade}-${ch.num}`)] || CHAPTER_TEACHING_GUIDE[this.activeChapterId] || {};
-      const whyTxt = mod.why || guide.why || '';
       const total = rawSteps.length;
       const curIdx = Math.min(total - 1, Math.max(0, this.stepIndex));
-      const isSingle = this.stepMode === 'single';
-      const steps5 = rawSteps.map((s, idx) => this.enrichStepForConcept(s, idx, total, domain, meta, mod, st, H));
-      const shown = isSingle ? [steps5[curIdx]] : steps5;
+      const isSingle = this.stepMode !== 'all';
+      const steps = rawSteps.map((s, idx) => this.normalizeCompactStep(s, idx, total));
+      const shown = isSingle ? [steps[curIdx]] : steps;
       const isAnim = !!(this.animState && (this.animState.kind === 'steps' || this.animState.kind === 'raf' || this.animState.kind === 'interval'));
       const isStepsAnim = !!(this.animState && this.animState.kind === 'steps');
       const progPct = isSingle ? Math.round(((curIdx + 1) / total) * 100) : 100;
 
-      const isC10 = ch && ch.grade === 10 && global.Class10Engine;
-      const kickerTxt = isC10 ? 'LEARN STEP BY STEP' : 'LIVE STEP-BY-STEP MATHEMATICAL TEACHING';
-
       return `
-        <div class="c9-steps-panel ml-how-panel" aria-label="Live Step-by-Step Mathematical Teaching">
-          <div class="c9-steps-head">
-            <div style="flex:1;min-width:190px;">
-              <span class="c9-steps-kicker">${kickerTxt}</span>
-              <span class="c9-steps-count">${isSingle ? `Step ${curIdx + 1} of ${total}` : `All ${total} Live Steps`}</span>
+        <div class="ml-compact-steps ml-how-panel" aria-label="Live Mathematical Steps">
+          <div class="ml-compact-top">
+            <div style="flex:1;min-width:170px;">
+              <span class="ml-step-pill-label">${isSingle ? `Step ${curIdx + 1} of ${total}` : `All ${total} Steps`}</span>
               <div class="ml-step-progress-bar"><div class="ml-step-progress-fill" style="width:${progPct}%;"></div></div>
             </div>
+            ${total > 1 ? `
+              <div class="ml-step-dots" role="tablist" aria-label="Step Selector">
+                ${steps.map((s, i) => `<button class="ml-step-dot ${isSingle && i === curIdx ? 'active' : ''}" onclick="MathLabCore.goStep(${i})" aria-label="Step ${i + 1}">${i + 1}</button>`).join('')}
+              </div>
+            ` : ''}
             <div class="c9-steps-btns">
-              <button class="ml-btn" onclick="MathLabCore.prevStep()" ${isSingle && curIdx === 0 ? 'disabled' : ''} aria-label="Previous Step">◀ Prev Step</button>
-              <button class="ml-btn primary" onclick="MathLabCore.nextStep()" ${isSingle && curIdx >= total - 1 ? 'disabled' : ''} aria-label="Next Step">${isSingle ? 'Next Step ▶' : 'Step-by-Step ▶'}</button>
-              ${isSingle ? `<button class="ml-btn" onclick="MathLabCore.showAllSteps()">Show All (${total})</button>` : ''}
-              <button class="ml-btn" onclick="MathLabCore.restartSteps()" aria-label="Restart Explanation">↺ Restart</button>
-              <button class="ml-btn ${isStepsAnim ? 'active' : ''}" onclick="MathLabCore.animateSteps()">${isStepsAnim ? '↻ Restart Play' : '▶ Play Steps'}</button>
+              <button class="ml-btn" onclick="MathLabCore.prevStep()" ${isSingle && curIdx === 0 ? 'disabled' : ''} aria-label="Previous Step">&#9664; Prev</button>
+              <button class="ml-btn primary" onclick="MathLabCore.nextStep()" ${isSingle && curIdx >= total - 1 ? 'disabled' : ''} aria-label="Next Step">${isSingle ? 'Next &#9654;' : 'Step &#9654;'}</button>
+              <button class="ml-btn ${isStepsAnim ? 'active' : ''}" onclick="MathLabCore.animateSteps()">${isStepsAnim ? '&#8635; Pause/Play' : '&#9654; Play'}</button>
+              <button class="ml-btn" onclick="MathLabCore.restartSteps()" aria-label="Restart Steps">&#8634; Restart</button>
+              ${total > 1 ? `<button class="ml-btn ${!isSingle ? 'active' : ''}" onclick="MathLabCore.toggleShowAllSteps()">${isSingle ? `All (${total})` : 'Single'}</button>` : ''}
             </div>
           </div>
 
           ${this.renderSpeedStrip(isAnim)}
 
           <div class="c9-steps-grid">
-            ${shown.map(s5 => `
-              <div class="ml-s5-card ${isSingle ? 'highlight' : ''}">
-                <div class="ml-s5-head">
-                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <span class="c9-calc-num">Step ${s5.num} of ${s5.total}</span>
-                    <strong class="c9-calc-title">${H.escapeHtml(s5.title)}</strong>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:6px;">
-                    <span class="c9-calc-res">${s5.isApprox ? 'Approx ≈ ' : ''}${H.escapeHtml(s5.result)}</span>
-                  </div>
-                </div>
-                <div class="ml-s5-rows">
-                  <div class="ml-s5-cell"><strong>1. What We Are Doing</strong>${H.escapeHtml(s5.what)}</div>
-                  <div class="ml-s5-cell math"><strong>2. Formula / Rule &amp; Why</strong>${H.escapeHtml(s5.formula)}<div style="font-family:inherit;font-weight:500;font-size:0.73rem;color:var(--ml-sub);margin-top:2px;">${H.escapeHtml(s5.why)}</div></div>
-                  <div class="ml-s5-cell math"><strong>3. Substitution &amp; Working</strong>${H.escapeHtml(s5.working)}</div>
-                  <div class="ml-s5-cell"><strong>4. Step Answer &amp; Meaning</strong><strong>${H.escapeHtml(s5.result)}</strong> — ${H.escapeHtml(s5.meaning)}</div>
-                </div>
+            ${shown.map(s => `
+              <div class="ml-step-compact-card">
+                <div class="ml-sc-title">STEP ${s.num} &mdash; ${H.escapeHtml(s.title)}</div>
+                ${s.rule ? `<div class="ml-sc-rule"><strong>Rule:</strong> ${H.escapeHtml(s.rule)}</div>` : ''}
+                ${s.calc ? `<div class="ml-sc-calc"><strong>Calculation:</strong> ${H.escapeHtml(s.calc)}</div>` : ''}
+                ${s.badgeText ? `<div class="ml-sc-res ${s.isFinal ? 'final' : ''}">${H.escapeHtml(s.badgeText)}</div>` : ''}
               </div>
             `).join('')}
           </div>
-
-          ${whyTxt ? `
-            <div class="ml-why-mistake-row">
-              <button class="ml-btn ${this.whyOpen ? 'active' : ''}" onclick="MathLabCore.toggleWhy()">💡 Why This Formula Works</button>
-            </div>
-            ${this.whyOpen ? `<div class="ml-box ml-box-blue"><strong>Why This Formula Works:</strong> ${H.escapeHtml(whyTxt)}</div>` : ''}
-          ` : ''}
         </div>
       `;
     },
@@ -1528,11 +1537,7 @@
               <div class="ml-readouts" id="mlReadouts"></div>
               <div class="ml-workspace-canvas" id="mlWorkspaceCanvas"></div>
               <div id="mlStepsHost"></div>
-              <div class="ml-observe-bar" id="mlObserveBar">
-                <span class="ml-obs-head">Notice &amp; Observation</span>
-                <div class="ml-obs-text" id="mlObsText"></div>
-                <div class="ml-formula-line" id="mlFormulaLine"></div>
-              </div>
+              <div class="ml-formula-line" id="mlFormulaLine" style="display:none;margin-top:8px;"></div>
             </section>
 
             <aside class="ml-panel ml-controls-col ${this.ctrlCollapsed ? 'collapsed' : ''}" id="mlControlsPanel">
@@ -1629,15 +1634,6 @@
         }
       }
 
-      const obsText = this.mountEl.querySelector('#mlObsText');
-      if (obsText) {
-        if (isQuizMode) {
-          obsText.textContent = 'Select or enter your answer before the 60-second timer ends. Read each mathematical explanation to strengthen conceptual mastery.';
-        } else if (typeof mod.getObservation === 'function') {
-          obsText.textContent = mod.getObservation(st, MathLabHelpers);
-        }
-      }
-
       const stepsHost = this.mountEl.querySelector('#mlStepsHost');
       if (stepsHost) {
         stepsHost.innerHTML = !isQuizMode ? this.renderHowItWorksPanel(ch, mod, st, MathLabHelpers) : '';
@@ -1645,9 +1641,13 @@
 
       const fLine = this.mountEl.querySelector('#mlFormulaLine');
       if (fLine) {
-        const f = typeof mod.getFormula === 'function' ? mod.getFormula(st, MathLabHelpers) : '';
-        fLine.textContent = f || '';
-        fLine.style.display = f ? 'block' : 'none';
+        if (isQuizMode) {
+          fLine.textContent = 'Select or enter your answer before the 60-second timer ends.';
+          fLine.style.display = 'block';
+        } else {
+          fLine.textContent = '';
+          fLine.style.display = 'none';
+        }
       }
     },
 
