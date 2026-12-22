@@ -666,7 +666,7 @@ const mathLab = {
 
     container.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-        <span style="font-size:0.75rem;font-weight:800;color:#38bdf8;">${isSingle ? `Step ${curIdx + 1} of ${total}` : `All ${total} Live Steps`}</span>
+        <span style="font-size:0.75rem;font-weight:800;color:var(--brand-primary, #38bdf8);">${isSingle ? `Step ${curIdx + 1} of ${total}` : `All ${total} Live Steps`}</span>
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           <button class="ml-btn" onclick="mathLab.prevStepNav()" ${isSingle && curIdx === 0 ? 'disabled' : ''}>◀ Prev Step</button>
           <button class="ml-btn primary" onclick="mathLab.nextStepNav()" ${isSingle && curIdx >= total - 1 ? 'disabled' : ''}>Next Step ▶</button>
@@ -816,15 +816,70 @@ const mathLab = {
     };
   },
 
+  getCanvasPalette() {
+    const isLight = document.body.classList.contains('light-theme') ||
+      document.documentElement.getAttribute('data-theme') === 'light';
+    if (isLight) {
+      return {
+        isLight: true,
+        bg: '#F8FAFC',
+        ink: '#0F172A',
+        mutedInk: '#475569',
+        gridLine: '#CBD5E1',
+        idleCellFill: 'rgba(148, 163, 184, 0.08)',
+        ghostStroke: '#94A3B8',
+        dashedBox: '#64748B',
+        blue: '#1D4ED8',
+        blueFill: 'rgba(29, 78, 216, 0.14)',
+        blueGrid: 'rgba(29, 78, 216, 0.25)',
+        green: '#047857',
+        greenFill: 'rgba(4, 120, 87, 0.16)',
+        greenGrid: 'rgba(4, 120, 87, 0.28)',
+        amber: '#B45309',
+        amberBase: 0.14,
+        amberSpan: 0.22,
+        rose: '#BE123C',
+        roseFill: 'rgba(190, 18, 60, 0.07)',
+        tracerDot: '#4338CA',
+        statusBg: '#EEF2F8',
+        statusText: '#0F172A'
+      };
+    }
+    return {
+      isLight: false,
+      bg: '#0B1120',
+      ink: '#F1F5F9',
+      mutedInk: '#94A3B8',
+      gridLine: 'rgba(148, 163, 184, 0.18)',
+      idleCellFill: 'rgba(148, 163, 184, 0.04)',
+      ghostStroke: 'rgba(148, 163, 184, 0.28)',
+      dashedBox: 'rgba(148, 163, 184, 0.36)',
+      blue: '#38BDF8',
+      blueFill: 'rgba(56, 189, 248, 0.22)',
+      blueGrid: 'rgba(56, 189, 248, 0.22)',
+      green: '#34D399',
+      greenFill: 'rgba(52, 211, 153, 0.22)',
+      greenGrid: 'rgba(52, 211, 153, 0.24)',
+      amber: '#FBBF24',
+      amberBase: 0.14,
+      amberSpan: 0.24,
+      rose: '#FB7185',
+      roseFill: 'rgba(251, 113, 133, 0.08)',
+      tracerDot: '#FBBF24',
+      statusBg: '#131C31',
+      statusText: '#F1F5F9'
+    };
+  },
+
   drawCanvas(progress) {
     if (!this.ctx || !this.canvas) return;
     const ctx = this.ctx;
     const w = this.canvas.width;
     const h = this.canvas.height;
+    const pal = this.getCanvasPalette();
 
-    const isLight = document.body.classList.contains('light-theme');
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = isLight ? '#f8fafc' : '#080d19';
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, w, h);
 
     const isArea = this.activeMode === 'area';
@@ -882,6 +937,7 @@ const mathLab = {
     const totalArea = l * b;
     const isSmallGrid = (l <= 25 && b <= 20);
 
+    const pal = this.getCanvasPalette();
     if (isSmallGrid) {
       // Draw exact unit squares
       const cellW = plotW / l;
@@ -895,15 +951,15 @@ const mathLab = {
           const y = oy + r * cellH;
           const isFilled = counter <= activeCells;
 
-          ctx.fillStyle = isFilled ? 'rgba(0, 229, 255, 0.28)' : 'rgba(255, 255, 255, 0.03)';
+          ctx.fillStyle = isFilled ? pal.blueFill : pal.idleCellFill;
           ctx.fillRect(x, y, cellW, cellH);
 
-          ctx.strokeStyle = isFilled ? '#00e5ff' : 'rgba(255, 255, 255, 0.12)';
+          ctx.strokeStyle = isFilled ? pal.blue : pal.gridLine;
           ctx.lineWidth = 1;
           ctx.strokeRect(x, y, cellW, cellH);
 
           if (isFilled && cellW >= 22 && cellH >= 18) {
-            ctx.fillStyle = '#00e5ff';
+            ctx.fillStyle = pal.ink;
             ctx.font = `600 ${Math.min(12, Math.floor(cellW * 0.4))}px JetBrains Mono, monospace`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -915,14 +971,14 @@ const mathLab = {
     } else {
       // Smooth progress sweep fill for large dimensions
       const fillW = plotW * progress;
-      ctx.fillStyle = 'rgba(0, 229, 255, 0.28)';
+      ctx.fillStyle = pal.blueFill;
       ctx.fillRect(ox, oy, fillW, plotH);
 
       // Adaptive representative grid blocks
       const numGridCols = Math.min(10, Math.max(4, Math.round(plotW / 45)));
       const numGridRows = Math.min(8, Math.max(3, Math.round(plotH / 35)));
 
-      ctx.strokeStyle = 'rgba(0, 229, 255, 0.2)';
+      ctx.strokeStyle = pal.blueGrid;
       ctx.lineWidth = 1;
       for (let i = 1; i < numGridCols; i++) {
         const gx = ox + (i * plotW) / numGridCols;
@@ -933,7 +989,7 @@ const mathLab = {
         ctx.beginPath(); ctx.moveTo(ox, gy); ctx.lineTo(ox + plotW, gy); ctx.stroke();
       }
 
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = pal.ink;
       ctx.font = '600 13px Plus Jakarta Sans, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -941,20 +997,20 @@ const mathLab = {
     }
 
     // Outer boundary
-    ctx.strokeStyle = '#00e5ff';
+    ctx.strokeStyle = pal.blue;
     ctx.lineWidth = 3;
     ctx.strokeRect(ox, oy, plotW, plotH);
 
     // Dimension labels showing exact entered values
-    this.drawDimensionLabel(ctx, ox + plotW / 2, oy - 14, `Length = ${this.formatNum(l)} cm`, '#00e5ff', 'center');
-    this.drawDimensionLabel(ctx, ox + plotW + 14, oy + plotH / 2, `Breadth = ${this.formatNum(b)} cm`, '#00e5ff', 'left');
+    this.drawDimensionLabel(ctx, ox + plotW / 2, oy - 14, `Length = ${this.formatNum(l)} cm`, pal.blue, 'center');
+    this.drawDimensionLabel(ctx, ox + plotW + 14, oy + plotH / 2, `Breadth = ${this.formatNum(b)} cm`, pal.blue, 'left');
 
     const countedArea = Math.floor(progress * totalArea);
     const statusText = isSmallGrid 
       ? `Unit Squares: ${this.formatNum(countedArea)} of ${this.formatNum(totalArea)} cm²` 
       : `Area = Length × Breadth = ${this.formatNum(l)} × ${this.formatNum(b)} = ${this.formatNum(countedArea)} cm²`;
 
-    this.drawStatusBar(ctx, statusText, '#00e5ff');
+    this.drawStatusBar(ctx, statusText, pal.blue);
   },
 
   // 2. AREA: SQUARE WITH DYNAMIC MATHEMATICAL SCALING
@@ -968,6 +1024,7 @@ const mathLab = {
     const totalArea = s * s;
     const isSmallGrid = (s <= 20);
 
+    const pal = this.getCanvasPalette();
     if (isSmallGrid) {
       const cellSize = plotSize / s;
       const activeCells = Math.floor(progress * totalArea);
@@ -979,15 +1036,15 @@ const mathLab = {
           const y = oy + r * cellSize;
           const isFilled = counter <= activeCells;
 
-          ctx.fillStyle = isFilled ? 'rgba(16, 185, 129, 0.3)' : 'rgba(255, 255, 255, 0.03)';
+          ctx.fillStyle = isFilled ? pal.greenFill : pal.idleCellFill;
           ctx.fillRect(x, y, cellSize, cellSize);
 
-          ctx.strokeStyle = isFilled ? '#10b981' : 'rgba(255, 255, 255, 0.12)';
+          ctx.strokeStyle = isFilled ? pal.green : pal.gridLine;
           ctx.lineWidth = 1;
           ctx.strokeRect(x, y, cellSize, cellSize);
 
           if (isFilled && cellSize >= 22) {
-            ctx.fillStyle = '#10b981';
+            ctx.fillStyle = pal.ink;
             ctx.font = `600 ${Math.min(12, Math.floor(cellSize * 0.4))}px JetBrains Mono, monospace`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -998,11 +1055,11 @@ const mathLab = {
       }
     } else {
       const fillW = plotSize * progress;
-      ctx.fillStyle = 'rgba(16, 185, 129, 0.3)';
+      ctx.fillStyle = pal.greenFill;
       ctx.fillRect(ox, oy, fillW, plotSize);
 
       const numGrid = Math.min(10, Math.max(4, Math.round(plotSize / 40)));
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.25)';
+      ctx.strokeStyle = pal.greenGrid;
       ctx.lineWidth = 1;
       for (let i = 1; i < numGrid; i++) {
         const gx = ox + (i * plotSize) / numGrid;
@@ -1011,22 +1068,22 @@ const mathLab = {
         ctx.beginPath(); ctx.moveTo(ox, gy); ctx.lineTo(ox + plotSize, gy); ctx.stroke();
       }
 
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = pal.ink;
       ctx.font = '600 13px Plus Jakarta Sans, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(`${this.formatNum(s)} × ${this.formatNum(s)} Unit Grid`, ox + plotSize / 2, oy + plotSize / 2);
     }
 
-    ctx.strokeStyle = '#10b981';
+    ctx.strokeStyle = pal.green;
     ctx.lineWidth = 3;
     ctx.strokeRect(ox, oy, plotSize, plotSize);
 
-    this.drawDimensionLabel(ctx, ox + plotSize / 2, oy - 14, `Side (s) = ${this.formatNum(s)} cm`, '#10b981', 'center');
-    this.drawDimensionLabel(ctx, ox + plotSize + 14, oy + plotSize / 2, `Side (s) = ${this.formatNum(s)} cm`, '#10b981', 'left');
+    this.drawDimensionLabel(ctx, ox + plotSize / 2, oy - 14, `Side (s) = ${this.formatNum(s)} cm`, pal.green, 'center');
+    this.drawDimensionLabel(ctx, ox + plotSize + 14, oy + plotSize / 2, `Side (s) = ${this.formatNum(s)} cm`, pal.green, 'left');
 
     const counted = Math.floor(progress * totalArea);
-    this.drawStatusBar(ctx, `Area = Side² = ${this.formatNum(s)} × ${this.formatNum(s)} = ${this.formatNum(counted)} cm²`, '#10b981');
+    this.drawStatusBar(ctx, `Area = Side² = ${this.formatNum(s)} × ${this.formatNum(s)} = ${this.formatNum(counted)} cm²`, pal.green);
   },
 
   // 3. AREA: TRIANGLE WITH DYNAMIC PERCEPTUAL SCALING & BOUNDING RECTANGLE
@@ -1062,20 +1119,21 @@ const mathLab = {
     const pB = { x: ox + plotW, y: oy + plotH }; // bottom-right
     const pC = { x: ox + plotW * 0.42, y: oy }; // apex
 
+    const pal = this.getCanvasPalette();
     // 1. Dashed Bounding Rectangle (Base × Height)
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.strokeStyle = pal.dashedBox;
     ctx.lineWidth = 1.5;
     ctx.setLineDash([5, 4]);
     ctx.strokeRect(ox, oy, plotW, plotH);
     ctx.setLineDash([]);
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.fillStyle = pal.mutedInk;
     ctx.font = '11px JetBrains Mono, monospace';
     ctx.textAlign = 'left';
     ctx.fillText(`Bounding Box (Area = ${this.formatNum(base * height)} cm²)`, ox, oy - 12);
 
     // 2. Triangle Enclosed Region (Half Tint)
-    ctx.fillStyle = `rgba(245, 158, 11, ${0.12 + progress * 0.28})`;
+    ctx.fillStyle = `rgba(${pal.isLight ? '180, 83, 9' : '251, 191, 36'}, ${pal.amberBase + progress * pal.amberSpan})`;
     ctx.beginPath();
     ctx.moveTo(pA.x, pA.y);
     ctx.lineTo(pB.x, pB.y);
@@ -1083,7 +1141,7 @@ const mathLab = {
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = '#f59e0b';
+    ctx.strokeStyle = pal.amber;
     ctx.lineWidth = 3;
     ctx.stroke();
 
@@ -1091,7 +1149,7 @@ const mathLab = {
     const footX = pC.x;
     const footY = pA.y;
 
-    ctx.strokeStyle = '#00e5ff';
+    ctx.strokeStyle = pal.blue;
     ctx.lineWidth = 2;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
@@ -1101,17 +1159,17 @@ const mathLab = {
     ctx.setLineDash([]);
 
     const mSize = Math.min(12, Math.max(6, plotH * 0.1));
-    ctx.strokeStyle = '#00e5ff';
+    ctx.strokeStyle = pal.blue;
     ctx.lineWidth = 1.5;
     ctx.strokeRect(footX, footY - mSize, mSize, mSize);
 
     // Labels
-    this.drawDimensionLabel(ctx, ox + plotW / 2, oy + plotH + 16, `Base (b) = ${this.formatNum(base)} cm`, '#f59e0b', 'center');
-    this.drawDimensionLabel(ctx, footX - 8, oy + plotH / 2, `Height = ${this.formatNum(height)} cm`, '#00e5ff', 'right');
+    this.drawDimensionLabel(ctx, ox + plotW / 2, oy + plotH + 16, `Base (b) = ${this.formatNum(base)} cm`, pal.amber, 'center');
+    this.drawDimensionLabel(ctx, footX - 8, oy + plotH / 2, `Height = ${this.formatNum(height)} cm`, pal.blue, 'right');
 
     const triArea = 0.5 * base * height;
     const counted = (progress * triArea);
-    this.drawStatusBar(ctx, `Triangle Area = ½ × Base × Height = ½ × ${this.formatNum(base)} × ${this.formatNum(height)} = ${this.formatNum(counted)} cm²`, '#f59e0b');
+    this.drawStatusBar(ctx, `Triangle Area = ½ × Base × Height = ½ × ${this.formatNum(base)} × ${this.formatNum(height)} = ${this.formatNum(counted)} cm²`, pal.amber);
   },
 
   // 4. PERIMETER: RECTANGLE WITH CONTINUOUS BOUNDARY TRACING
@@ -1143,10 +1201,11 @@ const mathLab = {
     const ox = (w - plotW) / 2;
     const oy = layout.topMargin + (layout.availH - plotH) / 2;
 
-    ctx.fillStyle = 'rgba(244, 63, 94, 0.04)';
+    const pal = this.getCanvasPalette();
+    ctx.fillStyle = pal.roseFill;
     ctx.fillRect(ox, oy, plotW, plotH);
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+    ctx.strokeStyle = pal.ghostStroke;
     ctx.lineWidth = 2;
     ctx.strokeRect(ox, oy, plotW, plotH);
 
@@ -1155,7 +1214,7 @@ const mathLab = {
     const currentUnits = progress * totalP;
     const currentPx = progress * (plotW + plotH) * 2;
 
-    ctx.strokeStyle = '#f43f5e';
+    ctx.strokeStyle = pal.rose;
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(ox, oy);
@@ -1183,18 +1242,18 @@ const mathLab = {
     }
     ctx.stroke();
 
-    ctx.fillStyle = '#ffd700';
+    ctx.fillStyle = pal.tracerDot;
     ctx.beginPath();
     ctx.arc(tracer.x, tracer.y, 6, 0, Math.PI * 2);
     ctx.fill();
 
     // 4 Dimension labels
-    this.drawDimensionLabel(ctx, ox + plotW / 2, oy - 14, `Top: ${this.formatNum(l)} cm`, '#f43f5e', 'center');
-    this.drawDimensionLabel(ctx, ox + plotW / 2, oy + plotH + 16, `Bottom: ${this.formatNum(l)} cm`, '#f43f5e', 'center');
-    this.drawDimensionLabel(ctx, ox - 14, oy + plotH / 2, `${this.formatNum(b)} cm`, '#f43f5e', 'right');
-    this.drawDimensionLabel(ctx, ox + plotW + 14, oy + plotH / 2, `${this.formatNum(b)} cm`, '#f43f5e', 'left');
+    this.drawDimensionLabel(ctx, ox + plotW / 2, oy - 14, `Top: ${this.formatNum(l)} cm`, pal.rose, 'center');
+    this.drawDimensionLabel(ctx, ox + plotW / 2, oy + plotH + 16, `Bottom: ${this.formatNum(l)} cm`, pal.rose, 'center');
+    this.drawDimensionLabel(ctx, ox - 14, oy + plotH / 2, `${this.formatNum(b)} cm`, pal.rose, 'right');
+    this.drawDimensionLabel(ctx, ox + plotW + 14, oy + plotH / 2, `${this.formatNum(b)} cm`, pal.rose, 'left');
 
-    this.drawStatusBar(ctx, `Boundary Traced: ${this.formatNum(currentUnits)} / ${this.formatNum(totalP)} cm`, '#f43f5e');
+    this.drawStatusBar(ctx, `Boundary Traced: ${this.formatNum(currentUnits)} / ${this.formatNum(totalP)} cm`, pal.rose);
   },
 
   // 5. PERIMETER: SQUARE WITH BOUNDARY TRACING
@@ -1205,10 +1264,11 @@ const mathLab = {
     const ox = (w - plotSize) / 2;
     const oy = layout.topMargin + (layout.availH - plotSize) / 2;
 
-    ctx.fillStyle = 'rgba(16, 185, 129, 0.04)';
+    const pal = this.getCanvasPalette();
+    ctx.fillStyle = pal.greenFill;
     ctx.fillRect(ox, oy, plotSize, plotSize);
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+    ctx.strokeStyle = pal.ghostStroke;
     ctx.lineWidth = 2;
     ctx.strokeRect(ox, oy, plotSize, plotSize);
 
@@ -1216,7 +1276,7 @@ const mathLab = {
     const currentUnits = progress * totalP;
     const currentPx = progress * plotSize * 4;
 
-    ctx.strokeStyle = '#10b981';
+    ctx.strokeStyle = pal.green;
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(ox, oy);
@@ -1244,17 +1304,17 @@ const mathLab = {
     }
     ctx.stroke();
 
-    ctx.fillStyle = '#ffd700';
+    ctx.fillStyle = pal.tracerDot;
     ctx.beginPath();
     ctx.arc(tracer.x, tracer.y, 6, 0, Math.PI * 2);
     ctx.fill();
 
-    this.drawDimensionLabel(ctx, ox + plotSize / 2, oy - 14, `s = ${this.formatNum(s)} cm`, '#10b981', 'center');
-    this.drawDimensionLabel(ctx, ox + plotSize / 2, oy + plotSize + 16, `s = ${this.formatNum(s)} cm`, '#10b981', 'center');
-    this.drawDimensionLabel(ctx, ox - 14, oy + plotSize / 2, `s = ${this.formatNum(s)} cm`, '#10b981', 'right');
-    this.drawDimensionLabel(ctx, ox + plotSize + 14, oy + plotSize / 2, `s = ${this.formatNum(s)} cm`, '#10b981', 'left');
+    this.drawDimensionLabel(ctx, ox + plotSize / 2, oy - 14, `s = ${this.formatNum(s)} cm`, pal.green, 'center');
+    this.drawDimensionLabel(ctx, ox + plotSize / 2, oy + plotSize + 16, `s = ${this.formatNum(s)} cm`, pal.green, 'center');
+    this.drawDimensionLabel(ctx, ox - 14, oy + plotSize / 2, `s = ${this.formatNum(s)} cm`, pal.green, 'right');
+    this.drawDimensionLabel(ctx, ox + plotSize + 14, oy + plotSize / 2, `s = ${this.formatNum(s)} cm`, pal.green, 'left');
 
-    this.drawStatusBar(ctx, `P = 4 × Side = 4 × ${this.formatNum(s)} = ${this.formatNum(currentUnits)} cm`, '#10b981');
+    this.drawStatusBar(ctx, `P = 4 × Side = 4 × ${this.formatNum(s)} = ${this.formatNum(currentUnits)} cm`, pal.green);
   },
 
   // 6. PERIMETER: TRIANGLE (TRIANGLE INEQUALITY CHECK & TRACING)
@@ -1266,13 +1326,14 @@ const mathLab = {
 
     const isValid = (a + b > c) && (b + c > a) && (c + a > b);
 
+    const pal = this.getCanvasPalette();
     if (!isValid) {
       // Draw open geometry explaining failure to close
       const plotW = Math.min(layout.availW, 280);
       const ox = (w - plotW) / 2;
       const oy = layout.topMargin + layout.availH / 2;
 
-      ctx.strokeStyle = '#f43f5e';
+      ctx.strokeStyle = pal.rose;
       ctx.lineWidth = 3;
       // Draw base c
       ctx.beginPath();
@@ -1284,7 +1345,7 @@ const mathLab = {
       const lenA = Math.min(plotW * 0.45, (a / c) * plotW);
       const lenB = Math.min(plotW * 0.45, (b / c) * plotW);
 
-      ctx.strokeStyle = '#f59e0b';
+      ctx.strokeStyle = pal.amber;
       ctx.beginPath();
       ctx.moveTo(ox, oy);
       ctx.lineTo(ox + lenA * 0.8, oy - lenA * 0.5);
@@ -1295,14 +1356,14 @@ const mathLab = {
       ctx.lineTo(ox + plotW - lenB * 0.8, oy - lenB * 0.5);
       ctx.stroke();
 
-      ctx.fillStyle = '#ff9fb1';
+      ctx.fillStyle = pal.rose;
       ctx.font = '600 13px Plus Jakarta Sans, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('Cannot close into a triangle!', w / 2, oy - 45);
       ctx.font = '12px JetBrains Mono, monospace';
       ctx.fillText(`Side 1 (${this.formatNum(a)}) + Side 2 (${this.formatNum(b)}) ≤ Side 3 (${this.formatNum(c)})`, w / 2, oy + 35);
       
-      this.drawStatusBar(ctx, 'Triangle Inequality Violation: Sum of two sides must be > third side', '#f43f5e');
+      this.drawStatusBar(ctx, 'Triangle Inequality Violation: Sum of two sides must be > third side', pal.rose);
       return;
     }
 
@@ -1336,7 +1397,7 @@ const mathLab = {
     const pC = { x: ox + ptCx * scale, y: oy - ptCy * scale };
 
     // Faint base
-    ctx.fillStyle = 'rgba(245, 158, 11, 0.04)';
+    ctx.fillStyle = `rgba(${pal.isLight ? '180, 83, 9' : '251, 191, 36'}, 0.08)`;
     ctx.beginPath();
     ctx.moveTo(pA.x, pA.y);
     ctx.lineTo(pB.x, pB.y);
@@ -1344,7 +1405,7 @@ const mathLab = {
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+    ctx.strokeStyle = pal.ghostStroke;
     ctx.lineWidth = 2;
     ctx.stroke();
 
@@ -1352,7 +1413,7 @@ const mathLab = {
     const totalP = a + b + c;
     const currentUnits = progress * totalP;
 
-    ctx.strokeStyle = '#f59e0b';
+    ctx.strokeStyle = pal.amber;
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(pA.x, pA.y);
@@ -1377,17 +1438,17 @@ const mathLab = {
     }
     ctx.stroke();
 
-    ctx.fillStyle = '#ffd700';
+    ctx.fillStyle = pal.tracerDot;
     ctx.beginPath();
     ctx.arc(tracer.x, tracer.y, 6, 0, Math.PI * 2);
     ctx.fill();
 
     // 3 Edge Labels
-    this.drawDimensionLabel(ctx, (pA.x + pB.x) / 2, pA.y + 16, `Side 2 = ${this.formatNum(b)} cm`, '#f59e0b', 'center');
-    this.drawDimensionLabel(ctx, (pB.x + pC.x) / 2 + 14, (pB.y + pC.y) / 2, `Side 3 = ${this.formatNum(c)} cm`, '#f59e0b', 'left');
-    this.drawDimensionLabel(ctx, (pC.x + pA.x) / 2 - 14, (pC.y + pA.y) / 2, `Side 1 = ${this.formatNum(a)} cm`, '#f59e0b', 'right');
+    this.drawDimensionLabel(ctx, (pA.x + pB.x) / 2, pA.y + 16, `Side 2 = ${this.formatNum(b)} cm`, pal.amber, 'center');
+    this.drawDimensionLabel(ctx, (pB.x + pC.x) / 2 + 14, (pB.y + pC.y) / 2, `Side 3 = ${this.formatNum(c)} cm`, pal.amber, 'left');
+    this.drawDimensionLabel(ctx, (pC.x + pA.x) / 2 - 14, (pC.y + pA.y) / 2, `Side 1 = ${this.formatNum(a)} cm`, pal.amber, 'right');
 
-    this.drawStatusBar(ctx, `Perimeter = ${this.formatNum(a)} + ${this.formatNum(b)} + ${this.formatNum(c)} = ${this.formatNum(currentUnits)} cm`, '#f59e0b');
+    this.drawStatusBar(ctx, `Perimeter = ${this.formatNum(a)} + ${this.formatNum(b)} + ${this.formatNum(c)} = ${this.formatNum(currentUnits)} cm`, pal.amber);
   },
 
   drawDimensionLabel(ctx, x, y, text, color, align) {
@@ -1428,14 +1489,14 @@ const mathLab = {
     const boxY = h - 36;
     const boxH = 28;
 
-    const isLight = document.body.classList.contains('light-theme');
-    ctx.fillStyle = isLight ? '#e2e8f0' : '#0b1329';
+    const pal = this.getCanvasPalette();
+    ctx.fillStyle = pal.statusBg;
     ctx.fillRect(boxX, boxY, boxW, boxH);
     ctx.strokeStyle = color;
     ctx.lineWidth = 1.5;
     ctx.strokeRect(boxX, boxY, boxW, boxH);
 
-    ctx.fillStyle = isLight ? '#0f172a' : '#ffffff';
+    ctx.fillStyle = pal.statusText;
     const fontSize = w < 440 ? 10 : 12;
     ctx.font = `600 ${fontSize}px Plus Jakarta Sans, sans-serif`;
     ctx.textAlign = 'center';

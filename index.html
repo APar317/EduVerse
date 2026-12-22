@@ -3,18 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EduVerse — CBSE Class 6: Perimeter and Area (Virtual Math Lab)</title>
+  <title>EduVerse — CBSE Class 6–10 Interactive Mathematics Lab</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('eduverse_theme');
+        var sysLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var theme = (saved === 'light' || (!saved && sysLight)) ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (_) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=19.0">
+  <link rel="stylesheet" href="styles.css?v=20.0">
   <link rel="stylesheet" href="dream-garden/css/style.css?v=4.6">
   <link rel="stylesheet" href="dream-garden/css/game.css?v=4.6">
   <link rel="stylesheet" href="dream-garden/css/animations.css?v=4.6">
-  <link rel="stylesheet" href="lines-angles/css/lab.css?v=1.5">
-  <link rel="stylesheet" href="math-labs/css/labs.css?v=1.8">
+  <link rel="stylesheet" href="lines-angles/css/lab.css?v=1.6">
+  <link rel="stylesheet" href="math-labs/css/labs.css?v=1.9">
 </head>
-<body class="dark-theme">
+<body>
+  <script>
+    (function () {
+      var t = document.documentElement.getAttribute('data-theme') || 'dark';
+      document.body.classList.add(t === 'light' ? 'light-theme' : 'dark-theme');
+    })();
+  </script>
 
   <div class="app-layout" id="appLayout">
     
@@ -828,7 +846,7 @@
 
   <!-- Scripts (Cache-Busted for Immediate Update) -->
   <script src="adaptive_quiz.js?v=19.0"></script>
-  <script src="area_perimeter_lab.js?v=22.0"></script>
+  <script src="area_perimeter_lab.js?v=23.0"></script>
   <script src="dream-garden/js/geometry.js?v=4.6"></script>
   <script src="dream-garden/js/storage.js?v=4.6"></script>
   <script src="dream-garden/js/catalog.js?v=4.6"></script>
@@ -845,6 +863,6 @@
   <script src="math-labs/class9/ch9_quizzes.js?v=1.0"></script>
   <script src="math-labs/js/class10_engine.js?v=1.2"></script>
   <script src="math-labs/class10/ch10_quizzes.js?v=1.0"></script>
-  <script src="app.js?v=38.0"></script>
+  <script src="app.js?v=39.0"></script>
 </body>
 </html>

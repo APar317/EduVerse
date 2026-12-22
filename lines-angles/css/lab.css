@@ -6,114 +6,127 @@
 
 #laLab,
 body.la-standalone {
-  --la-bg: var(--bg-dark, #080d1a);
-  --la-card: var(--bg-card, #101728);
-  --la-surface: var(--bg-card-elevated, #162035);
-  --la-hover: var(--bg-card-hover, #1c2944);
-  --la-canvas: var(--canvas-bg, #090e1a);
-  --la-input: var(--input-bg, #090e1c);
-  --la-border: var(--border-medium, rgba(255, 255, 255, 0.15));
-  --la-border-soft: var(--border-subtle, rgba(255, 255, 255, 0.08));
-  --la-border-cyan: var(--border-cyan, rgba(0, 229, 255, 0.4));
-  --la-ink: var(--text-main, #f8fafc);
-  --la-sub: var(--text-sub, #94a3b8);
-  --la-muted: var(--text-muted, #64748b);
-  --la-shadow: var(--shadow-card, 0 10px 30px -10px rgba(0, 0, 0, 0.5));
+  --la-bg: var(--bg-primary, #0B1120);
+  --la-card: var(--surface-card, #131C31);
+  --la-surface: var(--surface-elevated, #1A2540);
+  --la-hover: var(--bg-card-hover, #212F4E);
+  --la-canvas: var(--canvas-bg, #0B1120);
+  --la-input: var(--input-bg, #0F172A);
+  --la-border: var(--border-primary, rgba(148, 163, 184, 0.24));
+  --la-border-soft: var(--border-subtle, rgba(148, 163, 184, 0.12));
+  --la-border-cyan: var(--border-cyan, rgba(56, 189, 248, 0.42));
+  --la-ink: var(--text-primary, #F1F5F9);
+  --la-sub: var(--text-secondary, #CBD5E1);
+  --la-muted: var(--text-muted, #94A3B8);
+  --la-shadow: var(--shadow-card, 0 8px 24px -8px rgba(2, 6, 23, 0.55));
+  --la-on-brand: var(--on-brand, #071224);
 
   /* Harmonized Geometry Colors: Blue (Base), Orange (Rotating/Compare), Purple (Vertex/Angle) */
-  --la-blue: #38bdf8;
-  --la-blue-deep: #0284c7;
+  --la-blue: #38BDF8;
+  --la-blue-deep: #0284C7;
   --la-blue-soft: rgba(56, 189, 248, 0.14);
-  --la-blue-text: #bae6fd;
+  --la-blue-text: #BAE6FD;
 
-  --la-orange: #fb923c;
+  --la-orange: #FB923C;
   --la-orange-soft: rgba(251, 146, 60, 0.15);
-  --la-orange-text: #fed7aa;
+  --la-orange-text: #FED7AA;
 
-  --la-purple: #a78bfa;
+  --la-purple: var(--accent-violet, #A78BFA);
   --la-purple-soft: rgba(167, 139, 250, 0.16);
-  --la-purple-text: #ddd6fe;
+  --la-purple-text: #DDD6FE;
 
-  --la-green: var(--accent-green, #10b981);
-  --la-rose: var(--accent-rose, #f43f5e);
-  --la-cyan: var(--accent-cyan, #00e5ff);
+  --la-green: var(--accent-teal, #2DD4BF);
+  --la-rose: var(--error, #FB7185);
+  --la-cyan: var(--brand-primary, #38BDF8);
 
   /* SVG Canvas & Component Tokens */
-  --la-grid-major: rgba(148, 163, 184, 0.12);
-  --la-grid-minor: rgba(148, 163, 184, 0.05);
-  --la-halo: #090e1a;
-  --la-node-fill: #101728;
-  --la-svg-box-bg: #162035;
-  --la-prot-body: rgba(16, 23, 40, 0.86);
-  --la-prot-core: rgba(9, 14, 26, 0.92);
-  --la-prot-tick-major: #e2e8f0;
-  --la-prot-tick-minor: #64748b;
-  --la-prot-label: #94a3b8;
-  --la-cardboard-bg: #162035;
+  --la-grid-major: rgba(148, 163, 184, 0.14);
+  --la-grid-minor: rgba(148, 163, 184, 0.06);
+  --la-halo: #0B1120;
+  --la-node-fill: #131C31;
+  --la-svg-box-bg: #1A2540;
+  --la-prot-body: rgba(19, 28, 49, 0.88);
+  --la-prot-core: rgba(11, 17, 32, 0.94);
+  --la-prot-tick-major: #E2E8F0;
+  --la-prot-tick-minor: #94A3B8;
+  --la-prot-label: #CBD5E1;
+  --la-cardboard-bg: #1A2540;
   --la-cardboard-stroke: rgba(148, 163, 184, 0.35);
   --la-dot-idle: #334155;
-  --la-dot-stroke: #64748b;
-  --la-chakra-fill: #38bdf8;
-  --la-chakra-rim: #60a5fa;
-  --la-box-blue-bg: rgba(56, 189, 248, 0.09);
+  --la-dot-stroke: #94A3B8;
+  --la-chakra-fill: #38BDF8;
+  --la-chakra-rim: #60A5FA;
+  --la-box-blue-bg: rgba(56, 189, 248, 0.1);
   --la-box-blue-border: rgba(56, 189, 248, 0.32);
   --la-box-purple-bg: rgba(167, 139, 250, 0.1);
   --la-box-purple-border: rgba(167, 139, 250, 0.34);
-  --la-box-orange-bg: rgba(251, 146, 60, 0.09);
+  --la-box-orange-bg: rgba(251, 146, 60, 0.1);
   --la-box-orange-border: rgba(251, 146, 60, 0.34);
 }
 
 /* Auto-Sync when user toggles EduVerse Light Theme */
-body.light-theme #laLab {
-  --la-blue: #2563eb;
-  --la-blue-deep: #1d4ed8;
-  --la-blue-soft: rgba(37, 99, 235, 0.12);
-  --la-blue-text: #1e3a8a;
+body.light-theme #laLab,
+:root[data-theme="light"] #laLab {
+  --la-bg: var(--bg-primary, #F3F6FA);
+  --la-card: var(--surface-card, #FFFFFF);
+  --la-surface: var(--surface-elevated, #F8FAFC);
+  --la-hover: var(--bg-card-hover, #EAF0F8);
+  --la-canvas: var(--canvas-bg, #F8FAFC);
+  --la-input: var(--input-bg, #FFFFFF);
+  --la-border: var(--border-primary, #CBD5E1);
+  --la-border-soft: var(--border-subtle, #E2E8F0);
+  --la-border-cyan: var(--border-cyan, rgba(29, 78, 216, 0.38));
+  --la-ink: var(--text-primary, #0F172A);
+  --la-sub: var(--text-secondary, #334155);
+  --la-muted: var(--text-muted, #475569);
+  --la-on-brand: #FFFFFF;
 
-  --la-orange: #ea580c;
-  --la-orange-soft: rgba(234, 88, 12, 0.13);
-  --la-orange-text: #7c2d12;
+  --la-blue: #1D4ED8;
+  --la-blue-deep: #1E40AF;
+  --la-blue-soft: #EFF6FF;
+  --la-blue-text: #1E3A8A;
 
-  --la-purple: #7c3aed;
-  --la-purple-soft: rgba(124, 58, 237, 0.12);
-  --la-purple-text: #4c1d95;
+  --la-orange: #C2410C;
+  --la-orange-soft: #FFF7ED;
+  --la-orange-text: #7C2D12;
 
-  --la-green: #059669;
-  --la-rose: #dc2626;
-  --la-cyan: #0284c7;
+  --la-purple: #6D28D9;
+  --la-purple-soft: #F5F3FF;
+  --la-purple-text: #4C1D95;
 
-  --la-grid-major: #e2e8f0;
-  --la-grid-minor: #f1f5f9;
-  --la-halo: #ffffff;
-  --la-node-fill: #ffffff;
-  --la-svg-box-bg: #ffffff;
-  --la-prot-body: rgba(239, 246, 255, 0.72);
-  --la-prot-core: rgba(255, 255, 255, 0.88);
-  --la-prot-tick-major: #0f172a;
-  --la-prot-tick-minor: #64748b;
-  --la-prot-label: #475569;
-  --la-cardboard-bg: #f1f5f9;
-  --la-cardboard-stroke: #cbd5e1;
-  --la-dot-idle: #cbd5e1;
-  --la-dot-stroke: #64748b;
-  --la-chakra-fill: #1e3a8a;
-  --la-chakra-rim: #1e3a8a;
-  --la-box-blue-bg: #eff6ff;
-  --la-box-blue-border: #bfdbfe;
-  --la-box-purple-bg: #f5f3ff;
-  --la-box-purple-border: #ddd6fe;
-  --la-box-orange-bg: #fff7ed;
-  --la-box-orange-border: #fed7aa;
+  --la-green: #0F766E;
+  --la-rose: #BE123C;
+  --la-cyan: #1D4ED8;
+
+  --la-grid-major: #E2E8F0;
+  --la-grid-minor: #F1F5F9;
+  --la-halo: #FFFFFF;
+  --la-node-fill: #FFFFFF;
+  --la-svg-box-bg: #FFFFFF;
+  --la-prot-body: rgba(239, 246, 255, 0.78);
+  --la-prot-core: rgba(255, 255, 255, 0.9);
+  --la-prot-tick-major: #0F172A;
+  --la-prot-tick-minor: #475569;
+  --la-prot-label: #334155;
+  --la-cardboard-bg: #F1F5F9;
+  --la-cardboard-stroke: #CBD5E1;
+  --la-dot-idle: #CBD5E1;
+  --la-dot-stroke: #475569;
+  --la-chakra-fill: #1E3A8A;
+  --la-chakra-rim: #1E3A8A;
+  --la-box-blue-bg: #EFF6FF;
+  --la-box-blue-border: #BFDBFE;
+  --la-box-purple-bg: #F5F3FF;
+  --la-box-purple-border: #DDD6FE;
+  --la-box-orange-bg: #FFF7ED;
+  --la-box-orange-border: #FED7AA;
 }
 
 body.la-standalone {
   margin: 0;
   padding: 18px;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  background-color: #080d1a;
-  background-image:
-    radial-gradient(circle at 10% 15%, rgba(0, 229, 255, 0.03) 0%, transparent 40%),
-    radial-gradient(circle at 90% 85%, rgba(139, 92, 246, 0.03) 0%, transparent 40%);
+  background-color: var(--la-bg);
   color: var(--la-ink);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
@@ -286,7 +299,8 @@ body.light-theme #laLab .la-mod-num {
 }
 
 body.light-theme #laLab .la-mod-tab.active .la-mod-num {
-  background: rgba(255, 255, 255, 0.24);
+  background: #FFFFFF;
+  color: var(--la-cyan);
 }
 
 /* 3-Panel Lab Grid (Left: Learning | Center: Workspace | Right: Controls) */
@@ -735,7 +749,7 @@ body.light-theme #laLab .la-btn.primary:hover {
 #laLab .la-how-panel {
   margin-top: 6px;
   padding: 12px;
-  background: var(--la-bg-soft, rgba(15, 23, 42, 0.55));
+  background: var(--la-surface);
   border: 1px solid var(--la-border-soft);
   border-radius: 12px;
   display: flex;

@@ -115,7 +115,7 @@
             const dy = 110 + (i % 2) * 24;
             out += `<line x1="${x}" y1="${beamY}" x2="${mx}" y2="${beamY}" stroke="${col}" stroke-width="2" stroke-opacity="0.3" />`;
             out += `<rect x="${x - 16}" y="${beamY - 34}" width="32" height="30" rx="6" fill="${col}" fill-opacity="0.88" stroke="#fff" stroke-width="1.5" />`;
-            out += `<text x="${x}" y="${beamY - 14}" text-anchor="middle" fill="#06121f" font-size="12" font-weight="800">${v}</text>`;
+            out += `<text x="${x}" y="${beamY - 14}" text-anchor="middle" fill="var(--ml-on-brand)" font-size="12" font-weight="800">${v}</text>`;
             out += `<line x1="${x}" y1="${dy}" x2="${x}" y2="${beamY - 38}" stroke="${col}" stroke-dasharray="3 3" stroke-width="1.2" />`;
             out += `<text x="${x}" y="${dy - 6}" text-anchor="middle" fill="${col}" font-size="11" font-weight="700">${diff >= 0 ? '+' : ''}${diff.toFixed(1)}</text>`;
           });

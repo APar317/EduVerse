@@ -1443,7 +1443,7 @@ const app = {
     if (grid) {
       grid.className = 'ml-cat-grid';
       grid.innerHTML = `
-        <div class="ml-cat-card" role="button" tabindex="0" onclick="app.openChapterBlock(${meta.grade}, ${meta.num}, 'videos')">
+        <div class="ml-cat-card" data-cat="videos" role="button" tabindex="0" onclick="app.openChapterBlock(${meta.grade}, ${meta.num}, 'videos')">
           <div>
             <div class="ml-cat-top">
               <span class="ml-cat-icon">🎬</span>
@@ -1455,7 +1455,7 @@ const app = {
           <span class="ml-cat-cta">${videoCount ? 'Open Videos →' : 'View Video Status →'}</span>
         </div>
 
-        <div class="ml-cat-card" role="button" tabindex="0" onclick="app.openChapterBlock(${meta.grade}, ${meta.num}, 'simulations')">
+        <div class="ml-cat-card" data-cat="simulations" role="button" tabindex="0" onclick="app.openChapterBlock(${meta.grade}, ${meta.num}, 'simulations')">
           <div>
             <div class="ml-cat-top">
               <span class="ml-cat-icon">🔬</span>
@@ -1467,7 +1467,7 @@ const app = {
           <span class="ml-cat-cta">Open Simulations →</span>
         </div>
 
-        <div class="ml-cat-card" role="button" tabindex="0" onclick="app.openChapterBlock(${meta.grade}, ${meta.num}, 'games')">
+        <div class="ml-cat-card" data-cat="games" role="button" tabindex="0" onclick="app.openChapterBlock(${meta.grade}, ${meta.num}, 'games')">
           <div>
             <div class="ml-cat-top">
               <span class="ml-cat-icon">🎮</span>
@@ -1479,7 +1479,7 @@ const app = {
           <span class="ml-cat-cta">${gameCount ? 'Play Dream Garden →' : 'View Games Status →'}</span>
         </div>
 
-        <div class="ml-cat-card" role="button" tabindex="0" onclick="app.openChapterBlock(${meta.grade}, ${meta.num}, 'quizzes')">
+        <div class="ml-cat-card" data-cat="quizzes" role="button" tabindex="0" onclick="app.openChapterBlock(${meta.grade}, ${meta.num}, 'quizzes')">
           <div>
             <div class="ml-cat-top">
               <span class="ml-cat-icon">📝</span>
@@ -2027,37 +2027,41 @@ const app = {
     if (b) b.textContent = txt;
   },
 
-  toggleTheme() {
-    const isLight = document.body.classList.toggle('light-theme');
+  syncThemeState(isLight) {
+    const theme = isLight ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.body.classList.toggle('light-theme', isLight);
+    document.body.classList.toggle('dark-theme', !isLight);
     const themeIcon = document.getElementById('themeIcon');
     const themeText = document.getElementById('themeText');
+    const toggleBtn = document.getElementById('btnThemeToggle');
     if (isLight) {
       if (themeIcon) themeIcon.textContent = '🌙';
       if (themeText) themeText.textContent = 'Dark';
-      localStorage.setItem('eduverse_theme', 'light');
     } else {
       if (themeIcon) themeIcon.textContent = '☀️';
       if (themeText) themeText.textContent = 'Light';
-      localStorage.setItem('eduverse_theme', 'dark');
     }
-    if (window.mathLab && mathLab.drawCanvas) {
+    if (toggleBtn) toggleBtn.setAttribute('aria-pressed', isLight ? 'false' : 'true');
+  },
+
+  toggleTheme() {
+    const nextLight = !document.body.classList.contains('light-theme');
+    this.syncThemeState(nextLight);
+    localStorage.setItem('eduverse_theme', nextLight ? 'light' : 'dark');
+    if (window.mathLab && mathLab.drawCanvas && !mathLab.animating) {
       mathLab.drawCanvas(mathLab.animProgress || 1);
+    }
+    if (window.LinesAnglesLab && LinesAnglesLab.mounted && typeof LinesAnglesLab.updateWorkspaceOnly === 'function') {
+      LinesAnglesLab.updateWorkspaceOnly();
     }
   },
 
   applySavedTheme() {
     const saved = localStorage.getItem('eduverse_theme');
-    const themeIcon = document.getElementById('themeIcon');
-    const themeText = document.getElementById('themeText');
-    if (saved === 'light') {
-      document.body.classList.add('light-theme');
-      if (themeIcon) themeIcon.textContent = '🌙';
-      if (themeText) themeText.textContent = 'Dark';
-    } else {
-      document.body.classList.remove('light-theme');
-      if (themeIcon) themeIcon.textContent = '☀️';
-      if (themeText) themeText.textContent = 'Light';
-    }
+    const sysLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    const isLight = (saved === 'light') || (!saved && sysLight);
+    this.syncThemeState(isLight);
   },
 
   closeMobileSidebar() {
