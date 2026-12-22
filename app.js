@@ -128,6 +128,14 @@ const app = {
   init() {
     this.applySavedTheme();
 
+    if (window.mathLab) {
+      mathLab.init();
+    }
+    if (window.adaptiveQuiz) {
+      adaptiveQuiz.refreshTelemetry();
+    }
+    this.initAdjustableSidebar();
+
     // Direct access mode for testing (skips login page cleanly while keeping profile/API working)
     if (this.bypassLoginForTesting) {
       document.body.classList.remove('on-login-view');
@@ -157,27 +165,18 @@ const app = {
       }
     }
 
-    if (window.mathLab) {
-      mathLab.init();
-    }
-    if (window.adaptiveQuiz) {
-      adaptiveQuiz.refreshTelemetry();
-    }
-    this.initAdjustableSidebar();
-    window.addEventListener('hashchange', () => {
+    const handleHistoryRestore = async () => {
       if (this.bypassLoginForTesting && !this.isRestoringHistory) {
         this.isRestoringHistory = true;
-        this.applyRouteFromUrl(true);
-        this.isRestoringHistory = false;
+        try {
+          await this.applyRouteFromUrl(true);
+        } finally {
+          this.isRestoringHistory = false;
+        }
       }
-    });
-    window.addEventListener('popstate', () => {
-      if (this.bypassLoginForTesting && !this.isRestoringHistory) {
-        this.isRestoringHistory = true;
-        this.applyRouteFromUrl(true);
-        this.isRestoringHistory = false;
-      }
-    });
+    };
+    window.addEventListener('hashchange', handleHistoryRestore);
+    window.addEventListener('popstate', handleHistoryRestore);
   },
 
   getChapterCatalogByGrade(grade) {
@@ -332,13 +331,13 @@ const app = {
     }
 
     if (resolvedBlock) {
-      this.openChapterBlock(gradeNum, chNum, resolvedBlock, {
+      return this.openChapterBlock(gradeNum, chNum, resolvedBlock, {
         modId: resolvedModId,
         page: pageParam,
         push: false
       });
     } else {
-      this.openChapterOverview(gradeNum, chNum, { push: false });
+      return this.openChapterOverview(gradeNum, chNum, { push: false });
     }
     return true;
   },
@@ -402,14 +401,14 @@ const app = {
           this.activeBlock = 'quizzes';
           Class10Engine.setMode('quiz');
         } else if (opts.page && MathLabCore.pageMode !== opts.page) {
-          if (opts.page === 'sim') MathLabCore.startSimulation();
-          else MathLabCore.openPrepPage();
+          if (opts.page === 'sim') MathLabCore.startSimulation({ push: false });
+          else MathLabCore.openPrepPage({ push: false });
         }
       }
       this.renderLeftSidebar();
       this.updateBreadcrumb(`Class 10 / Mathematics / Part ${entry.part === 1 ? 'I' : 'II'} / ${chNum}. ${entry.title} / ${this.activeBlock === 'quizzes' ? 'Quizzes' : 'Simulations'}`);
       this.syncUrlRoute(opts.push !== false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     } catch (err) {
       if (mount) {
         mount.innerHTML = `<div class="card-chapter-empty"><h3>Unable to load Class 10 Chapter ${chNum} Simulation</h3><p>${err.message}</p><button class="btn-back-inline" onclick="app.openChapterOverview(10, ${chNum})">&larr; Back to Chapter Overview</button></div>`;
@@ -476,14 +475,14 @@ const app = {
           this.activeBlock = 'quizzes';
           Class9Engine.setMode('quiz');
         } else if (opts.page && MathLabCore.pageMode !== opts.page) {
-          if (opts.page === 'sim') MathLabCore.startSimulation();
-          else MathLabCore.openPrepPage();
+          if (opts.page === 'sim') MathLabCore.startSimulation({ push: false });
+          else MathLabCore.openPrepPage({ push: false });
         }
       }
       this.renderLeftSidebar();
       this.updateBreadcrumb(`Class 9 / Mathematics / Part ${entry.part === 1 ? 'I' : 'II'} / ${chNum}. ${entry.title} / ${this.activeBlock === 'quizzes' ? 'Quizzes' : 'Simulations'}`);
       this.syncUrlRoute(opts.push !== false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     } catch (err) {
       if (mount) {
         mount.innerHTML = `<div class="card-chapter-empty"><h3>Unable to load Class 9 Chapter ${chNum} Simulation</h3><p>${err.message}</p><button class="btn-back-inline" onclick="app.openChapterOverview(9, ${chNum})">&larr; Back to Chapter Overview</button></div>`;
@@ -540,14 +539,14 @@ const app = {
           }
         });
         if (opts.page && MathLabCore.pageMode !== opts.page) {
-          if (opts.page === 'sim') MathLabCore.startSimulation();
-          else MathLabCore.openPrepPage();
+          if (opts.page === 'sim') MathLabCore.startSimulation({ push: false });
+          else MathLabCore.openPrepPage({ push: false });
         }
       }
       this.renderLeftSidebar();
       this.updateBreadcrumb(`Class 7 / Mathematics / Part ${entry.part === 1 ? 'I' : 'II'} / ${chNum}. ${entry.title} / Simulations`);
       this.syncUrlRoute(opts.push !== false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     } catch (err) {
       if (mount) {
         mount.innerHTML = `<div class="card-chapter-empty"><h3>Unable to load Chapter ${chNum} Simulation</h3><p>${err.message}</p><button class="btn-back-inline" onclick="app.openChapterOverview(7, ${chNum})">&larr; Back to Chapter Overview</button></div>`;
@@ -604,14 +603,14 @@ const app = {
           }
         });
         if (opts.page && MathLabCore.pageMode !== opts.page) {
-          if (opts.page === 'sim') MathLabCore.startSimulation();
-          else MathLabCore.openPrepPage();
+          if (opts.page === 'sim') MathLabCore.startSimulation({ push: false });
+          else MathLabCore.openPrepPage({ push: false });
         }
       }
       this.renderLeftSidebar();
       this.updateBreadcrumb(`Class 8 / Mathematics / Part ${entry.part === 1 ? 'I' : 'II'} / ${entry.displayNum}. ${entry.title} / Simulations`);
       this.syncUrlRoute(opts.push !== false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     } catch (err) {
       if (mount) {
         mount.innerHTML = `<div class="card-chapter-empty"><h3>Unable to load Class 8 Chapter ${entry.displayNum} Simulation</h3><p>${err.message}</p><button class="btn-back-inline" onclick="app.openChapterOverview(8, ${chNum})">&larr; Back to Chapter Overview</button></div>`;
@@ -667,14 +666,14 @@ const app = {
           }
         });
         if (opts.page && MathLabCore.pageMode !== opts.page) {
-          if (opts.page === 'sim') MathLabCore.startSimulation();
-          else MathLabCore.openPrepPage();
+          if (opts.page === 'sim') MathLabCore.startSimulation({ push: false });
+          else MathLabCore.openPrepPage({ push: false });
         }
       }
       this.renderLeftSidebar();
       this.updateBreadcrumb(`Class 6 / Mathematics / Chapter ${chNum}: ${entry.shortTitle} / Simulations`);
       this.syncUrlRoute(opts.push !== false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     } catch (err) {
       if (mount) {
         mount.innerHTML = `<div class="card-chapter-empty"><h3>Unable to load Chapter ${chNum} Simulation</h3><p>${err.message}</p><button class="btn-back-inline" onclick="app.openChapterOverview(6, ${chNum})">&larr; Back to Chapter Overview</button></div>`;
@@ -1602,8 +1601,8 @@ const app = {
     }
 
     // 4. SIMULATIONS BLOCK
-    if (opts.modId) {
-      const explicitMod = opts.modId === 'auto' ? null : opts.modId;
+    if (opts.modId || opts.page) {
+      const explicitMod = (!opts.modId || opts.modId === 'auto') ? null : opts.modId;
       return this.launchChapterSimulation(meta.grade, meta.num, explicitMod, opts.page || 'prep', opts.push !== false);
     }
 
@@ -1752,12 +1751,12 @@ const app = {
         if (window.LinesAnglesLab) {
           LinesAnglesLab.init('#laEduVerseMount');
           if (opts.modId && typeof LinesAnglesLab.selectModule === 'function') {
-            LinesAnglesLab.selectModule(opts.modId);
+            LinesAnglesLab.selectModule(opts.modId, { push: false });
           }
           if (opts.page === 'sim' && typeof LinesAnglesLab.startSimulation === 'function') {
-            LinesAnglesLab.startSimulation();
-          } else if (opts.page === 'prep' && typeof LinesAnglesLab.openPrepPage === 'function') {
-            LinesAnglesLab.openPrepPage();
+            LinesAnglesLab.startSimulation({ push: false });
+          } else if (typeof LinesAnglesLab.openPrepPage === 'function') {
+            LinesAnglesLab.openPrepPage({ push: false });
           }
         }
       } else {
@@ -1766,7 +1765,7 @@ const app = {
       }
       this.renderLeftSidebar();
       this.syncUrlRoute(opts.push !== false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }
 
@@ -1782,18 +1781,20 @@ const app = {
       const scr = document.getElementById('screenModuleAnimation');
       if (scr) scr.classList.remove('hidden');
       this.updateBreadcrumb(`Class ${this.activeClass} / Mathematics / Perimeter & Area / Simulations`);
-      setTimeout(() => {
-        if (window.mathLab) {
-          if (opts.modId && ['rectangle', 'square', 'triangle'].includes(opts.modId)) {
-            mathLab.activeShape = opts.modId;
-            mathLab.renderFormulasAndInputs();
-          }
-          if (opts.page === 'sim') mathLab.startSimulation();
-          else if (opts.page === 'prep') mathLab.openPrepPage();
-          mathLab.adjustCanvasSize();
-          mathLab.calculate();
+      if (window.mathLab) {
+        if (opts.modId && ['rectangle', 'square', 'triangle'].includes(opts.modId)) {
+          mathLab.activeShape = opts.modId;
+          mathLab.renderFormulasAndInputs();
         }
-      }, 50);
+        if (opts.page === 'sim') mathLab.startSimulation({ push: false });
+        else mathLab.openPrepPage({ push: false });
+        requestAnimationFrame(() => {
+          if (window.mathLab) {
+            mathLab.adjustCanvasSize();
+            mathLab.calculate();
+          }
+        });
+      }
     } else if (moduleName === 'quizzes') {
       this.activeChapterNum = 6;
       this.activeBlock = 'quizzes';
@@ -1813,7 +1814,7 @@ const app = {
 
     this.renderLeftSidebar();
     this.syncUrlRoute(opts.push !== false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   },
 
   // =========================================================================

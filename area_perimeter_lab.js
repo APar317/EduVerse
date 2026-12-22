@@ -71,18 +71,48 @@ const mathLab = {
     this.applyPageMode();
   },
 
-  startSimulation() {
+  syncPageUrl(push = false) {
+    if (typeof window.app !== 'undefined' && typeof window.app.syncUrlRoute === 'function') {
+      window.app.syncUrlRoute(!!push);
+      return;
+    }
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set('page', this.pageMode || 'prep');
+      if (this.activeShape) u.searchParams.set('mod', this.activeShape);
+      const nextUrl = u.pathname + u.search + u.hash;
+      const curUrl = window.location.pathname + window.location.search + window.location.hash;
+      if (nextUrl !== curUrl) {
+        if (push) window.history.pushState(null, '', nextUrl);
+        else window.history.replaceState(null, '', nextUrl);
+      }
+    } catch (_) {}
+  },
+
+  scrollPageTop() {
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (_) { window.scrollTo(0, 0); }
+    const main = document.querySelector('.app-main-content');
+    if (main) main.scrollTop = 0;
+  },
+
+  startSimulation(opts = {}) {
     this.pageMode = 'sim';
     this.guideOpen = false;
     this.applyPageMode();
+    this.scrollPageTop();
+    this.syncPageUrl(opts.push !== false);
     this.adjustCanvasSize();
     this.calculate();
   },
 
-  openPrepPage() {
+  openPrepPage(opts = {}) {
+    this.animating = false;
+    if (this.animId) cancelAnimationFrame(this.animId);
     this.pageMode = 'prep';
     this.guideOpen = false;
     this.applyPageMode();
+    this.scrollPageTop();
+    this.syncPageUrl(opts.push !== false);
   },
 
   setSimMode(mode) {
@@ -110,20 +140,37 @@ const mathLab = {
     const backBtn = document.getElementById('ch6BackPrepBtn');
     const modeStrip = document.getElementById('ch6ModeStrip');
     const guideBtn = document.getElementById('ch6GuideBtn');
+    const wrapper = document.querySelector('.math-lab-wrapper');
     const isSim = this.pageMode === 'sim';
 
+    if (wrapper) wrapper.setAttribute('data-page', isSim ? 'sim' : 'prep');
+
     if (prep) {
+      prep.hidden = isSim;
       prep.classList.toggle('hidden', isSim);
-      if (!isSim) this.renderPrepPage();
+      if (isSim) prep.innerHTML = '';
+      else this.renderPrepPage();
     }
-    if (sim) sim.classList.toggle('hidden', !isSim);
+    if (sim) {
+      sim.hidden = !isSim;
+      sim.classList.toggle('hidden', !isSim);
+    }
     if (pill) {
       pill.textContent = isSim ? '🔬 Page 2 of 2: Interactive Simulation & Live Math' : '📖 Page 1 of 2: Learn Concept Before Simulation';
       pill.classList.toggle('sim', isSim);
     }
-    if (backBtn) backBtn.classList.toggle('hidden', !isSim);
-    if (modeStrip) modeStrip.classList.toggle('hidden', !isSim);
-    if (guideBtn) guideBtn.classList.toggle('hidden', !isSim);
+    if (backBtn) {
+      backBtn.hidden = !isSim;
+      backBtn.classList.toggle('hidden', !isSim);
+    }
+    if (modeStrip) {
+      modeStrip.hidden = !isSim;
+      modeStrip.classList.toggle('hidden', !isSim);
+    }
+    if (guideBtn) {
+      guideBtn.hidden = !isSim;
+      guideBtn.classList.toggle('hidden', !isSim);
+    }
 
     ['Explore', 'Guided', 'Challenge'].forEach(lbl => {
       const b = document.getElementById(`ch6Mode${lbl}`);
@@ -310,14 +357,13 @@ const mathLab = {
     const descTag = document.getElementById('modeDescTag');
     if (titleTag) titleTag.textContent = mode === 'area' ? 'EXPLORING AREA' : 'EXPLORING PERIMETER';
     if (descTag) {
-      descTag.textContent = mode === 'area' 
-        ? 'Area is the total 2D surface enclosed inside a shape. Measured in square units (cm²).' 
-        : 'Perimeter is the continuous length of the outer boundary enclosing a shape. Measured in linear units (cm).';
+      descTag.textContent = mode === 'area' ? 'Area (cm²)' : 'Perimeter (cm)';
     }
 
     this.renderFormulasAndInputs();
     this.triggerFormulaFlash();
     this.calculate();
+    this.syncPageUrl(false);
   },
 
   setShape(shape) {
@@ -333,6 +379,7 @@ const mathLab = {
     this.renderFormulasAndInputs();
     this.triggerFormulaFlash();
     this.calculate();
+    this.syncPageUrl(false);
   },
 
   triggerFormulaFlash() {

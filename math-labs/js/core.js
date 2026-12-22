@@ -428,9 +428,42 @@
     dragStart: null,
     dragMoved: false,
     onBackCallback: null,
+    _standalonePopBound: false,
 
     registerChapter(chId, config) {
       this.chapters[String(chId)] = config;
+    },
+
+    scrollPageTop() {
+      try { global.scrollTo({ top: 0, behavior: 'auto' }); } catch (_) {}
+      if (typeof document !== 'undefined') {
+        const main = document.querySelector('.app-main-content');
+        if (main) main.scrollTop = 0;
+      }
+    },
+
+    bindStandalonePopstate() {
+      if (this._standalonePopBound || typeof global.app !== 'undefined' || typeof global.addEventListener !== 'function') return;
+      this._standalonePopBound = true;
+      global.addEventListener('popstate', () => {
+        if (!this.mountEl || !this.activeChapterId) return;
+        try {
+          const sp = new URLSearchParams(global.location.search || '');
+          const hp = new URLSearchParams((global.location.hash || '').replace(/^#/, ''));
+          const reqMod = sp.get('mod') || hp.get('mod');
+          const reqPage = sp.get('page') || hp.get('page');
+          const ch = this.getChapter();
+          if (reqMod && ch && ch.modules && ch.modules.some(m => m.id === reqMod)) {
+            this.activeModId = reqMod;
+            this.ensureState(this.activeChapterId, reqMod);
+          }
+          this.cancelTimers();
+          this.pageMode = (reqPage === 'sim' || reqPage === 'quiz') ? 'sim' : 'prep';
+          this.guideOpen = false;
+          this.renderShell();
+          this.scrollPageTop();
+        } catch (_) {}
+      });
     },
 
     mount(selector, chId, initialModId = null, opts = {}) {
@@ -443,6 +476,7 @@
       this.stepIndex = 0;
       const ch = this.chapters[this.activeChapterId];
       if (!this.mountEl || !ch) return false;
+      this.bindStandalonePopstate();
 
       // Read page mode from opts or URL query/hash (?page=sim or #...&page=sim)
       let reqPage = opts.page || null;
@@ -464,26 +498,28 @@
       this.activeModId = (found || mods[0]).id;
       this.ensureState(this.activeChapterId, this.activeModId);
       this.renderShell();
+      if (typeof global.app === 'undefined') {
+        this.syncPageUrl(false);
+      }
       return true;
     },
 
-    startSimulation() {
+    startSimulation(opts = {}) {
       this.cancelTimers();
       this.pageMode = 'sim';
       this.guideOpen = false;
-      this.syncPageUrl();
       this.renderShell();
-      if (this.mountEl && typeof this.mountEl.scrollIntoView === 'function') {
-        try { this.mountEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
-      }
+      this.syncPageUrl(opts.push !== false);
+      this.scrollPageTop();
     },
 
-    openPrepPage() {
+    openPrepPage(opts = {}) {
       this.cancelTimers();
       this.pageMode = 'prep';
       this.guideOpen = false;
-      this.syncPageUrl();
       this.renderShell();
+      this.syncPageUrl(opts.push !== false);
+      this.scrollPageTop();
     },
 
     toggleGuide() {
@@ -499,9 +535,9 @@
       }
     },
 
-    syncPageUrl() {
+    syncPageUrl(push = false) {
       if (typeof global.app !== 'undefined' && typeof global.app.syncUrlRoute === 'function') {
-        global.app.syncUrlRoute();
+        global.app.syncUrlRoute(!!push);
         return;
       }
       if (typeof global.history !== 'undefined' && typeof global.location !== 'undefined') {
@@ -509,7 +545,12 @@
           const u = new URL(global.location.href);
           u.searchParams.set('page', this.pageMode);
           if (this.activeModId) u.searchParams.set('mod', this.activeModId);
-          global.history.replaceState(null, '', u.pathname + u.search + u.hash);
+          const nextUrl = u.pathname + u.search + u.hash;
+          const curUrl = global.location.pathname + global.location.search + global.location.hash;
+          if (nextUrl !== curUrl) {
+            if (push) global.history.pushState(null, '', nextUrl);
+            else global.history.replaceState(null, '', nextUrl);
+          }
         } catch (_) {}
       }
     },
@@ -1495,7 +1536,7 @@
               ${this.pageMode === 'prep' ? '📖 Page 1 of 2: Learn Concept Before Simulation' : '🔬 Page 2 of 2: Live Interactive Simulation & Steps'}
             </span>
             ${this.pageMode === 'sim' ? `
-              <button class="ml-btn" id="mlBackToPrepBtn" onclick="MathLabCore.openPrepPage()">&larr; Learn Concept (Page 1)</button>
+              <button class="ml-btn" id="mlBackToPrepBtn" onclick="MathLabCore.openPrepPage()">&larr; Back to Concept (Page 1)</button>
             ` : ''}
           </div>
           <div class="ml-tp-right">

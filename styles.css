@@ -931,6 +931,10 @@ body.light-theme .welcome-hero-banner {
   animation: fadeIn 0.25s ease-out;
 }
 
+.hidden {
+  display: none !important;
+}
+
 .view-screen.hidden {
   display: none !important;
 }

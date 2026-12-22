@@ -28,18 +28,68 @@ const LinesAnglesLab = {
   guideOpen: false,
   challengeMsg: '',
 
-  startSimulation() {
+  mounted: false,
+  _popBound: false,
+
+  scrollPageTop() {
+    try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (_) { window.scrollTo(0, 0); }
+    const main = document.querySelector('.app-main-content');
+    if (main) main.scrollTop = 0;
+  },
+
+  syncPageUrl(push = false) {
+    if (typeof window.app !== 'undefined' && typeof window.app.syncUrlRoute === 'function') {
+      window.app.syncUrlRoute(!!push);
+      return;
+    }
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set('page', this.pageMode || 'prep');
+      if (this.activeModId) u.searchParams.set('mod', this.activeModId);
+      const nextUrl = u.pathname + u.search + u.hash;
+      const curUrl = window.location.pathname + window.location.search + window.location.hash;
+      if (nextUrl !== curUrl) {
+        if (push) window.history.pushState(null, '', nextUrl);
+        else window.history.replaceState(null, '', nextUrl);
+      }
+    } catch (_) {}
+  },
+
+  bindStandalonePopstate() {
+    if (this._popBound || typeof window.app !== 'undefined') return;
+    this._popBound = true;
+    window.addEventListener('popstate', () => {
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        const hp = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+        const reqMod = sp.get('mod') || hp.get('mod');
+        const reqPage = sp.get('page') || hp.get('page');
+        if (reqMod) this.activeModId = reqMod;
+        this.pageMode = (reqPage === 'sim') ? 'sim' : 'prep';
+        this.guideOpen = false;
+        this.cancelAnim();
+        this.renderShell();
+        this.scrollPageTop();
+      } catch (_) {}
+    });
+  },
+
+  startSimulation(opts = {}) {
     this.cancelAnim();
     this.pageMode = 'sim';
     this.guideOpen = false;
     this.renderShell();
+    this.syncPageUrl(opts.push !== false);
+    this.scrollPageTop();
   },
 
-  openPrepPage() {
+  openPrepPage(opts = {}) {
     this.cancelAnim();
     this.pageMode = 'prep';
     this.guideOpen = false;
     this.renderShell();
+    this.syncPageUrl(opts.push !== false);
+    this.scrollPageTop();
   },
 
   toggleGuide() {
@@ -56,10 +106,13 @@ const LinesAnglesLab = {
       this.stepShowAll = false;
       this.stepIndex = 0;
     } else if (m === 'explore') {
-      this.stepShowAll = true;
+      this.stepShowAll = false;
     }
     this.challengeMsg = '';
     this.renderShell();
+    if (typeof window.app === 'undefined') {
+      this.syncPageUrl(false);
+    }
   },
 
   restartSteps() {
@@ -75,6 +128,9 @@ const LinesAnglesLab = {
     const ro = typeof mod.getReadout === 'function' ? mod.getReadout(st).map(r => r.text).join(' • ') : '';
     this.challengeMsg = `✓ Live Geometry Checked! Active values: ${ro || mod.shortTitle}. Verify how rotating or dragging vertices updates angle turn without changing vertex rule.`;
     this.renderShell();
+    if (typeof window.app === 'undefined') {
+      this.syncPageUrl(false);
+    }
   },
 
   getModules() {
@@ -109,6 +165,8 @@ const LinesAnglesLab = {
   init(selector = '#laMount') {
     this.mountEl = document.querySelector(selector);
     if (!this.mountEl) return;
+    this.mounted = true;
+    this.bindStandalonePopstate();
     if (!this.states[this.activeModId]) {
       const m = this.getActiveModule();
       if (m) this.states[m.id] = m.initState();
@@ -116,13 +174,18 @@ const LinesAnglesLab = {
     try {
       const sp = new URLSearchParams(window.location.search || '');
       const hp = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+      const m = sp.get('mod') || hp.get('mod');
+      if (m && this.getModules().some(mod => mod.id === m)) this.activeModId = m;
       const p = sp.get('page') || hp.get('page');
       this.pageMode = (p === 'sim') ? 'sim' : 'prep';
     } catch (_) {}
     this.renderShell();
+    if (typeof window.app === 'undefined') {
+      this.syncPageUrl(false);
+    }
   },
 
-  selectModule(id) {
+  selectModule(id, opts = {}) {
     this.cancelAnim();
     this.activeModId = id;
     this.stepIndex = 0;
@@ -133,6 +196,7 @@ const LinesAnglesLab = {
       this.states[mod.id] = mod.initState();
     }
     this.renderShell();
+    this.syncPageUrl(opts.push === true);
   },
 
   resetCurrentModule() {
@@ -143,6 +207,9 @@ const LinesAnglesLab = {
     if (!mod) return;
     this.states[mod.id] = mod.initState();
     this.renderShell();
+    if (typeof window.app === 'undefined') {
+      this.syncPageUrl(false);
+    }
   },
 
   prevStep() {
@@ -402,7 +469,7 @@ const LinesAnglesLab = {
             <span class="la-page-pill ${this.pageMode === 'sim' ? 'sim' : ''}">
               ${this.pageMode === 'prep' ? '📖 Page 1 of 2: Learn Concept Before Simulation' : '🔬 Page 2 of 2: Interactive Geometry Workspace'}
             </span>
-            ${this.pageMode === 'sim' ? `<button class="la-mini-btn" onclick="LinesAnglesLab.openPrepPage()">&larr; Learn Concept (Page 1)</button>` : ''}
+            ${this.pageMode === 'sim' ? `<button class="la-mini-btn" onclick="LinesAnglesLab.openPrepPage()">&larr; Back to Concept (Page 1)</button>` : ''}
           </div>
           <div class="la-tp-group">
             ${this.pageMode === 'sim' ? `

@@ -178,10 +178,10 @@
       }
       if (global.MathLabCore) {
         if (global.MathLabCore.pageMode !== 'sim') {
-          global.MathLabCore.pageMode = 'sim';
-          global.MathLabCore.syncPageUrl();
+          global.MathLabCore.startSimulation();
+        } else {
+          global.MathLabCore.renderShell();
         }
-        global.MathLabCore.renderShell();
       }
     },
 
